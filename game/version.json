@@ -1,9 +1,7 @@
 {
- "version": 20,
- "notes": "Walk & cook: faster walking, more patient customers, a station for every dish (grill, coffee bar, oven, stove, cold prep) and a new Counter space upgrade. City sounds outside. Four new hustles: lemonade stand, dog walking, car wash and sneaker reselling.",
+ "version": 21,
+ "notes": "Fix: your character could get stuck in place in Walk & cook. You can now always walk away, even if you start next to a table or bump into someone.",
  "files": [
-  "index.html",
-  "game.js",
   "diner3d.js"
  ],
  "history": [

@@ -449,8 +449,10 @@ function build(S,vi,th,tables){const vk=VKEY[vi%VKEY.length];const key=vk+'|'+th
 /* ---------- test feature: walk around your restaurant in third person ---------- */
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 function isoPose(S){const c=S.cam,h=(c.top-c.bottom),fov=18,d=(h/2)/Math.tan(fov/2*Math.PI/180);return{az:.62,el:.6,dist:d,fov,tg:new T.Vector3(0,.6+((c.top+c.bottom)/2)*Math.cos(.6),0)}}
+function walkFree(S,me){const g=S.grid,[vw,vd]=S.venue.size;me.pos[0]=clamp(me.pos[0],-vw/2+.4,vw/2-.4);me.pos[1]=clamp(me.pos[1],-vd/2+.4,vd/2-.4);const[i0,j0]=g.idx(me.pos[0],me.pos[1]);if(g.free(i0,j0))return;
+ for(let r=.25;r<4;r+=.25)for(let a=0;a<16;a++){const x=me.pos[0]+Math.cos(a/16*Math.PI*2)*r,z=me.pos[1]+Math.sin(a/16*Math.PI*2)*r;if(Math.abs(x)>vw/2-.35||Math.abs(z)>vd/2-.35)continue;const[i,j]=g.idx(x,z);if(g.free(i,j)){me.pos[0]=x;me.pos[1]=z;return}}}
 function walkStart(S,o){if(!S||!S.me||S.W)return false;const me=S.me;
- me.player=1;me.task=null;me.path=[];me.then=null;me.after=null;me.wait=0;me.faceTo=null;me.carry=0;holdItem(me,null);me.pose='idle';
+ me.player=1;me.task=null;me.path=[];walkFree(S,me);me.then=null;me.after=null;me.wait=0;me.faceTo=null;me.carry=0;holdItem(me,null);me.pose='idle';
  const w=S.host.clientWidth||400,h=S.host.clientHeight||300;const cam=new T.PerspectiveCamera(50,w/h,.05,80);
  const W=S.W={cam,mode:'in',k:0,yaw:me.face+Math.PI,pitch:.5,dist:4.2,in:{},from:isoPose(S),rm:!!o.reduced,ring:null};
  const ring=mesh(new T.RingGeometry(.42,.52,32),new T.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.015;ring.renderOrder=4;S.world.add(ring);W.ring=ring;
@@ -472,7 +474,7 @@ function walkPhone(S,on){const W=S.W,me=S.me;if(!W||!me)return;W.phone=!!on;if(o
  else{if(W.phObj&&W.phObj.parent)W.phObj.parent.remove(W.phObj);W.phObj=null;if(me.hold)me.hold.visible=true;me.pose=me.hold?'carry':'idle'}}
 function walkTarget(S){const me=S.me;return new T.Vector3(me.pos[0],1.35,me.pos[1])}
 function walkCam(S,dt){const W=S.W;if(!W)return;const host=S.host,w=host.clientWidth||400,h=host.clientHeight||300;if(W.cam.aspect!==w/h){W.cam.aspect=w/h;W.cam.updateProjectionMatrix()}
- if(W.mode==='in'){W.k=Math.min(1,W.k+dt/1.6);if(W.k>=1)W.mode='walk'}else if(W.mode==='out'){W.k=Math.max(0,W.k-dt/1.3);if(W.k<=0){W.done&&W.done();return}}
+ if(W.mode==='in'){W.k=Math.min(1,W.k+dt/1.1);if(W.k>=1)W.mode='walk'}else if(W.mode==='out'){W.k=Math.max(0,W.k-dt/1.3);if(W.k<=0){W.done&&W.done();return}}
  const e=ease(W.k),F=W.from,tgt=walkTarget(S);
  // keep the camera inside the back and left walls
  const [vw,vd]=S.venue.size;let dist=W.dist;
@@ -490,16 +492,18 @@ function walkCam(S,dt){const W=S.W;if(!W)return;const host=S.host,w=host.clientW
   const sx=me.pos[0]-fx*1.7-rx*.75,sz=me.pos[1]-fz*1.7-rz*.75;cx=lerp(cx,sx,pe);cy=lerp(cy,2.2,pe);cz=lerp(cz,sz,pe);look=tg.clone().lerp(hp,pe)}
  W.cam.fov=lerp(fov,48,pe);W.cam.updateProjectionMatrix();W.cam.position.set(cx,cy,cz);W.cam.lookAt(look);
  if(W.ring){const n=walkNear(S);W.ring.material.opacity=n&&W.mode==='walk'?.85:0;if(n){const sl=S.slots[n.i];W.ring.position.x=n.x;W.ring.position.z=n.z;W.ring.scale.setScalar(1+.06*Math.sin(S.t*5))}}}
-function walkMove(S,me,dt){const W=S.W;if(W&&W.phone){me.mv=0;me.pose='texting';return}if(!W||W.mode!=='walk'){me.mv=0;if(!me.cheerT)me.pose=me.hold?'carry':'idle';return}
+function walkMove(S,me,dt){const W=S.W;if(W&&W.phone){me.mv=0;me.pose='texting';return}if(!W||!(W.mode==='walk'||W.mode==='in'&&W.k>.45)){me.mv=0;if(!me.cheerT)me.pose=me.hold?'carry':'idle';return}
  const I=W.in;let f=(I.f?1:0)-(I.b?1:0),r=(I.r?1:0)-(I.l?1:0);if(I.jx!=null){r+=I.jx;f-=I.jy}
  const m=Math.hypot(f,r);if(me.cheerT>0){me.cheerT-=dt;me.mv=0;return}
  if(m<.08){me.mv=0;me.pose=me.hold?'carry':'idle';return}
  const sp=(I.run?5.2:3.3)*Math.min(1,m);const fx=-Math.sin(W.yaw),fz=-Math.cos(W.yaw),rx=-fz,rz=fx;
  let dx=(fx*f+rx*r)/Math.max(1,m),dz=(fz*f+rz*r)/Math.max(1,m);const [vw,vd]=S.venue.size;
- const ok=(x,z)=>{if(Math.abs(x)>vw/2-.25||Math.abs(z)>vd/2-.25)return false;const[i,j]=S.grid.idx(x,z);if(!S.grid.free(i,j))return false;
+ const here=S.grid.idx(me.pos[0],me.pos[1]),stuck=!S.grid.free(here[0],here[1]);
+ let unjam=false;const ok=(x,z)=>{if((Math.abs(x)>vw/2-.25&&Math.abs(x)>Math.abs(me.pos[0]))||(Math.abs(z)>vd/2-.25&&Math.abs(z)>Math.abs(me.pos[1])))return false;const[i,j]=S.grid.idx(x,z);if(!stuck&&!unjam&&!S.grid.free(i,j))return false;if(unjam)return true;
   for(const q of S.people){if(q===me||q.gone)continue;if(Math.hypot(q.pos[0]-x,q.pos[1]-z)<.42&&Math.hypot(q.pos[0]-me.pos[0],q.pos[1]-me.pos[1])>=Math.hypot(q.pos[0]-x,q.pos[1]-z))return false}return true};
- const nx=me.pos[0]+dx*sp*dt,nz=me.pos[1]+dz*sp*dt;
+ const nx=me.pos[0]+dx*sp*dt,nz=me.pos[1]+dz*sp*dt,ox=me.pos[0],oz=me.pos[1];
  if(ok(nx,nz)){me.pos[0]=nx;me.pos[1]=nz}else if(ok(nx,me.pos[1]))me.pos[0]=nx;else if(ok(me.pos[0],nz))me.pos[1]=nz;
+ if(me.pos[0]===ox&&me.pos[1]===oz){me.jamT=(me.jamT||0)+dt;if(me.jamT>.5){unjam=true;if(ok(nx,nz)){me.pos[0]=nx;me.pos[1]=nz}unjam=false}}else me.jamT=0;
  me.face=Math.atan2(dx,dz);me.mv=sp;me.pose=me.hold?'carry':'walk'}
 /* kitchen stations for cooking it yourself. The game passes which ones this menu needs (o.stations):
    pantry, plate, grill, coffee, oven, stove, cold; extra copies come from the Counter space upgrade */
