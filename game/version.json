@@ -1,0 +1,37 @@
+{
+ "version": 19,
+ "notes": "Updates now install themselves when you open the game. Includes everything up to version 18: test features, walk and cook, cooking mini-games, the Figgy phone and the ideas notepad.",
+ "files": [
+  "index.html",
+  "game.js",
+  "lifesim.js",
+  "chapters-ai.js",
+  "diner3d.js",
+  "home3d.js",
+  "models.js",
+  "social.js",
+  "firebase-config.js"
+ ],
+ "history": [
+  {
+   "version": 18,
+   "notes": "Test features are now on, and you can switch back to the original any time with the TEST NEW FEATURES switch. New: walk around your restaurant and cook orders yourself, cooking mini-games in 2D, the Figgy phone (press P while walking) with apps, and a \ud83d\udca1 ideas notepad at the top."
+  },
+  {
+   "version": 6,
+   "notes": "Your life story: date, get married, have or adopt kids who grow up, go to school, and build a career with endless promotions. Plus 6 new outfits and 11 new accessories. Your save carries over."
+  },
+  {
+   "version": 5,
+   "notes": "Pets to adopt, more character options (men, women and non-binary, body types, facial hair), naps in bed, hands-on renovation mini-games, endless diner equipment you can see in the diner, and a Next up card so there's always something to aim for. Your save carries over."
+  },
+  {
+   "version": 4,
+   "notes": "New launcher that keeps the game updated, and a mood color engine that designs your room from how you feel."
+  },
+  {
+   "version": 3,
+   "notes": "Chef's Gauntlet, Hustle, decor studio, room vibes, music and video players, sound effects, safer saves."
+  }
+ ]
+}
