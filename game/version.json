@@ -1,6 +1,6 @@
 {
- "version": 21,
- "notes": "Fix: your character could get stuck in place in Walk & cook. You can now always walk away, even if you start next to a table or bump into someone.",
+ "version": 22,
+ "notes": "Hustles now play differently: mix lemonade orders, steer a dog around puddles and squirrels, scrub mud off cars, and buy and sell sneakers on a moving market.",
  "files": [
   "index.html",
   "game.js",

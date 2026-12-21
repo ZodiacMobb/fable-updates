@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fable Project</title>
 <meta name="claude:search" content="An endless idle life-sim game that mixes running a chain of themed restaurants, flipping run-down houses with a paint-matching puzzle, caring for your own customizable character, and a 3D book nook that fills up as you log books you have read. Customers walk in and out, your character walks to each table, and every book you add is carried to the shelf in 3D and gives in-game buffs. Collect staff from mystery boxes and earn gems from daily rewards, spins and goals. Chunky outlined cartoon style for phone and desktop.">
-
-<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe4ec,#1d1120);--dot:light-dark(#ffc9d8,#33203a);--paper:light-dark(#fffaf7,#2c1a2e);--ink:light-dark(#2b1630,#fbeef4);--o:#2b1630;--mut:light-dark(#7a5a6e,#c9a8bb);--line:light-dark(#f6cdd9,#4a2d47);--red:#ff4d63;--plum:#55285c;--teal:#1bb5a5;--gold:#ffc53d;--gem:#3d9bff;--grass:#6fcf4f;--D:'Lilita One',Nunito,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -656,6 +656,41 @@ button.off{opacity:.55;box-shadow:0 2px 0 var(--o)}small.why{font-size:11px;font
 .gmeter span{position:relative;display:block;text-align:center;font:12px/16px var(--D);color:#2b1630}
 .gtick{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:4px 14px;border-radius:12px;background:#fff;border:3px solid var(--o);text-align:center}
 .gtick small{display:block;font-size:11px;color:#6a5a4a}.gtick b{font:22px var(--D)}
+
+.stage.gsm{height:min(34vh,260px);min-height:220px}.stage.gsm .gdeco{pointer-events:none;cursor:default}
+.gband #gplay{display:block}
+.lm{display:grid;grid-template-columns:110px 1fr 96px;gap:10px;align-items:center}
+.lm-cust{width:110px;height:130px;display:grid;place-items:end center}.lm-cust svg{max-height:130px;width:auto}
+.lm-ord{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:3px solid var(--o);border-radius:16px;padding:8px 10px;position:relative}
+.lm-ord:before{content:"";position:absolute;left:-12px;top:22px;border:8px solid transparent;border-right-color:var(--o)}
+.lm-ord small{width:100%;font-weight:800;color:#7a6a80}
+.lm-need{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 3px 3px;border-radius:12px;background:#f4eef6;border:2px solid #0000}.lm-need svg{width:26px;height:26px}
+.lm-need.ok{background:#d6f5df;border-color:#2bb673}.lm-need.over{background:#ffe0e0;border-color:#e23d4b}
+.lm-pat{height:8px;border-radius:5px;background:#0001;margin-top:8px;overflow:hidden}.lm-pat i{display:block;height:100%;transition:width .2s linear}
+.lm-pitch svg{width:96px;height:118px}
+.lm-btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lm-btns button{min-height:52px;min-width:76px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 10px}.lm-btns button svg{width:30px;height:30px}.lm-btns button span{font-size:12px}
+.lm-help{grid-column:1/-1;text-align:center;margin:4px 0 0;font-size:13px}
+@media(max-width:480px){.lm{grid-template-columns:84px 1fr 74px}.lm-cust{width:84px;height:104px}.lm-pitch svg{width:74px;height:92px}}
+.dg-hud{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px;color:var(--o)}
+.dg-road{position:relative;height:300px;border-radius:18px;overflow:hidden;border:3px solid var(--o);background:linear-gradient(90deg,#7cc86a 0 6%,#d9d3cc 6% 94%,#7cc86a 94%);touch-action:none;cursor:pointer}
+.dg-lines{position:absolute;inset:0;background:repeating-linear-gradient(180deg,#0000 0 38px,#c3bcb4 38px 41px);animation:dgln 1s linear infinite}
+@keyframes dgln{to{background-position:0 41px}}
+.dg-o,.dg-dog{position:absolute;transform:translate(-50%,-50%);pointer-events:none}.dg-o svg{width:42px;height:34px}
+.dg-dog{top:80%;width:62px;transition:left .14s ease-out}.dg-dog svg{width:62px;height:72px;animation:dgw .32s ease-in-out infinite alternate}.dg-dog.stun svg{animation:dgs .15s linear infinite;filter:saturate(.4)}
+@keyframes dgw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes dgs{50%{transform:translateX(4px)}}
+.dg-btns{display:flex;gap:10px;justify-content:center;margin-top:10px}.dg-btns button{min-width:120px;min-height:50px}
+.cw-bay{position:relative;height:230px;border-radius:18px;overflow:hidden;border:3px solid var(--o);background:linear-gradient(#bfe3ff,#e8f6ff 60%,#9aa3ad 60%);touch-action:none;cursor:grab;user-select:none}
+.cw-car{position:absolute;left:50%;top:56%;width:min(92%,360px);transform:translate(-50%,-50%)}.cw-car .cw-svg{width:100%;display:block}
+.cw-car.in{animation:cwin .6s ease-out}.cw-car.out{transition:transform .8s ease-in;transform:translate(160%,-50%)}
+@keyframes cwin{from{transform:translate(-200%,-50%)}}
+.cw-mud{position:absolute;border-radius:46% 54% 40% 60%;background:radial-gradient(circle at 40% 40%,#8a6239,#5b3d1f 70%);box-shadow:inset 0 0 0 3px #3e2812;pointer-events:none;transition:opacity .1s}
+.cw-bub{position:absolute;width:16px;height:16px;border-radius:50%;background:#fffc;border:2px solid #bfe3ff;transform:translate(-50%,-50%);animation:cwb .7s ease-out forwards;pointer-events:none}
+@keyframes cwb{to{transform:translate(-50%,-160%) scale(1.6);opacity:0}}
+.sk-list{display:grid;gap:8px}.sk-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fff;border:3px solid var(--o);border-radius:16px;padding:8px}
+.sk-shoe svg{width:64px;height:36px}.sk-mid small{display:block;font-size:12.5px}.sk-ch{width:100%;height:34px;display:block;background:#f6f1f8;border-radius:6px}
+.sk-b{display:grid;gap:6px}.sk-b button{min-height:44px;min-width:72px}
+@media(prefers-reduced-motion:reduce){.dg-lines,.dg-dog svg{animation:none}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>

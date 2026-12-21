@@ -667,10 +667,10 @@ const cashK=()=>Math.max(1,scale()/3);
 /* hustles: each one pays more than the last and plays a little differently. Unlock once, switch any time. */
 const GIGS=[
  {n:'Tip jar',m:1,cost:0,bg:'#ffe9c4',how:'Tap as fast as you can. A full frenzy meter multiplies every tap.'},
- {n:'Lemonade stand',m:4,cost:6000,bg:'#fff6a8',how:'Tap to pour cups. Every 8th cup is a big order that pays 4x.'},
- {n:'Dog walking',m:15,cost:180000,bg:'#d8f2c8',how:'Keep a steady rhythm. Taps in a smooth beat build a streak worth up to 2x.'},
- {n:'Car wash',m:60,cost:5e6,bg:'#cfe9ff',how:'Scrub to fill the foam meter. Each finished car pays a 10x bonus.'},
- {n:'Sneaker reselling',m:250,cost:1.5e8,bg:'#ffd6e6',how:'Prices move up and down. Tap when the price is high to sell for more.'}];
+ {n:'Lemonade stand',m:4,cost:6000,bg:'#fff6a8',how:'Mix each customer\'s order: the right lemons, sugar and ice, served before they lose patience.'},
+ {n:'Dog walking',m:15,cost:180000,bg:'#d8f2c8',how:'Steer the pup down the sidewalk. Dodge puddles, cones and squirrels, grab coins and treats.'},
+ {n:'Car wash',m:60,cost:5e6,bg:'#cfe9ff',how:'Drag to scrub every mud spot off each car. Wash fast for a tip.'},
+ {n:'Sneaker reselling',m:250,cost:1.5e8,bg:'#ffd6e6',how:'Watch three sneaker prices. Buy low, sell high, and ride the hype drops before they crash.'}];
 const gig=()=>GIGS[S.hu.gig]||GIGS[0];
 const gigCost=i=>Math.round(GIGS[i].cost*cashK());
 const HG={n:0,last:0,str:0,foam:0};
@@ -690,16 +690,17 @@ const GIGART=[null,
  `<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="66" ry="7" fill="#000" opacity=".25"/><path d="M14 150v-24q4-16 22-18l14-24q6-8 18-8h30q12 0 20 10l16 22q18 2 20 18v24z" fill="#4fa3ff" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M58 88h40l12 20H50z" fill="#cfeeff" stroke="#2b1630" stroke-width="4" stroke-linejoin="round"/><circle cx="44" cy="152" r="16" fill="#2b1630"/><circle cx="44" cy="152" r="7" fill="#c9ccd2"/><circle cx="118" cy="152" r="16" fill="#2b1630"/><circle cx="118" cy="152" r="7" fill="#c9ccd2"/><g fill="#fff" stroke="#bfe3ff" stroke-width="2"><circle cx="30" cy="112" r="10"/><circle cx="46" cy="104" r="8"/><circle cx="128" cy="110" r="11"/><circle cx="112" cy="100" r="7"/><circle cx="80" cy="76" r="9"/></g></svg>`,
  `<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="62" ry="7" fill="#000" opacity=".25"/><rect x="24" y="118" width="112" height="56" rx="6" fill="#ff8a3a" stroke="#2b1630" stroke-width="5"/><path d="M24 132h112" stroke="#2b1630" stroke-width="4"/><path d="M36 104q4-26 30-28 20 0 30 12l22 6q14 4 14 14v8H36z" fill="#fff" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M36 104h96" stroke="#2b1630" stroke-width="4"/><path d="M60 86l8 8M70 82l8 8M80 82l6 8" stroke="#ff4d8f" stroke-width="4" stroke-linecap="round"/><path d="M98 92q10 2 14 10" stroke="#3d9bff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`];
 function renderHustle(){const el=$('#hustle');const vis=Math.min(8,S.hu.help);const gi=S.hu.gig||0,GG=gig();
- el.innerHTML=`<div class="stage" id="stage"><div class="spot"></div>
+ el.innerHTML=`<div class="stage${gi?' gsm':''}" id="stage"><div class="spot"></div>
   <div class="hlp">${Array.from({length:vis},(_,i)=>{const a=i/8*Math.PI*2-Math.PI/2,x=50+Math.cos(a)*40,y=50+Math.sin(a)*34;const lk={skin:(i*3+1)%5,hair:(i*5+2)%9,hs:i%8,shirt:(i*4+3)%9,ss:5,acc:[4,1,3,6,0,2,5,4][i]};return `<div class="hl" style="left:${x}%;top:${y}%;animation-delay:-${(i*.31).toFixed(2)}s">${person(lk,{pose:'carry',hold:'<circle cx="8" cy="9" r="6" fill="#ffc53d" stroke="#2b1630" stroke-width="1.5"/>'})}</div>`}).join('')}</div>
-  <button class="jar" id="jar" aria-label="Tap to hustle: ${esc(GG.n)}" data-quiet="1">${GIGART[gi]||JAR}</button>${gi===4?`<div class="gtick"><small>Price</small><b id="gtk">x1.0</b></div>`:gi>=1?`<div class="gmeter"><i id="gmb"></i><span id="gmt"></span></div>`:''}
-  <div class="hstat"><b id="tapv">${fmt(tapVal())}</b><small>per tap</small></div>
+  ${gi?`<div class="jar gdeco" aria-hidden="true">${GIGART[gi]}</div>`:`<button class="jar" id="jar" aria-label="Tap to hustle: ${esc(GG.n)}" data-quiet="1">${JAR}</button>`}
+  <div class="hstat"><b id="tapv">${fmt(tapVal())}</b><small>${gi?'pay level':'per tap'}</small></div>
   <div class="hstat r"><b id="hps">${fmt(helpIncome()*incM())}/s</b><small>from ${S.hu.help} hustler${S.hu.help===1?'':'s'}</small></div>
   <div class="fz"><div class="fzb"><i id="fzbar"></i></div><span id="fzt">Frenzy</span></div></div>
+ ${gi?`<div class="band gband"><div class="rib">${esc(GG.n)}</div><div id="gplay"></div></div>`:''}
  <div class="band"><div class="rib">Your hustles</div><p class="mut" style="margin-top:-4px">Each new hustle pays more and plays differently. Unlock it once, then switch any time. Your upgrades and hustlers carry over.</p>
  <div class="gigs">${GIGS.map((g,i)=>{const own=(S.hu.gigs||[0]).includes(i),on=i===gi,c=gigCost(i);return `<div class="gig${on?' on':''}" style="--gb:${g.bg}"><div class="gart">${i?GIGART[i]:JAR}</div><div class="t"><b>${esc(g.n)}</b><small>${g.m}x pay · ${esc(g.how)}</small></div>${on?'<button disabled>Working</button>':own?`<button class="ghost" data-gig="${i}">Switch</button>`:`<button class="gold" data-gig="${i}" data-cost="${c}">Unlock ${fmt(c)}</button>`}</div>`}).join('')}</div></div>
- <div class="band"><div class="rib">Hustle upgrades</div><p class="mut" style="margin-top:-4px">${esc(GG.how)} Taps fill the frenzy meter, and a full meter multiplies every tap. Hustlers keep tapping when you're on another screen and while you're away. Taps so far: <b id="taps">${(S.hu.taps||0).toLocaleString()}</b>.</p>
- <div class="ups">${HUP.map((u,i)=>{const l=S.hu[u.k],m=l>=u.max,c=u.c(l);return `<div class="up"><div class="ic">${IC[u.ic]}</div><div class="t"><b>${u.n} · Lv ${l}</b><small>${u.d(l)}</small>${pips(Math.min(l,12),Math.min(u.max,12))}</div><button data-hup="${i}" ${m?'disabled data-lock="1"':`data-cost="${c}"`}>${m?'Maxed':fmt(c)}</button></div>`}).join('')}</div></div>`}
+ <div class="band"><div class="rib">Hustle upgrades</div><p class="mut" style="margin-top:-4px">${esc(GG.how)} ${gi?'Good plays fill the frenzy meter':'Taps fill the frenzy meter'}, and a full meter multiplies your pay. Hustlers keep tapping when you're on another screen and while you're away. ${gi?'':'Taps so far: '}<b id="taps"${gi?' hidden':''}>${(S.hu.taps||0).toLocaleString()}</b></p>
+ <div class="ups">${HUP.map((u,i)=>{const l=S.hu[u.k],m=l>=u.max,c=u.c(l);return `<div class="up"><div class="ic">${IC[u.ic]}</div><div class="t"><b>${u.n} · Lv ${l}</b><small>${u.d(l)}</small>${pips(Math.min(l,12),Math.min(u.max,12))}</div><button data-hup="${i}" ${m?'disabled data-lock="1"':`data-cost="${c}"`}>${m?'Maxed':fmt(c)}</button></div>`}).join('')}</div></div>`;if(gi)gigMount(gi);else GM.el=null}
 function hustleTap(x,y){const crit=Math.random()<Math.min(.4,S.hu.crit*.02);let v=tapVal()*(crit?10:1);const gi=S.hu.gig||0,now=performance.now();let bonus='';
  if(gi===1){HG.n=(HG.n+1)%8;if(HG.n===0){v*=4;bonus='BIG ORDER ';sfx('cash')}}
  else if(gi===2){const d=now-HG.last;HG.str=d>170&&d<520?Math.min(20,HG.str+1):Math.max(0,HG.str-3);v*=1+HG.str*.05;if(HG.str>=20&&HG.str%5===0)bonus='IN STRIDE '}
@@ -711,7 +712,7 @@ function hustleTap(x,y){const crit=Math.random()<Math.min(.4,S.hu.crit*.02);let 
  floatXY(x+rnd(-20,20),y-30,(crit?'CRIT ':bonus||'+')+fmt(v),crit||bonus?'#ffe14a':HF.on?'#ff8fb0':'#fff');
  if(!RM){const n=crit?8:2;for(let i=0;i<n;i++)PS.push({x,y,vx:rnd(-220,220),vy:rnd(-420,-200),g:900,l:rnd(.5,.8),m:0,r:0,u:phys,d:coinD});fxRun()}
  if(crit){sfx('crit');sparks(x,y,14,['#ffe14a','#fff'])}else sfx('tipjar',S.hu.taps)}
-function hustleTick(dt){const inc_=helpIncome()*incM()*(HF.on?2:1)*dt;if(inc_)earn(inc_);
+function hustleTick(dt){if(tab==='hustle')gigTick(dt);const inc_=helpIncome()*incM()*(HF.on?2:1)*dt;if(inc_)earn(inc_);
  if(HF.on){HF.t-=dt;if(HF.t<=0){HF.on=0;HF.m=0;$('#stage')&&$('#stage').classList.remove('frenzy')}}else HF.m=Math.max(0,HF.m-dt*4);
  if(tab==='hustle'){const b=$('#fzbar');if(b){b.style.width=(HF.on?HF.t/(10+S.hu.fz*2)*100:HF.m)+'%';$('#fzt').textContent=HF.on?`FRENZY ${Math.ceil(HF.t)}s`:'Frenzy';$('#tapv').textContent=fmt(tapVal());{const gi=S.hu.gig||0,mb=$('#gmb'),mt=$('#gmt'),tk=$('#gtk');if(tk){const m=sneak();tk.textContent='x'+m.toFixed(2);tk.style.color=m>2?'#1b9a4a':m<1?'#e23d4b':''}if(mb){if(gi===2&&performance.now()-HG.last>900)HG.str=Math.max(0,HG.str-dt*6);const f=gi===1?HG.n/8:gi===2?HG.str/20:gi===3?HG.foam/14:0;mb.style.width=f*100+'%';mt.textContent=gi===1?`Cups ${HG.n}/8`:gi===2?`Streak x${(1+Math.floor(HG.str)*.05).toFixed(2)}`:`Foam ${HG.foam}/14`}}$('#hps').textContent=fmt(helpIncome()*incM()*(HF.on?2:1))+'/s';$('#taps').textContent=(S.hu.taps||0).toLocaleString()}
   if(S.hu.help&&Math.random()<dt*Math.min(6,helpRate())*.5){const hs=document.querySelectorAll('.hl');const h=hs[ri(hs.length)];if(h){h.classList.remove('tapn');void h.offsetWidth;h.classList.add('tapn')}}}}
@@ -721,6 +722,113 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-gig]');if(
  if(!S.hu.gigs.includes(i)){const c=gigCost(i);if(S.cash<c)return;S.cash-=c;S.hu.gigs.push(i);confetti(60);sfx('level');toast(`<b>${esc(GIGS[i].n)}</b> unlocked! It pays ${GIGS[i].m}x.`)}else sfx('click');
  S.hu.gig=i;HG.n=HG.str=HG.foam=0;save();renderHustle();scrollTo({top:0,behavior:RM?'auto':'smooth'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hup]');if(!b||b.disabled)return;const u=HUP[+b.dataset.hup],l=S.hu[u.k],c=u.c(l);if(S.cash<c||l>=u.max)return;S.cash-=c;S.hu[u.k]++;const[x,y]=center(b);sparks(x,y,14,['#ffc53d','#1bb5a5','#fff']);sfx('cash');renderHustle()});
+
+/* ===== hustle mini-games: every hustle after the tip jar plays its own way ===== */
+const GM={gi:-1,el:null};
+const gigBase=()=>tapVal();
+function gigPay(v,x,y,label,col){if(HF.on)v*=1;earn(v);S.hu.taps=(S.hu.taps||0)+1;inc('taps');
+ if(!HF.on){HF.m=Math.min(100,HF.m+9);if(HF.m>=100){HF.on=1;HF.t=10+S.hu.fz*2;sfx('frenzy');toast('<b>FRENZY!</b> Everything pays extra');confetti(50);$('#stage')&&$('#stage').classList.add('frenzy')}}
+ floatXY(x+rnd(-14,14),y-24,(label?label+' ':'+')+fmt(v),col||'#ffe14a')}
+const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function gigMount(gi){const el=$('#gplay');GM.el=el;GM.gi=gi;if(!el)return;
+ if(gi===1)lmMount(el);else if(gi===2)dgMount(el);else if(gi===3)cwMount(el);else if(gi===4)skMount(el)}
+function gigTick(dt){if(!GM.el||!document.body.contains(GM.el))return;const gi=GM.gi;
+ if(gi===1)lmTick(dt);else if(gi===2)dgTick(dt);else if(gi===3)cwTick(dt);else if(gi===4)skTick(dt)}
+
+/* --- Lemonade stand: mix each customer's order --- */
+const LM={o:null,c:[0,0,0],pat:1,str:0};
+const LMI=[['Lemon','<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="15" ry="11" fill="#ffe14a" stroke="#2b1630" stroke-width="3"/><path d="M33 17l5-3M7 25l-4 3" stroke="#2b1630" stroke-width="3" stroke-linecap="round"/><path d="M13 16q6-4 12 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></svg>'],
+ ['Sugar','<svg viewBox="0 0 40 40"><rect x="9" y="11" width="22" height="22" rx="4" fill="#fff" stroke="#2b1630" stroke-width="3"/><path d="M9 18h22M20 11v22" stroke="#d9cfe0" stroke-width="2"/><circle cx="33" cy="9" r="2.5" fill="#fff" stroke="#2b1630" stroke-width="1.5"/></svg>'],
+ ['Ice','<svg viewBox="0 0 40 40"><path d="M8 14l12-6 12 6v13l-12 6-12-6z" fill="#cfeeff" stroke="#2b1630" stroke-width="3" stroke-linejoin="round"/><path d="M8 14l12 6 12-6M20 20v13" stroke="#2b1630" stroke-width="2.5" fill="none"/><path d="M12 15l5 2" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>']];
+function lmNew(){const hard=Math.min(4,2+Math.floor(LM.str/4));LM.o=[1+ri(hard),1+ri(hard),ri(hard+1)];LM.c=[0,0,0];LM.pat=1;LM.lk=rndLook?rndLook(pick(['f','m','n'])):{};lmDraw(true)}
+function lmMount(el){el.innerHTML=`<div class="lm"><div class="lm-cust" id="lmc"></div><div class="lm-mid"><div class="lm-ord" id="lmo"></div><div class="lm-pat"><i id="lmp"></i></div></div>
+ <div class="lm-pitch" id="lmpi"></div>
+ <div class="lm-btns">${LMI.map((x,i)=>`<button data-lm="${i}" aria-label="Add ${x[0]}">${x[1]}<span>${x[0]}</span></button>`).join('')}<button data-lm="dump" class="ghost">Dump</button><button data-lm="serve" class="gold">Serve</button></div>
+ <p class="mut lm-help">Match the order exactly for the big payout. Faster service tips more. Keys: 1 2 3, Enter to serve.</p></div>`;LM.o?lmDraw(true):lmNew()}
+function lmDraw(cust){if(cust&&$('#lmc'))$('#lmc').innerHTML=person(LM.lk||{},{pose:'idle'});
+ const o=$('#lmo');if(o)o.innerHTML=`<small>Order${LM.str>1?` · streak ${LM.str}`:''}</small>`+LM.o.map((n,i)=>`<span class="lm-need${LM.c[i]===n?' ok':LM.c[i]>n?' over':''}">${LMI[i][1]}<b>${LM.c[i]}/${n}</b></span>`).join('');
+ const p=$('#lmpi');if(p){const t=LM.c[0]+LM.c[1]+LM.c[2],lv=Math.min(1,t/10);p.innerHTML=`<svg viewBox="0 0 90 110"><path d="M18 20h54l-6 80H24z" fill="#dff3ff" fill-opacity=".5" stroke="#2b1630" stroke-width="4" stroke-linejoin="round"/>${lv?`<path d="M${(24-6*lv*74/80).toFixed(1)} ${(100-lv*74).toFixed(1)}H${(66+6*lv*74/80).toFixed(1)}L66 100H24z" fill="#fff36a" opacity=".85"/>`:''}${Array.from({length:LM.c[2]},(_,k)=>`<rect x="${28+(k%3)*12}" y="${92-Math.floor(k/3)*12-lv*20}" width="10" height="10" rx="2" fill="#fff" fill-opacity=".8" stroke="#9cc" stroke-width="1.5"/>`).join('')}${Array.from({length:LM.c[0]},(_,k)=>`<circle cx="${34+(k%3)*12}" cy="${70-Math.floor(k/3)*10}" r="5" fill="#ffd23f" stroke="#c9a400" stroke-width="2"/>`).join('')}<path d="M72 34q16 0 14 22-2 16-16 18" stroke="#2b1630" stroke-width="4" fill="none"/></svg>`}}
+function lmAct(k){if(!LM.o)return;const b=document.querySelector(`[data-lm="${k}"]`);
+ if(k==='dump'){LM.c=[0,0,0];sfx('click');lmDraw();return}
+ if(k==='serve'){const[x,y]=ctr($('#lmc')||b);const off=LM.o.reduce((a,n,i)=>a+Math.abs(n-LM.c[i]),0);let v=gigBase();
+  if(off===0){LM.str++;v*=8*(1+LM.pat*.6)*(1+Math.min(10,LM.str)*.1);gigPay(v,x,y,LM.pat>.6?'PERFECT':'Great',"#ffe14a");sfx('cash');sparks(x,y,12,['#ffe14a','#fff'])}
+  else if(off===1){LM.str=0;v*=3;gigPay(v,x,y,'Close enough','#fff')}
+  else if(LM.c.some(c=>c)){LM.str=0;v*=1;gigPay(v,x,y,LM.c[0]>LM.o[0]?'Too sour!':'Hmm…','#ffb0b0');sfx('bad')}
+  else return;lmNew();return}
+ const i=+k;if(LM.c[i]>=6)return;LM.c[i]++;sfx('pop');if(b){b.classList.remove('squish');void b.offsetWidth;b.classList.add('squish')}lmDraw()}
+function lmTick(dt){if(!LM.o)return;LM.pat=Math.max(0,LM.pat-dt/(16+Math.min(6,LM.str)));const p=$('#lmp');if(p){p.style.width=LM.pat*100+'%';p.style.background=LM.pat<.3?'#e23d4b':LM.pat<.6?'#ffb020':'#2bb673'}
+ if(LM.pat<=0){LM.str=0;toast('The customer got tired of waiting.');lmNew()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b)lmAct(b.dataset.lm)});
+
+/* --- Dog walking: steer the pup down the sidewalk --- */
+const DG={lane:1,obj:[],t:0,spd:.32,stun:0,str:0,dist:0};
+const DGO={coin:'<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#ffc53d" stroke="#2b1630" stroke-width="3"/><path d="M15 9v12" stroke="#b07a00" stroke-width="3" stroke-linecap="round"/></svg>',
+ bone:'<svg viewBox="0 0 40 24"><path d="M9 7a4 4 0 1 1 3-4h16a4 4 0 1 1 3 4 4 4 0 1 1-3 14H12a4 4 0 1 1-3-4 4 4 0 0 1 0-10z" fill="#fff6e6" stroke="#2b1630" stroke-width="2.5"/></svg>',
+ puddle:'<svg viewBox="0 0 44 26"><ellipse cx="22" cy="14" rx="20" ry="10" fill="#6fb6ff" stroke="#2b1630" stroke-width="2.5" opacity=".9"/><path d="M12 11q6-4 14-2" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+ cone:'<svg viewBox="0 0 30 36"><path d="M15 3l10 28H5z" fill="#ff8a3a" stroke="#2b1630" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 20h12" stroke="#fff" stroke-width="4"/><rect x="2" y="30" width="26" height="5" rx="2" fill="#ff8a3a" stroke="#2b1630" stroke-width="2.5"/></svg>',
+ squirrel:'<svg viewBox="0 0 40 36"><path d="M26 30q12-4 10-18-2-10-10-8 6 6 2 14" fill="#c9884a" stroke="#2b1630" stroke-width="2.5"/><ellipse cx="17" cy="23" rx="9" ry="8" fill="#b7743a" stroke="#2b1630" stroke-width="2.5"/><circle cx="12" cy="13" r="6" fill="#b7743a" stroke="#2b1630" stroke-width="2.5"/><circle cx="10" cy="12" r="1.6" fill="#2b1630"/><path d="M13 7l2-4 2 4" fill="#b7743a" stroke="#2b1630" stroke-width="2"/></svg>'};
+const DOGSVG='<svg viewBox="0 0 60 70"><ellipse cx="30" cy="64" rx="16" ry="4" fill="#000" opacity=".25"/><path d="M20 30q-2 26 10 30 12-4 10-30z" fill="#e0a86a" stroke="#2b1630" stroke-width="3"/><circle cx="30" cy="24" r="13" fill="#e0a86a" stroke="#2b1630" stroke-width="3"/><path d="M18 18q-8 4-6 16 6 0 8-8M42 18q8 4 6 16-6 0-8-8" fill="#9a6232" stroke="#2b1630" stroke-width="3"/><circle cx="25" cy="22" r="2.2" fill="#2b1630"/><circle cx="35" cy="22" r="2.2" fill="#2b1630"/><ellipse cx="30" cy="29" rx="3.5" ry="2.5" fill="#2b1630"/><path d="M22 38h16" stroke="#ff4d8f" stroke-width="4"/><path d="M30 38L30 2" stroke="#ff4d8f" stroke-width="2" stroke-dasharray="4 3"/></svg>';
+function dgMount(el){DG.obj=[];DG.t=0;DG.stun=0;el.innerHTML=`<div class="dg"><div class="dg-hud"><span id="dgd">0 m</span><span id="dgs">Treat streak 0</span></div><div class="dg-road" id="dgr"><div class="dg-lines"></div><div class="dg-dog" id="dgdog">${DOGSVG}</div></div>
+ <div class="dg-btns"><button data-dg="-1" aria-label="Left">◀ Left</button><button data-dg="1" aria-label="Right">Right ▶</button></div><p class="mut lm-help">Steer around puddles, cones and squirrels. Grab coins and treats. Keys: ← → or A D, or tap a side of the sidewalk.</p></div>`;
+ $('#dgr').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();dgMove(e.clientX<r.left+r.width/2?-1:1)});dgDraw()}
+function dgMove(d){DG.lane=Math.max(0,Math.min(2,DG.lane+d));sfx('click');dgDraw()}
+function dgDraw(){const r=$('#dgr');if(!r)return;const dog=$('#dgdog');dog.style.left=(DG.lane*33.3+16.6)+'%';dog.classList.toggle('stun',DG.stun>0)}
+function dgTick(dt){const r=$('#dgr');if(!r)return;if(DG.stun>0){DG.stun-=dt;dgDraw();if(DG.stun<=0)dgDraw()}
+ const sp=DG.stun>0?DG.spd*.25:DG.spd;DG.dist+=sp*dt*40;DG.spd=Math.min(.75,.32+DG.dist/4000);DG.t-=dt;
+ if(DG.stun<=0){DG.acc=(DG.acc||0)+dt;if(DG.acc>=1){DG.acc=0;earn(gigBase()*.8)}}
+ if(DG.t<=0){DG.t=rnd(.45,.8)/(DG.spd/.32);const k=Math.random()<.42?pick(['puddle','cone','squirrel']):Math.random()<.25?'bone':'coin';const lane=ri(3);if(!DG.obj.some(o=>o.y<.15&&o.lane===lane)){const e=document.createElement('div');e.className='dg-o dg-'+k;e.innerHTML=DGO[k];e.style.left=(lane*33.3+16.6)+'%';r.appendChild(e);DG.obj.push({k,lane,y:-.08,e,dx:k==='squirrel'?(Math.random()<.5?-1:1):0})}}
+ for(const o of DG.obj){o.y+=sp*dt*1.6;if(o.k==='squirrel'&&o.y>.3&&o.y<.32&&o.dx){const nl=o.lane+o.dx;if(nl>=0&&nl<3){o.lane=nl;o.e.style.left=(nl*33.3+16.6)+'%'}o.dx=0}
+  o.e.style.top=(o.y*100)+'%';
+  if(!o.hit&&o.lane===DG.lane&&Math.abs(o.y-.8)<.07){o.hit=1;const[x,y]=ctr(o.e);
+   if(o.k==='coin'){gigPay(gigBase()*2*(1+DG.str*.1),x,y,'','#ffe14a');sfx('tipjar',S.hu.taps);o.e.remove()}
+   else if(o.k==='bone'){DG.str++;gigPay(gigBase()*6*(1+DG.str*.1),x,y,'Treat!','#ffe14a');sfx('cash');sparks(x,y,10,['#fff','#ffe14a']);o.e.remove()}
+   else{DG.stun=.9;DG.str=0;floatXY(x,y-20,o.k==='puddle'?'Splash!':o.k==='squirrel'?'SQUIRREL!':'Oof!','#ffb0b0');sfx('bad');dgDraw()}}}
+ DG.obj=DG.obj.filter(o=>{if(o.y>1.08||o.hit&&!o.e.isConnected){o.e.remove();return false}return true});
+ const d=$('#dgd');if(d){d.textContent=Math.floor(DG.dist)+' m';$('#dgs').textContent='Treat streak '+DG.str}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if(b)dgMove(+b.dataset.dg)});
+
+/* --- Car wash: scrub the mud off --- */
+const CW={mud:[],on:false,t:0,cars:0,last:null,done:false};
+const CWCOL=['#4fa3ff','#ff6b6b','#ffd23f','#7cd35a','#b48cff','#ff9fd0','#f2f2f2'];
+function cwCar(col){return `<svg viewBox="0 0 320 170" class="cw-svg"><ellipse cx="160" cy="160" rx="140" ry="8" fill="#000" opacity=".22"/><path d="M20 140v-34q4-22 34-26l34-38q10-12 28-12h84q18 0 30 14l30 36q38 4 44 26v34z" fill="${col}" stroke="#2b1630" stroke-width="6" stroke-linejoin="round"/><path d="M106 48h48v34H80zM168 48h34l26 34h-60z" fill="#cfeeff" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M60 100h40M180 100h40" stroke="#2b1630" stroke-width="4" opacity=".4" stroke-linecap="round"/><circle cx="78" cy="142" r="22" fill="#2b1630"/><circle cx="78" cy="142" r="10" fill="#c9ccd2"/><circle cx="246" cy="142" r="22" fill="#2b1630"/><circle cx="246" cy="142" r="10" fill="#c9ccd2"/><path d="M30 104h16" stroke="#fff6a8" stroke-width="8" stroke-linecap="round"/></svg>`}
+function cwMount(el){el.innerHTML=`<div class="cw"><div class="dg-hud"><span id="cwn">Cars washed: 0</span><span id="cwt">Clean: 0%</span></div><div class="cw-bay" id="cwb"></div><p class="mut lm-help">Press and drag over the mud to scrub it off. Wash fast for a tip.</p></div>`;
+ const b=$('#cwb');b.addEventListener('pointerdown',e=>{CW.on=true;b.setPointerCapture&&b.setPointerCapture(e.pointerId);cwScrub(e)});b.addEventListener('pointermove',e=>{if(CW.on)cwScrub(e)});
+ const up=()=>CW.on=false;b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);cwNew()}
+function cwNew(){const b=$('#cwb');if(!b)return;CW.done=false;CW.t=0;const n=6+Math.min(8,Math.floor(CW.cars/3));b.innerHTML=`<div class="cw-car">${cwCar(pick(CWCOL))}</div>`;const car=b.firstChild;CW.mud=[];
+ for(let i=0;i<n;i++){const m=document.createElement('div');m.className='cw-mud';const x=rnd(12,86),y=rnd(30,80),s=rnd(34,62);m.style.cssText=`left:${x}%;top:${y}%;width:${s}px;height:${s*.8}px;transform:translate(-50%,-50%) rotate(${rnd(0,180)}deg)`;car.appendChild(m);CW.mud.push({e:m,hp:1})}
+ car.classList.add('in');cwHud()}
+function cwScrub(e){if(CW.done)return;let any=0;for(const m of CW.mud){if(m.hp<=0)continue;const r=m.e.getBoundingClientRect();const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<r.width*.5+18){m.hp-=.09;any=1;m.e.style.opacity=Math.max(0,m.hp);if(m.hp<=0){sfx('pop')}}}
+ if(any&&!RM&&Math.random()<.5){const bb=document.createElement('i');bb.className='cw-bub';const br=$('#cwb').getBoundingClientRect();bb.style.left=(e.clientX-br.left)+'px';bb.style.top=(e.clientY-br.top)+'px';$('#cwb').appendChild(bb);setTimeout(()=>bb.remove(),700)}
+ if(any)cwHud();if(CW.mud.every(m=>m.hp<=0))cwDone()}
+function cwHud(){const c=CW.mud.length?CW.mud.reduce((a,m)=>a+(1-Math.max(0,m.hp)),0)/CW.mud.length:0;const t=$('#cwt');if(t)t.textContent='Clean: '+Math.round(c*100)+'%';const n=$('#cwn');if(n)n.textContent='Cars washed: '+CW.cars}
+function cwDone(){CW.done=true;CW.cars++;const car=$('#cwb .cw-car');const[x,y]=ctr(car);const fast=CW.t<4+CW.mud.length*.5;const v=gigBase()*(10+CW.mud.length*1.5)*(fast?1.6:1);
+ gigPay(v,x,y,fast?'Sparkling + tip!':'Sparkling!','#ffe14a');sfx('done');sparks(x,y,18,['#fff','#bfe3ff','#4fa3ff']);car.classList.add('out');cwHud();setTimeout(cwNew,RM?200:900)}
+function cwTick(dt){if(!CW.done)CW.t+=dt}
+
+/* --- Sneaker reselling: buy low, sell high --- */
+const SKN=[{n:'Cloudhop 3',c:'#ff6b9a',p:1,h:[]},{n:'Court Kings',c:'#4fa3ff',p:1,h:[]},{n:'Skyline Lows',c:'#2bb673',p:1,h:[]}];
+const SK={t:0,hype:-1,ht:0,next:12};
+const skUnit=()=>tapBase()*(1+S.hu.tap)*incM()*gig().m*10;
+const skShoe=c=>`<svg viewBox="0 0 60 34"><path d="M4 26q0-12 8-16l10-6q6 8 16 8 12 2 18 8 2 4 0 8z" fill="${c}" stroke="#2b1630" stroke-width="3" stroke-linejoin="round"/><path d="M2 28h56" stroke="#2b1630" stroke-width="5" stroke-linecap="round"/><path d="M18 10l4 6M24 8l4 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+function skInv(){S.hu.kicks=S.hu.kicks||[[0,0],[0,0],[0,0]];return S.hu.kicks}
+function skMount(el){for(const s of SKN)if(!s.h.length)for(let i=0;i<40;i++)skStep(s,true);
+ el.innerHTML=`<div class="sk"><div class="dg-hud"><span>Buy low, sell high</span><span id="skh">Market calm</span></div><div class="sk-list">${SKN.map((s,i)=>`<div class="sk-row" data-i="${i}"><div class="sk-shoe">${skShoe(s.c)}</div><div class="sk-mid"><b>${s.n}</b><svg class="sk-ch" viewBox="0 0 120 34" preserveAspectRatio="none"><polyline id="skl${i}" fill="none" stroke="${s.c}" stroke-width="2.5"/></svg><small id="skp${i}"></small></div><div class="sk-b"><button data-sk="b${i}">Buy</button><button data-sk="s${i}" class="gold">Sell</button></div></div>`).join('')}</div><p class="mut lm-help">Each pair costs the price shown. Sell when the price is above what you paid. Watch for hype drops, but they crash afterwards. You can hold 10 of each.</p></div>`;skDraw()}
+function skStep(s,silent){const i=SKN.indexOf(s);let drift=(1-s.p)*.06+rnd(-.07,.07);if(SK.hype===i)drift+=SK.ht>0?.09:-.12;s.p=Math.max(.35,Math.min(3.2,s.p+drift));s.h.push(s.p);if(s.h.length>40)s.h.shift()}
+function skDraw(){const inv=skInv(),u=skUnit();SKN.forEach((s,i)=>{const l=$('#skl'+i);if(!l)return;l.setAttribute('points',s.h.map((p,k)=>`${k*3},${34-p/3.2*32}`).join(' '));const[n,c]=inv[i],avg=n?c/n:0;
+ const p=$('#skp'+i);p.innerHTML=`Price <b>${fmt(s.p*u)}</b>${n?` · you hold <b>${n}</b>, paid ${fmt(avg*u)} each <span style="color:${s.p>=avg?'#1b9a4a':'#e23d4b'}">${s.p>=avg?'▲':'▼'}</span>`:''}`;
+ const bb=document.querySelector(`[data-sk="b${i}"]`),sb=document.querySelector(`[data-sk="s${i}"]`);if(bb)bb.disabled=n>=10||S.cash<s.p*u;if(sb)sb.disabled=!n})}
+function skAct(k){const i=+k.slice(1),s=SKN[i],inv=skInv(),u=skUnit(),row=document.querySelector(`.sk-row[data-i="${i}"]`);const[x,y]=ctr(row);
+ if(k[0]==='b'){if(inv[i][0]>=10||S.cash<s.p*u)return;S.cash-=s.p*u;inv[i][0]++;inv[i][1]+=s.p;sfx('click');floatXY(x,y-10,'-'+fmt(s.p*u),'#ffb0b0')}
+ else{if(!inv[i][0])return;const avg=inv[i][1]/inv[i][0];inv[i][0]--;inv[i][1]-=avg;if(!inv[i][0])inv[i][1]=0;const v=s.p*u*(HF.on?1.5:1);const prof=v-avg*u;
+  S.cash+=avg*u;gigPay(Math.max(0,prof),x,y,prof>=0?'Profit':'Sold at a loss',prof>=0?'#7cff9a':'#ffb0b0');if(prof<0)S.cash+=prof;sfx(prof>=0?'cash':'bad')}
+ save();skDraw()}
+function skTick(dt){SK.t+=dt;if(SK.ht>0)SK.ht-=dt;else if(SK.hype>=0&&SK.ht<-6){SK.hype=-1}else if(SK.hype>=0)SK.ht-=dt;
+ SK.next-=dt;if(SK.next<=0&&SK.hype<0){SK.hype=ri(3);SK.ht=6;SK.next=rnd(18,30);toast(`<b>Hype drop!</b> ${SKN[SK.hype].n} is trending. Sell before it crashes.`);sfx('level')}
+ if(SK.t>=.5){SK.t=0;SKN.forEach(s=>skStep(s));skDraw();const h=$('#skh');if(h)h.textContent=SK.hype>=0?(SK.ht>0?SKN[SK.hype].n+' is hyped!':SKN[SK.hype].n+' is crashing'):'Market calm'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b&&!b.disabled)skAct(b.dataset.sk)});
+document.addEventListener('keydown',e=>{if(tab!=='hustle'||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;const gi=GM.gi;
+ if(gi===1){if('123'.includes(e.key)&&e.key){lmAct(String(+e.key-1));e.preventDefault()}else if(e.key==='Enter'){lmAct('serve');e.preventDefault()}}
+ else if(gi===2){if(e.key==='ArrowLeft'||e.key==='a'){dgMove(-1);e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='d'){dgMove(1);e.preventDefault()}}});
 
 /* ================= floating TV (shows and movies) ================= */
 const TV={list:[],i:-1,urls:{},ready:false,mem:false};
@@ -1694,7 +1802,7 @@ function addBook(){const t=S.draft.t.trim();if(!t){toast('Give the book a title 
  socMoment('book',`Finished reading ${b.t}${b.a?' by '+b.a:''}${b.r?' · '+'★'.repeat(b.r):''}`,{});
  toast(`<b>${esc(b.t)}</b> is going on the shelf! +3% earnings${gm?' · +'+gem(gm):''}`);
  if(unl)setTimeout(()=>{confetti();toast(`<b>Nook unlock:</b> ${unl[1]}!`)},NK.ready?5200:300)}
-function loadThree(cb){if(window.THREE)return cb();if(NK.loading){NK.cb=cb;return}NK.loading=true;NK.cb=cb;const s=document.createElement('script');s.src='three.min.js';s.onload=()=>NK.cb&&NK.cb();s.onerror=()=>{const m=$('#nookmsg');if(m)m.textContent='Could not load the 3D nook. Check your connection and reopen this tab.';NK.loading=false};document.head.append(s)}
+function loadThree(cb){if(window.THREE)return cb();if(NK.loading){NK.cb=cb;return}NK.loading=true;NK.cb=cb;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=()=>NK.cb&&NK.cb();s.onerror=()=>{const m=$('#nookmsg');if(m)m.textContent='Could not load the 3D nook. Check your connection and reopen this tab.';NK.loading=false};document.head.append(s)}
 function nookInit(){if(NK.ready)return;const T=THREE,host=$('#nook');
  let W=host.clientWidth,H=host.clientHeight;
  const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
