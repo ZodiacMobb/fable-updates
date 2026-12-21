@@ -2,7 +2,17 @@
  "version": 21,
  "notes": "Fix: your character could get stuck in place in Walk & cook. You can now always walk away, even if you start next to a table or bump into someone.",
  "files": [
-  "diner3d.js"
+  "index.html",
+  "game.js",
+  "lifesim.js",
+  "chapters-ai.js",
+  "diner3d.js",
+  "home3d.js",
+  "social.js",
+  "firebase-config.js",
+  "models.js",
+  "three.min.js",
+  "fonts/fonts.css"
  ],
  "history": [
   {
