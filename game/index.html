@@ -583,7 +583,7 @@ button.off{opacity:.55;box-shadow:0 2px 0 var(--o)}small.why{font-size:11px;font
 .wk-act{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);min-height:52px;padding:8px 20px;border-radius:16px;font:19px var(--D);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .wk-act.off{opacity:.75;filter:saturate(.3);cursor:default}
 .wk-carry{position:absolute;left:50%;bottom:142px;transform:translateX(-50%);padding:5px 12px;border-radius:20px;background:#2b1630d9;color:#fff;font-size:14px;white-space:nowrap}
-.wk-grill{position:absolute;left:10px;top:64px;width:170px;padding:8px 10px;border-radius:12px;background:#2b1630d9;color:#fff}
+.wk-grill{position:absolute;left:10px;top:64px;width:190px;padding:6px 10px;border-radius:12px;background:#2b1630d9;color:#fff;display:flex;flex-direction:column;gap:6px;pointer-events:none}.wk-grill[hidden]{display:none}.wk-ck b{font:13px var(--D)}
 .wk-grill b{font:15px var(--D)}.wk-grill small{display:block;margin-top:3px;font-size:12px}
 .wk-gm{position:relative;height:14px;margin-top:5px;border-radius:8px;background:linear-gradient(90deg,#f3b0a8 0 34%,#ffd23f 34% 53%,#7cc242 53% 78%,#e8823a 78% 94%,#3a2a22 94%)}
 .wk-z{display:none}.wk-n{position:absolute;top:-4px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #2b1630}
@@ -644,6 +644,18 @@ button.off{opacity:.55;box-shadow:0 2px 0 var(--o)}small.why{font-size:11px;font
 .idea{position:relative;padding:8px 40px 8px 10px;margin:6px 0;border-radius:12px;background:#fffbe6;border:2px solid #2b16301f}.idea p{margin:0 0 2px;white-space:pre-wrap;word-break:break-word}.idea small{color:#8a7a6a}.idea.sent{opacity:.7}
 .idea button{position:absolute;top:4px;right:4px;width:34px;min-height:34px;padding:0}
 .ideas{max-height:40vh;overflow:auto}
+
+.gigs{display:flex;flex-direction:column;gap:8px}
+.gig{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,var(--gb),#fffdf6);border:2px solid #2b163026}
+.gig.on{border:3px solid var(--o);box-shadow:0 3px 0 var(--o)}
+.gart{width:56px;height:56px;flex:none}.gart svg{width:100%;height:100%}
+.gig .t{flex:1;min-width:0}.gig .t b{display:block;font:16px var(--D)}.gig .t small{display:block;font-size:12.5px;color:#5a4a3a;line-height:1.3}
+.gig button{flex:none;min-height:44px}
+.gmeter{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(240px,70%);height:20px;border-radius:10px;background:#0003;overflow:hidden;border:2px solid #2b163066}
+.gmeter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ffd23f,#ff8a3a)}
+.gmeter span{position:relative;display:block;text-align:center;font:12px/16px var(--D);color:#2b1630}
+.gtick{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:4px 14px;border-radius:12px;background:#fff;border:3px solid var(--o);text-align:center}
+.gtick small{display:block;font-size:11px;color:#6a5a4a}.gtick b{font:22px var(--D)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>

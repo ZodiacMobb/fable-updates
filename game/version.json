@@ -1,16 +1,10 @@
 {
- "version": 19,
- "notes": "Updates now install themselves when you open the game. Includes everything up to version 18: test features, walk and cook, cooking mini-games, the Figgy phone and the ideas notepad.",
+ "version": 20,
+ "notes": "Walk & cook: faster walking, more patient customers, a station for every dish (grill, coffee bar, oven, stove, cold prep) and a new Counter space upgrade. City sounds outside. Four new hustles: lemonade stand, dog walking, car wash and sneaker reselling.",
  "files": [
   "index.html",
   "game.js",
-  "lifesim.js",
-  "chapters-ai.js",
-  "diner3d.js",
-  "home3d.js",
-  "models.js",
-  "social.js",
-  "firebase-config.js"
+  "diner3d.js"
  ],
  "history": [
   {

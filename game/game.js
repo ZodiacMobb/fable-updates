@@ -98,6 +98,27 @@ function tone(f,d,{type='sine',v=.3,at=0,slide=0,att=.005}={}){const c=ac();if(!
 function noise(d,{v=.2,at=0,f=2000,q=1,type='bandpass',sweep=0}={}){const c=ac();if(!c||!S.set.sfx)return;if(!SFX.nb){const b=c.createBuffer(1,c.sampleRate,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;SFX.nb=b}
  const t=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=SFX.nb;fl.type=type;fl.frequency.setValueAtTime(f,t);if(sweep)fl.frequency.exponentialRampToValueAtTime(sweep,t+d);fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(SFX.g);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
 const J=()=>rnd(.96,1.04);
+/* city outside the restaurant (test feature): crowd chatter, traffic, honks and a far-off siren, all generated live.
+   It runs through the same volume and sound-effects switch as everything else. */
+const AMB={on:false,g:null,nodes:[],next:0};
+function ambWant(){return !!(S&&S.set&&S.set.sfx&&S.set.labs&&S.set.city!==0&&tab==='diner'&&!document.hidden&&!G)}
+function ambBuild(){const c=ac();if(!c)return false;if(AMB.g)return true;if(!SFX.nb)noise(.01,{v:0});AMB.g=c.createGain();AMB.g.gain.value=0;AMB.g.connect(SFX.g);
+ const loop=(type,f,q,v)=>{const src=c.createBufferSource();src.buffer=SFX.nb;src.loop=true;src.playbackRate.value=rnd(.9,1.1);const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=v;src.connect(fl);fl.connect(g);g.connect(AMB.g);src.start();AMB.nodes.push(src);return g};
+ loop('lowpass',140,.7,.55);// traffic rumble
+ const cr=loop('bandpass',520,.9,.22),cr2=loop('bandpass',900,1.4,.1);// crowd murmur
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.23;lg.gain.value=.08;lfo.connect(lg);lg.connect(cr.gain);lfo.start();AMB.nodes.push(lfo);
+ const lfo2=c.createOscillator(),lg2=c.createGain();lfo2.frequency.value=.37;lg2.gain.value=.05;lfo2.connect(lg2);lg2.connect(cr2.gain);lfo2.start();AMB.nodes.push(lfo2);return true}
+function ambEvent(){const c=SFX.ctx;if(!c||!AMB.g)return;const t=c.currentTime,r=Math.random();
+ const beep=(f,at,d,v=.05)=>{const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();o.type='sawtooth';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*1.26;fl.type='lowpass';fl.frequency.value=1800;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(v,t+at+.02);g.gain.setValueAtTime(v,t+at+d-.04);g.gain.linearRampToValueAtTime(0,t+at+d);o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(AMB.g);o.start(t+at);o2.start(t+at);o.stop(t+at+d+.05);o2.stop(t+at+d+.05)};
+ if(r<.42){const f=rnd(330,470);beep(f,0,rnd(.18,.35));if(Math.random()<.5)beep(f,rnd(.4,.6),rnd(.15,.5))}// car horn, sometimes twice
+ else if(r<.52){const o=c.createOscillator(),g=c.createGain();o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+1.5);g.gain.linearRampToValueAtTime(0,t+7);for(let i=0;i<7;i++){o.frequency.setValueAtTime(i%2?720:960,t+i)}o.connect(g);g.connect(AMB.g);o.start(t);o.stop(t+7.2)}// distant siren
+ else if(r<.66){const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=SFX.nb;fl.type='highpass';fl.frequency.setValueAtTime(2500,t);fl.frequency.linearRampToValueAtTime(5200,t+.9);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+1);src.connect(fl);fl.connect(g);g.connect(AMB.g);src.start(t,Math.random()*.4);src.stop(t+1.05)}// bus brakes hissing
+ else if(r<.86){const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=SFX.nb;fl.type='lowpass';fl.frequency.setValueAtTime(200,t);fl.frequency.linearRampToValueAtTime(700,t+1.2);fl.frequency.linearRampToValueAtTime(180,t+2.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1.2);g.gain.linearRampToValueAtTime(0,t+2.6);src.connect(fl);fl.connect(g);g.connect(AMB.g);src.start(t,Math.random()*.4);src.stop(t+2.7)}// a car driving past
+ else{for(let i=0;i<3;i++){const o=c.createOscillator(),g=c.createGain();o.type='sine';const f=rnd(180,320);o.frequency.setValueAtTime(f,t+i*.16);o.frequency.linearRampToValueAtTime(f*rnd(.8,1.3),t+i*.16+.14);g.gain.setValueAtTime(0,t+i*.16);g.gain.linearRampToValueAtTime(.03,t+i*.16+.03);g.gain.linearRampToValueAtTime(0,t+i*.16+.15);o.connect(g);g.connect(AMB.g);o.start(t+i*.16);o.stop(t+i*.16+.2)}}// someone calling out down the street
+}
+setInterval(()=>{const want=ambWant();if(!want&&!AMB.g)return;if(want&&!ambBuild())return;const c=SFX.ctx;const target=want?(WK.on?.5:.28):0;AMB.g.gain.setTargetAtTime(target,c.currentTime,.6);
+ if(want&&performance.now()>AMB.next){AMB.next=performance.now()+rnd(1800,6500);ambEvent()}},500);
+
 const SND={
  click:()=>tone(620*J(),.05,{type:'triangle',v:.1,slide:1.5}),
  tap:()=>tone(520*J(),.06,{type:'triangle',v:.13,slide:1.4}),
@@ -643,36 +664,62 @@ const HUP=[
  {k:'spd',n:'Hustler training',d:l=>`Hustlers tap ${Math.round((1+.25*(l+1))*100)}% as fast (now ${Math.round((1+.25*l)*100)}%)`,c:l=>Math.round(250*2.1**l*cashK()),max:16,ic:'hammer'},
  {k:'fz',n:'Frenzy fuel',d:l=>`Frenzy lasts ${10+(l+1)*2}s and pays ${4+Math.floor((l+1)/3)}x (now ${10+l*2}s, ${4+Math.floor(l/3)}x)`,c:l=>Math.round(400*2.3**l*cashK()),max:15,ic:'glass'}];
 const cashK=()=>Math.max(1,scale()/3);
+/* hustles: each one pays more than the last and plays a little differently. Unlock once, switch any time. */
+const GIGS=[
+ {n:'Tip jar',m:1,cost:0,bg:'#ffe9c4',how:'Tap as fast as you can. A full frenzy meter multiplies every tap.'},
+ {n:'Lemonade stand',m:4,cost:6000,bg:'#fff6a8',how:'Tap to pour cups. Every 8th cup is a big order that pays 4x.'},
+ {n:'Dog walking',m:15,cost:180000,bg:'#d8f2c8',how:'Keep a steady rhythm. Taps in a smooth beat build a streak worth up to 2x.'},
+ {n:'Car wash',m:60,cost:5e6,bg:'#cfe9ff',how:'Scrub to fill the foam meter. Each finished car pays a 10x bonus.'},
+ {n:'Sneaker reselling',m:250,cost:1.5e8,bg:'#ffd6e6',how:'Prices move up and down. Tap when the price is high to sell for more.'}];
+const gig=()=>GIGS[S.hu.gig]||GIGS[0];
+const gigCost=i=>Math.round(GIGS[i].cost*cashK());
+const HG={n:0,last:0,str:0,foam:0};
+const sneak=()=>1.35+.75*Math.sin(performance.now()/2600)+.3*Math.sin(performance.now()/970);
 const tapBase=()=>Math.max(1,scale()*.12);
-const tapVal=()=>tapBase()*(1+S.hu.tap)*incM()*(HF.on?4+Math.floor(S.hu.fz/3):1);
+const tapVal=()=>tapBase()*(1+S.hu.tap)*incM()*gig().m*(HF.on?4+Math.floor(S.hu.fz/3):1);
 const helpRate=()=>S.hu.help*1.2*(1+.25*S.hu.spd);
-const helpIncome=()=>helpRate()*tapBase()*(1+S.hu.tap)*.45;
+const helpIncome=()=>helpRate()*tapBase()*(1+S.hu.tap)*.45*gig().m;
 const HF={on:0,t:0,m:0};
 const JAR=`<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="60" ry="7" fill="#000" opacity=".25"/><path d="M38 40h84v12q16 10 16 40v58q0 30-30 30H52q-30 0-30-30V92q0-30 16-40z" fill="#dff3ff" fill-opacity=".55" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/>
 <g class="jarcoins"><circle cx="58" cy="160" r="14" fill="#ffc53d" stroke="#2b1630" stroke-width="3"/><circle cx="88" cy="163" r="14" fill="#ffd86e" stroke="#2b1630" stroke-width="3"/><circle cx="112" cy="156" r="13" fill="#ffc53d" stroke="#2b1630" stroke-width="3"/><circle cx="72" cy="140" r="13" fill="#ffd86e" stroke="#2b1630" stroke-width="3"/><circle cx="100" cy="136" r="13" fill="#ffc53d" stroke="#2b1630" stroke-width="3"/><path d="M42 128q8-6 14 2M92 124l20-6 6 14-18 6z" fill="#7cd35a" stroke="#2b1630" stroke-width="3" stroke-linejoin="round"/><circle cx="84" cy="116" r="12" fill="#ffc53d" stroke="#2b1630" stroke-width="3"/></g>
 <rect x="30" y="26" width="100" height="20" rx="8" fill="#e8964a" stroke="#2b1630" stroke-width="5"/><path d="M40 33h40" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/><path d="M40 70q-6 40 0 80" stroke="#fff" stroke-width="7" opacity=".6" fill="none" stroke-linecap="round"/>
 <rect x="44" y="78" width="72" height="34" rx="8" fill="#fff" stroke="#2b1630" stroke-width="4" transform="rotate(-4 80 95)"/><text x="80" y="102" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="#e23d4b" transform="rotate(-4 80 95)">TIPS</text></svg>`;
-function renderHustle(){const el=$('#hustle');const vis=Math.min(8,S.hu.help);
+const GIGART=[null,
+ `<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="62" ry="7" fill="#000" opacity=".25"/><rect x="22" y="96" width="116" height="78" rx="8" fill="#ffd23f" stroke="#2b1630" stroke-width="5"/><path d="M22 96h116" stroke="#2b1630" stroke-width="5"/><path d="M14 70l66-34 66 34z" fill="#ff6b6b" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M36 63l12-6M60 51l12-6M88 45l12 6M112 57l12 6" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="30" y="70" width="6" height="28" fill="#2b1630"/><rect x="124" y="70" width="6" height="28" fill="#2b1630"/><path d="M52 104h24l-3 40H55z" fill="#fff6a8" stroke="#2b1630" stroke-width="4" stroke-linejoin="round"/><path d="M84 104h26l-4 40H88z" fill="#fff6a8" stroke="#2b1630" stroke-width="4" stroke-linejoin="round"/><circle cx="64" cy="116" r="4" fill="#ffd23f"/><circle cx="97" cy="118" r="4" fill="#ffd23f"/><text x="80" y="166" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="18" fill="#2b1630">25¢</text></svg>`,
+ `<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="62" ry="7" fill="#000" opacity=".25"/><path d="M40 120q-10-34 26-40h34q30 2 30 34v40h-14v-24H62v24H48z" fill="#e0a86a" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M118 92q14-26 30-18-4 22-22 26" fill="#c9884a" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><circle cx="128" cy="96" r="4" fill="#2b1630"/><path d="M140 104q8 2 8 8" stroke="#2b1630" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 112q-16-8-20 6" stroke="#2b1630" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 100q-30 10-60-6" stroke="#ff4d8f" stroke-width="5" fill="none"/><path d="M52 94Q40 60 70 40" stroke="#ff4d8f" stroke-width="4" fill="none" stroke-dasharray="6 5"/></svg>`,
+ `<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="66" ry="7" fill="#000" opacity=".25"/><path d="M14 150v-24q4-16 22-18l14-24q6-8 18-8h30q12 0 20 10l16 22q18 2 20 18v24z" fill="#4fa3ff" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M58 88h40l12 20H50z" fill="#cfeeff" stroke="#2b1630" stroke-width="4" stroke-linejoin="round"/><circle cx="44" cy="152" r="16" fill="#2b1630"/><circle cx="44" cy="152" r="7" fill="#c9ccd2"/><circle cx="118" cy="152" r="16" fill="#2b1630"/><circle cx="118" cy="152" r="7" fill="#c9ccd2"/><g fill="#fff" stroke="#bfe3ff" stroke-width="2"><circle cx="30" cy="112" r="10"/><circle cx="46" cy="104" r="8"/><circle cx="128" cy="110" r="11"/><circle cx="112" cy="100" r="7"/><circle cx="80" cy="76" r="9"/></g></svg>`,
+ `<svg viewBox="0 0 160 190" class="jarsvg"><ellipse cx="80" cy="182" rx="62" ry="7" fill="#000" opacity=".25"/><rect x="24" y="118" width="112" height="56" rx="6" fill="#ff8a3a" stroke="#2b1630" stroke-width="5"/><path d="M24 132h112" stroke="#2b1630" stroke-width="4"/><path d="M36 104q4-26 30-28 20 0 30 12l22 6q14 4 14 14v8H36z" fill="#fff" stroke="#2b1630" stroke-width="5" stroke-linejoin="round"/><path d="M36 104h96" stroke="#2b1630" stroke-width="4"/><path d="M60 86l8 8M70 82l8 8M80 82l6 8" stroke="#ff4d8f" stroke-width="4" stroke-linecap="round"/><path d="M98 92q10 2 14 10" stroke="#3d9bff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`];
+function renderHustle(){const el=$('#hustle');const vis=Math.min(8,S.hu.help);const gi=S.hu.gig||0,GG=gig();
  el.innerHTML=`<div class="stage" id="stage"><div class="spot"></div>
   <div class="hlp">${Array.from({length:vis},(_,i)=>{const a=i/8*Math.PI*2-Math.PI/2,x=50+Math.cos(a)*40,y=50+Math.sin(a)*34;const lk={skin:(i*3+1)%5,hair:(i*5+2)%9,hs:i%8,shirt:(i*4+3)%9,ss:5,acc:[4,1,3,6,0,2,5,4][i]};return `<div class="hl" style="left:${x}%;top:${y}%;animation-delay:-${(i*.31).toFixed(2)}s">${person(lk,{pose:'carry',hold:'<circle cx="8" cy="9" r="6" fill="#ffc53d" stroke="#2b1630" stroke-width="1.5"/>'})}</div>`}).join('')}</div>
-  <button class="jar" id="jar" aria-label="Tap the tip jar" data-quiet="1">${JAR}</button>
+  <button class="jar" id="jar" aria-label="Tap to hustle: ${esc(GG.n)}" data-quiet="1">${GIGART[gi]||JAR}</button>${gi===4?`<div class="gtick"><small>Price</small><b id="gtk">x1.0</b></div>`:gi>=1?`<div class="gmeter"><i id="gmb"></i><span id="gmt"></span></div>`:''}
   <div class="hstat"><b id="tapv">${fmt(tapVal())}</b><small>per tap</small></div>
   <div class="hstat r"><b id="hps">${fmt(helpIncome()*incM())}/s</b><small>from ${S.hu.help} hustler${S.hu.help===1?'':'s'}</small></div>
   <div class="fz"><div class="fzb"><i id="fzbar"></i></div><span id="fzt">Frenzy</span></div></div>
- <div class="band"><div class="rib">Hustle upgrades</div><p class="mut" style="margin-top:-4px">Tap the jar as fast as you can. Taps fill the frenzy meter, and a full meter multiplies every tap. Hustlers keep tapping when you're on another screen and while you're away. Taps so far: <b id="taps">${(S.hu.taps||0).toLocaleString()}</b>.</p>
+ <div class="band"><div class="rib">Your hustles</div><p class="mut" style="margin-top:-4px">Each new hustle pays more and plays differently. Unlock it once, then switch any time. Your upgrades and hustlers carry over.</p>
+ <div class="gigs">${GIGS.map((g,i)=>{const own=(S.hu.gigs||[0]).includes(i),on=i===gi,c=gigCost(i);return `<div class="gig${on?' on':''}" style="--gb:${g.bg}"><div class="gart">${i?GIGART[i]:JAR}</div><div class="t"><b>${esc(g.n)}</b><small>${g.m}x pay · ${esc(g.how)}</small></div>${on?'<button disabled>Working</button>':own?`<button class="ghost" data-gig="${i}">Switch</button>`:`<button class="gold" data-gig="${i}" data-cost="${c}">Unlock ${fmt(c)}</button>`}</div>`}).join('')}</div></div>
+ <div class="band"><div class="rib">Hustle upgrades</div><p class="mut" style="margin-top:-4px">${esc(GG.how)} Taps fill the frenzy meter, and a full meter multiplies every tap. Hustlers keep tapping when you're on another screen and while you're away. Taps so far: <b id="taps">${(S.hu.taps||0).toLocaleString()}</b>.</p>
  <div class="ups">${HUP.map((u,i)=>{const l=S.hu[u.k],m=l>=u.max,c=u.c(l);return `<div class="up"><div class="ic">${IC[u.ic]}</div><div class="t"><b>${u.n} · Lv ${l}</b><small>${u.d(l)}</small>${pips(Math.min(l,12),Math.min(u.max,12))}</div><button data-hup="${i}" ${m?'disabled data-lock="1"':`data-cost="${c}"`}>${m?'Maxed':fmt(c)}</button></div>`}).join('')}</div></div>`}
-function hustleTap(x,y){const crit=Math.random()<Math.min(.4,S.hu.crit*.02);let v=tapVal()*(crit?10:1);earn(v);S.hu.taps=(S.hu.taps||0)+1;inc('taps');
+function hustleTap(x,y){const crit=Math.random()<Math.min(.4,S.hu.crit*.02);let v=tapVal()*(crit?10:1);const gi=S.hu.gig||0,now=performance.now();let bonus='';
+ if(gi===1){HG.n=(HG.n+1)%8;if(HG.n===0){v*=4;bonus='BIG ORDER ';sfx('cash')}}
+ else if(gi===2){const d=now-HG.last;HG.str=d>170&&d<520?Math.min(20,HG.str+1):Math.max(0,HG.str-3);v*=1+HG.str*.05;if(HG.str>=20&&HG.str%5===0)bonus='IN STRIDE '}
+ else if(gi===3){HG.foam++;if(HG.foam>=14){HG.foam=0;v*=10;bonus='CAR DONE ';sfx('done');sparks(x,y-40,16,['#fff','#bfe3ff','#4fa3ff'])}}
+ else if(gi===4){const m=sneak();v*=m;if(m>2)bonus='SOLD HIGH '}
+ HG.last=now;earn(v);S.hu.taps=(S.hu.taps||0)+1;inc('taps');
  if(!HF.on){HF.m=Math.min(100,HF.m+2.2);if(HF.m>=100){HF.on=1;HF.t=10+S.hu.fz*2;sfx('frenzy');toast('<b>FRENZY!</b> Every tap pays extra');confetti(50);$('#stage')&&$('#stage').classList.add('frenzy')}}
  const j=$('#jar');if(j){j.classList.remove('squish');void j.offsetWidth;j.classList.add('squish')}
- floatXY(x+rnd(-20,20),y-30,(crit?'CRIT ':'+')+fmt(v),crit?'#ffe14a':HF.on?'#ff8fb0':'#fff');
+ floatXY(x+rnd(-20,20),y-30,(crit?'CRIT ':bonus||'+')+fmt(v),crit||bonus?'#ffe14a':HF.on?'#ff8fb0':'#fff');
  if(!RM){const n=crit?8:2;for(let i=0;i<n;i++)PS.push({x,y,vx:rnd(-220,220),vy:rnd(-420,-200),g:900,l:rnd(.5,.8),m:0,r:0,u:phys,d:coinD});fxRun()}
  if(crit){sfx('crit');sparks(x,y,14,['#ffe14a','#fff'])}else sfx('tipjar',S.hu.taps)}
 function hustleTick(dt){const inc_=helpIncome()*incM()*(HF.on?2:1)*dt;if(inc_)earn(inc_);
  if(HF.on){HF.t-=dt;if(HF.t<=0){HF.on=0;HF.m=0;$('#stage')&&$('#stage').classList.remove('frenzy')}}else HF.m=Math.max(0,HF.m-dt*4);
- if(tab==='hustle'){const b=$('#fzbar');if(b){b.style.width=(HF.on?HF.t/(10+S.hu.fz*2)*100:HF.m)+'%';$('#fzt').textContent=HF.on?`FRENZY ${Math.ceil(HF.t)}s`:'Frenzy';$('#tapv').textContent=fmt(tapVal());$('#hps').textContent=fmt(helpIncome()*incM()*(HF.on?2:1))+'/s';$('#taps').textContent=(S.hu.taps||0).toLocaleString()}
+ if(tab==='hustle'){const b=$('#fzbar');if(b){b.style.width=(HF.on?HF.t/(10+S.hu.fz*2)*100:HF.m)+'%';$('#fzt').textContent=HF.on?`FRENZY ${Math.ceil(HF.t)}s`:'Frenzy';$('#tapv').textContent=fmt(tapVal());{const gi=S.hu.gig||0,mb=$('#gmb'),mt=$('#gmt'),tk=$('#gtk');if(tk){const m=sneak();tk.textContent='x'+m.toFixed(2);tk.style.color=m>2?'#1b9a4a':m<1?'#e23d4b':''}if(mb){if(gi===2&&performance.now()-HG.last>900)HG.str=Math.max(0,HG.str-dt*6);const f=gi===1?HG.n/8:gi===2?HG.str/20:gi===3?HG.foam/14:0;mb.style.width=f*100+'%';mt.textContent=gi===1?`Cups ${HG.n}/8`:gi===2?`Streak x${(1+Math.floor(HG.str)*.05).toFixed(2)}`:`Foam ${HG.foam}/14`}}$('#hps').textContent=fmt(helpIncome()*incM()*(HF.on?2:1))+'/s';$('#taps').textContent=(S.hu.taps||0).toLocaleString()}
   if(S.hu.help&&Math.random()<dt*Math.min(6,helpRate())*.5){const hs=document.querySelectorAll('.hl');const h=hs[ri(hs.length)];if(h){h.classList.remove('tapn');void h.offsetWidth;h.classList.add('tapn')}}}}
 document.addEventListener('pointerdown',e=>{const j=e.target.closest('#jar');if(!j)return;e.preventDefault();hustleTap(e.clientX,e.clientY)});
 document.addEventListener('keydown',e=>{if(tab==='hustle'&&(e.key===' '||e.key==='Enter')&&document.activeElement&&document.activeElement.id==='jar'){e.preventDefault();const[x,y]=center($('#jar'));hustleTap(x,y)}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gig]');if(!g||g.disabled)return;const i=+g.dataset.gig;S.hu.gigs=S.hu.gigs||[0];
+ if(!S.hu.gigs.includes(i)){const c=gigCost(i);if(S.cash<c)return;S.cash-=c;S.hu.gigs.push(i);confetti(60);sfx('level');toast(`<b>${esc(GIGS[i].n)}</b> unlocked! It pays ${GIGS[i].m}x.`)}else sfx('click');
+ S.hu.gig=i;HG.n=HG.str=HG.foam=0;save();renderHustle();scrollTo({top:0,behavior:RM?'auto':'smooth'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hup]');if(!b||b.disabled)return;const u=HUP[+b.dataset.hup],l=S.hu[u.k],c=u.c(l);if(S.cash<c||l>=u.max)return;S.cash-=c;S.hu[u.k]++;const[x,y]=center(b);sparks(x,y,14,['#ffc53d','#1bb5a5','#fff']);sfx('cash');renderHustle()});
 
 /* ================= floating TV (shows and movies) ================= */
@@ -902,7 +949,7 @@ function chCard(){const c=S.lsim.cur;return`<div class="card chcard"><div><h3 st
 const KEY='fable-project-save-v1';
 function fresh(){return{v:2,t:Date.now(),cash:30,gems:10,name:'Tiff',look:{skin:1,hair:5,hs:1,shirt:3,ss:0,acc:0,g:0,bt:1,fh:0},pet:null,own:{},needs:{energy:90,hunger:80,fun:85,social:75},act:null,xp:{cook:0,handy:0,charm:0},lv:1,px:0,
  r:[{tables:2,menu:2,kitchen:0,decor:0,waiters:0}],ri:0,f:{list:[],cur:null,crew:0,sold:0},home:0,cnt:{},goals:[],ach:{},staff:{},friends:{},
- daily:{last:'',streak:0},spinDay:'',spins:0,gift:0,boost:0,seen:0,books:[],bookGemDay:'',bookGemN:0,draft:{t:'',a:'',g:0,r:5},set:{vol:.6,shuf:0,rep:1,sfx:1,svol:.7,d3:1},ideas:[],ideasIn:[],soc:{uid:'',code:'',friends:[],sent:{},moments:[],flips:[],homeH:null},deco:{table:0,floor:0,wall:0,show:0,ceil:0,own:{}},specials:[],gx:{lv:1,best:{},hi:0},hu:{tap:0,crit:0,help:0,spd:0,fz:0,taps:0},vibe:null,life:{pref:2,p:null,kids:[],edu:{lv:0,prog:0,on:0},job:{k:-1,lv:0,xp:0,end:0},ms:[],cd:{}},lsim:{cur:null,past:[]}}}
+ daily:{last:'',streak:0},spinDay:'',spins:0,gift:0,boost:0,seen:0,books:[],bookGemDay:'',bookGemN:0,draft:{t:'',a:'',g:0,r:5},set:{vol:.6,shuf:0,rep:1,sfx:1,svol:.7,d3:1},ideas:[],ideasIn:[],soc:{uid:'',code:'',friends:[],sent:{},moments:[],flips:[],homeH:null},deco:{table:0,floor:0,wall:0,show:0,ceil:0,own:{}},specials:[],gx:{lv:1,best:{},hi:0},hu:{tap:0,crit:0,help:0,spd:0,fz:0,taps:0,gig:0,gigs:[0]},vibe:null,life:{pref:2,p:null,kids:[],edu:{lv:0,prog:0,on:0},job:{k:-1,lv:0,xp:0,end:0},ms:[],cd:{}},lsim:{cur:null,past:[]}}}
 function fix(d){const b=fresh();if(!d||typeof d!=='object')return b;for(const k in b)if(d[k]===undefined)d[k]=b[k];for(const k of['look','needs','xp','f','daily','draft','set','deco','gx','hu','life','lsim','soc'])d[k]=Object.assign({},b[k],d[k]);for(const k of['friends','moments','flips'])if(!Array.isArray(d.soc[k]))d.soc[k]=[];if(!d.soc.sent||typeof d.soc.sent!=='object')d.soc.sent={};d.soc.friends=d.soc.friends.filter(f=>f&&typeof f.uid==='string');if(!Array.isArray(d.r)||!d.r.length)d.r=b.r;if(!Array.isArray(d.books))d.books=[];if(!Array.isArray(d.specials))d.specials=[];if(!d.deco.own)d.deco.own={};if(!d.gx.best)d.gx.best={};if(!Array.isArray(d.lsim.past))d.lsim.past=[];if(d.lsim.cur&&(typeof d.lsim.cur!=='object'||!d.lsim.cur.st))d.lsim.cur=null;{const l=d.life,b0=b.life;l.edu=Object.assign({},b0.edu,l.edu);l.job=Object.assign({},b0.job,l.job);if(!Array.isArray(l.kids))l.kids=[];if(!Array.isArray(l.ms))l.ms=[];if(!l.cd||typeof l.cd!=='object')l.cd={}}d.r.forEach(r=>{if(!r.eq||typeof r.eq!=='object')r.eq={}});if(d.pet&&typeof d.pet==='object')d.pet=Object.assign({sp:'cat',br:0,pers:0,name:'Buddy',bond:0,hunger:80,clean:80,fun:80,tricks:0,tp:0,acc:0},d.pet);else d.pet=null;return d}
 let S;
 let SEATS=[],spawnT=1.5,wAcc=0,ev=null,evT=90,lifeT=150,dbRef=null,lastDb=0,tab='diner',board=null,sel=-1,busy=false,lastHud='',dispCash=0;
@@ -929,7 +976,7 @@ const menuOf=i=>theme(i).m.slice(0,S.r[i].menu).concat(S.specials);
 const dishPrice=(i,j)=>{const n=S.r[i].menu,f=eqM('fridge',i);if(j<n)return PRICE[j]*rMult(i)*f;const sp=SPECS.find(x=>x.k===menuOf(i)[j]);return PRICE[n-1]*(sp?sp.m:2)*rMult(i)*f};
 const scale=()=>Math.max(...S.r.map((r,i)=>dishPrice(i,r.menu-1)));
 const homeF=()=>Math.max(.35,1-.07*S.home);
-const cookTime=(i,j)=>F[menuOf(i)[j]][1]/(1+.25*S.r[i].kitchen)/eqM('grill',i)/(1+.05*slvl('cook'))/(1+bon('cook')+gb('cook'));
+const cookTime=(i,j)=>F[menuOf(i)[j]][1]/(1+.25*S.r[i].kitchen)/(1+.08*(S.r[i].counter||0))/eqM('grill',i)/(1+.05*slvl('cook'))/(1+bon('cook')+gb('cook'));
 const patience=()=>22*eqM('juke')*(1+.15*R().decor)*(1+bon('serve')+gb('serve'))*(G?G.pat:1);
 const spawnGap=()=>G?Math.max(.45,7/R().tables/(1+G.l*.07)):Math.max(.6,10/R().tables/(1+.12*R().decor)/eqM('neon'))/(ev&&ev.k==='rush'?2.5:1)/(S.buzz>Date.now()?1.7:1);
 const workPow=()=>(1+.12*slvl('handy'))*(1+bon('build')+gb('build'));
@@ -1106,7 +1153,7 @@ function dinerTick(dt){if(G){if(tab!=='diner')return;if(gTick(dt))return}
  for(const s of SEATS){if(s.st==='empty')continue;s.t+=dt;
   if(s.st==='arrive'){if(s.t>=s.at||s.t>9){s.st='wait';s.t=0}continue}
   if(s.st==='angry'){if(s.t>1.4){if(tab==='diner')custWalkOut(s,'s');s.st='empty';s.cust=null}continue}
-  if(s.st==='wait'||s.st==='ready'){s.pl-=dt;if(s.pl<=0){s.st='angry';s.t=0;inc('lost');if(tab==='diner')sfx('angry');if(G){G.combo=0;G.lost++;G.score=Math.max(0,G.score-50);updG()}}}
+  if(s.st==='wait'||s.st==='ready'){s.pl-=dt*(WK.on?.4:1);if(s.pl<=0){s.st='angry';s.t=0;inc('lost');if(tab==='diner')sfx('angry');if(G){G.combo=0;G.lost++;G.score=Math.max(0,G.score-50);updG()}}}
   else if(s.st==='cook'&&s.t>=s.dur&&(!s.hand||s.t>=90&&CK.s!==s)){s.st='ready';s.hand=0;s.pm=s.pl=patience()*s.pf;s.t=0}
   else if(s.st==='eat'&&s.t>=s.dur){s.st='pay';s.t=0}
   else if(s.st==='pay'&&s.t>=12)collect(s,false)}
@@ -1217,24 +1264,31 @@ const UPS=[
  {n:()=>R().menu<7?`New dish: ${F[theme(S.ri).m[R().menu]][0]}`:'Full menu',ic:'menu',d:()=>R().menu<7?`Sells for ${fmt(PRICE[R().menu]*rMult(S.ri))}`:'Every dish unlocked',lv:()=>[R().menu-2,5],cost:()=>R().menu<7?UNLOCK[R().menu]*rMult(S.ri):0,max:()=>R().menu>=7,buy:()=>R().menu++},
  {n:'Upgrade the kitchen',ic:'kitchen',d:()=>`Level ${R().kitchen} · dishes cook faster`,lv:()=>[R().kitchen%12||(R().kitchen?12:0),12],cost:()=>Math.round(60*2**Math.min(R().kitchen,12)*1.45**Math.max(0,R().kitchen-12)*rMult(S.ri)),max:()=>false,buy:()=>R().kitchen++},
  {n:'Redecorate',ic:'decor',d:()=>`Level ${R().decor} · more guests, patience and tips`,lv:()=>[R().decor%12||(R().decor?12:0),12],cost:()=>Math.round(100*2.1**Math.min(R().decor,12)*1.45**Math.max(0,R().decor-12)*rMult(S.ri)),max:()=>false,buy:()=>{R().decor++;buildSeats()}},
+ {n:'Expand counter space',ic:'kitchen',d:()=>`${R().counter||0} of 6 · more kitchen stations, everything cooks faster`,lv:()=>[R().counter||0,6],cost:()=>Math.round(220*2.4**(R().counter||0)*rMult(S.ri)),max:()=>(R().counter||0)>=6,buy:()=>{R().counter=(R().counter||0)+1;if(WK.on){wkStop(true);setTimeout(wkStart,60)}}},
  {n:'Hire a waiter',ic:'waiter',d:()=>`${R().waiters} hired · serves tables for you, even while you're away`,lv:()=>[R().waiters,8],cost:()=>Math.round(150*2.3**R().waiters*rMult(S.ri)),max:()=>R().waiters>=R().tables,buy:()=>{R().waiters++;resetActors()}}];
 const openCost=()=>Math.round(2500*7**(S.r.length-1));
 const pips=(a,b)=>`<div class="pips">${Array.from({length:Math.min(b,12)},(_,i)=>`<i class="${i<a?'on':''}"></i>`).join('')}</div>`;
 /* ================= test features: walk & cook (3D) and cook-it-yourself (2D) ================= */
-const WK={on:false,hold:null,ord:-1,cust:null,gr:null,cq:1,hud:null,tt:0,act:null,lk:null};
+/* which kitchen station each dish is cooked at, and how long it takes there */
+const STN={grill:['pancakes','burger','steak','taco'],coffee:['coffee','shake','lemonade','tea'],oven:['pie','cupcake','cake','pizza','donut'],stove:['noodles','dumpling','lobster'],cold:['salad','sushi','icecream']};
+const STD={grill:{n:'Grill',on:'Put it on the grill',off:'Take it off the grill',d:3.2,ic:'🔥'},coffee:{n:'Coffee bar',on:'Start brewing',off:'Pour it',d:2.4,ic:'☕'},oven:{n:'Oven',on:'Put it in the oven',off:'Take it out of the oven',d:4,ic:'🥧'},stove:{n:'Stove',on:'Drop it in the pot',off:'Scoop it out',d:3.2,ic:'🍜'},cold:{n:'Cold prep',on:'Prep it',off:'',d:0,ic:'🥗'}};
+const stnOf=k=>{for(const t in STN)if(STN[t].includes(k))return t;return 'grill'};
+function wkStations(){const need=[];menuOf(S.ri).slice(0,R().menu).forEach(k=>{const t=stnOf(k);if(!need.includes(t))need.push(t)});const cook=need.filter(t=>t!=='cold');const L=['pantry',...need,'plate'];
+ for(let i=0;i<(R().counter||0)&&cook.length;i++)L.push(cook[i%cook.length]);return L}
+const WK={on:false,hold:null,ord:-1,cust:null,ck:{},cq:1,hud:null,tt:0,act:null,lk:null};
 const labs=()=>!!S.set.labs;
 const wkCan=()=>labs()&&D3.ok&&!!(window.Diner3D&&Diner3D.walk)&&!G;
 const dishN=s=>s&&s.cust?F[menuOf(S.ri)[s.item]][0]:'';
-function wkStart(){if(WK.on||PH.busy||!wkCan())return;if(!Diner3D.walk.start({reduced:RM}))return;WK.on=true;labsCard();WK.hold=null;WK.ord=-1;WK.gr=null;
+function wkStart(){if(WK.on||PH.busy||!wkCan())return;if(!Diner3D.walk.start({reduced:RM,stations:wkStations()}))return;WK.on=true;labsCard();WK.hold=null;WK.ord=-1;WK.ck={};
  const d=$('#diner');d.classList.add('d3walk');wkHud();d.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});requestAnimationFrame(()=>{if(D3.ok)Diner3D.S.resize()});sfx('whoosh');
  if(!S.set.wkTip){S.set.wkTip=1;toast('<b>Walk & cook!</b> Take orders at tables, grab ingredients at the pantry, grill them, plate them and serve.')}}
-function wkStop(now){if(!WK.on)return;if(PH.el){PH.el.remove();PH.el=null;PH.set=false}WK.on=false;SEATS.forEach(s=>{s.hand=0});WK.gr=null;WK.hold=null;WK.ord=-1;
- try{Diner3D.walk.grill(null);Diner3D.walk.hold(null)}catch(e){}
+function wkStop(now){if(!WK.on)return;if(PH.el){PH.el.remove();PH.el=null;PH.set=false}WK.on=false;SEATS.forEach(s=>{s.hand=0});WK.ck={};WK.hold=null;WK.ord=-1;
+ try{Diner3D.walk.hold(null)}catch(e){}
  if(document.pointerLockElement)document.exitPointerLock();Diner3D.walk.stop(()=>{},!!now);
  $('#diner').classList.remove('d3walk');if(WK.hud)WK.hud.remove();WK.hud=null;requestAnimationFrame(()=>{if(D3.ok){Diner3D.S.resize();d3Pin(true)}});renderDiner()}
 function wkHud(){const h=document.createElement('div');h.id='wkhud';
  h.innerHTML=`<button class="wk-exit" data-wk="exit">✕ Exit <small>Esc</small></button><div class="wk-tix"></div>
- <div class="wk-grill" hidden><b>Grill</b><div class="wk-gm"><i class="wk-z"></i><i class="wk-n"></i></div><small></small></div>
+ <div class="wk-grill" hidden></div>
  <div class="wk-carry" hidden></div><button class="wk-act" data-wk="act" hidden></button>
  <button class="wk-phb" data-wk="phone" aria-label="Phone">📱</button><div class="wk-help">${wkHelp()}</div><div class="wk-joy"><i></i></div>`;
  $('#diner').append(h);WK.hud=h;
@@ -1264,6 +1318,7 @@ addEventListener('blur',()=>{if(WK.on)for(const v of Object.values(WKEY))Diner3D
 function wkDrop(msg){if(msg)toast(msg);const s=SEATS[WK.ord];if(s&&s.hand===1)s.hand=0;WK.hold=null;WK.ord=-1;WK.cust=null;Diner3D.walk.hold(null)}
 function wkMine(){const s=SEATS[WK.ord];return s&&s.cust===WK.cust?s:null}
 /* what pressing E does right now */
+const dkOf=s=>menuOf(S.ri)[s.item];
 function wkWhat(){const n=Diner3D.walk.near();if(!n)return null;
  if(n.i>=0){const s=SEATS[n.i];if(!s||!s.cust)return null;const nm=dishN(s);
   if(WK.hold&&WK.hold!=='raw'&&WK.hold!=='cooked'&&s===wkMine()&&s.st==='ready')return{t:`Serve ${nm}`,f:()=>{const cq=WK.cq;seatAct(s,'me');s.q=Math.min(1,s.q*.5+cq*.5+.12);s.hand=0;WK.hold=null;WK.ord=-1;Diner3D.walk.hold(null);Diner3D.walk.cheer();sfx('serve');
@@ -1273,37 +1328,46 @@ function wkWhat(){const n=Diner3D.walk.near();if(!n)return null;
   if(s.st==='pay')return{t:'Collect payment',f:()=>{seatAct(s,'me')}};
   if(s.st==='cook')return{t:s.hand?`Waiting for ${nm}`:'The chef is cooking this',f:null};
   if(s.st==='eat')return{t:'Enjoying their meal',f:null};return null}
- if(n.st==='pantry'){if(WK.hold)return{t:'Your hands are full',f:null};
-  let s=SEATS.find(x=>x.st==='cook'&&x.hand===1&&!x.hp)||SEATS.find(x=>x.st==='cook'&&!x.hand);if(!s)return{t:'No orders to cook',f:null};
-  return{t:`Grab ingredients · ${dishN(s)}`,f:()=>{s.hand=1;s.hp=1;WK.ord=SEATS.indexOf(s);WK.cust=s.cust;WK.hold='raw';Diner3D.walk.hold('raw');sfx('pop')}}}
- if(n.st==='grill'){if(WK.gr){const f=WK.gr.t/WK.gr.d;if(WK.hold)return{t:'Your hands are full',f:null};
-   return{t:f<.55?'Still raw…':f>1.5?'Take off (burnt!)':'Take off the grill',f:f<.55?null:()=>{const q=f>=.85&&f<=1.25?1:f<.85?.65:f<=1.5?.7:.35;WK.cq=q;WK.ord=WK.gr.i;WK.cust=WK.gr.c;WK.gr=null;Diner3D.walk.grill(null);WK.hold='cooked';Diner3D.walk.hold('cooked');sfx(q>.9?'combo':q<.5?'bad':'pop');if(q>.9)toast('<b>Cooked perfectly!</b>');else if(q<.5)toast('A bit burnt. The tip will be smaller.')}}}
-  if(WK.hold==='raw')return{t:'Put it on the grill',f:()=>{WK.gr={t:0,d:5,i:WK.ord,c:WK.cust};WK.hold=null;Diner3D.walk.hold(null);sfx('thud')}};
-  return{t:'Grill',f:null}}
- if(n.st==='plate'){if(WK.hold!=='cooked')return{t:'Plating station',f:null};
+ const key=n.st,si=n.si,ck=WK.ck[si];
+ if(key==='pantry'){if(WK.hold)return{t:'Your hands are full',f:null};
+  const busy=new Set(Object.values(WK.ck).map(c=>c.i));
+  let s=SEATS.find(x=>x.st==='cook'&&x.hand===1&&!x.hp)||SEATS.find(x=>x.st==='cook'&&!x.hand&&!busy.has(SEATS.indexOf(x)));if(!s)return{t:'No orders to cook',f:null};
+  const st=STD[stnOf(dkOf(s))];return{t:`Grab ${dishN(s)} → ${st.n}`,f:()=>{s.hand=1;s.hp=1;WK.ord=SEATS.indexOf(s);WK.cust=s.cust;WK.hold='raw';Diner3D.walk.hold('raw');sfx('pop')}}}
+ if(key==='plate'){if(WK.hold!=='cooked')return{t:'Plating station',f:null};
   return{t:'Plate it',f:()=>{const s=wkMine();if(!s||s.st!=='cook'){wkDrop(s?'The chef already finished that order.':'That customer left.');return}
-   s.st='ready';s.pm=s.pl=patience()*s.pf;s.t=0;s.hand=2;WK.hold=menuOf(S.ri)[s.item];Diner3D.walk.hold(WK.hold);sfx('done')}}}
- return null}
+   s.st='ready';s.pm=s.pl=patience()*s.pf;s.t=0;s.hand=2;WK.hold=dkOf(s);Diner3D.walk.hold(WK.hold);sfx('done')}}}
+ const D=STD[key];if(!D)return null;
+ if(ck){const f=ck.t/ck.d;if(WK.hold)return{t:`${D.n}: ${f<.55?'cooking…':'ready, free your hands'}`,f:null};
+  return{t:f<.55?`${D.n}: still cooking…`:f>1.5?`${D.off} (burnt!)`:D.off,f:f<.55?null:()=>{const q=f>=.85&&f<=1.25?1:f<.85?.65:f<=1.5?.7:.35;WK.cq=q;WK.ord=ck.i;WK.cust=ck.c;delete WK.ck[si];Diner3D.walk.cook(si,null);WK.hold='cooked';Diner3D.walk.hold('cooked');sfx(q>.9?'combo':q<.5?'bad':'pop');if(q>.9)toast('<b>Cooked perfectly!</b>');else if(q<.5)toast('A bit burnt. The tip will be smaller.')}}}
+ if(WK.hold==='raw'){const s=wkMine(),need=s?stnOf(dkOf(s)):null;
+  if(need!==key)return{t:`${dishN(s)} goes to the ${STD[need].n}`,f:null};
+  if(key==='cold')return{t:D.on,f:()=>{WK.cq=1;WK.hold='cooked';Diner3D.walk.hold('cooked');sfx('tap');Diner3D.walk.cheer()}};
+  return{t:D.on,f:()=>{WK.ck[si]={t:0,d:D.d,i:WK.ord,c:WK.cust,k:key};WK.hold=null;WK.ord=-1;Diner3D.walk.hold(null);sfx('thud')}}}
+ return{t:D.n,f:null}}
 function wkAct(){if(!WK.on)return;const a=wkWhat();if(a&&a.f){a.f();updSeats();WK.tt=0}}
 function wkTick(dt){if(!WK.on)return;if(tab!=='diner'||G||!D3.ok||!labs()){wkStop();return}
- if(WK.gr){WK.gr.t+=dt;Diner3D.walk.grill(WK.gr.t/WK.gr.d)}
- if(WK.hold&&WK.ord>=0&&!wkMine())wkDrop('That customer left before their food was done.');
+ for(const si in WK.ck){const c=WK.ck[si];c.t+=dt;Diner3D.walk.cook(+si,c.t/c.d);const s=SEATS[c.i];if(!s||s.cust!==c.c){delete WK.ck[si];Diner3D.walk.cook(+si,null)}}
+ if(WK.hold&&WK.hold!=='cooked'&&WK.ord>=0&&!wkMine())wkDrop('That customer left before their food was done.');
+ if(WK.hold==='cooked'&&WK.ord>=0&&!wkMine())wkDrop('That customer left before their food was done.');
  WK.tt-=dt;if(WK.tt>0)return;WK.tt=.12;const h=WK.hud;if(!h)return;
  const a=wkWhat(),b=h.querySelector('.wk-act');b.hidden=!a;if(a){b.textContent=(a.f?'E · ':'')+a.t;b.classList.toggle('off',!a.f)}
- const c=h.querySelector('.wk-carry');const hl=WK.hold==='raw'?'🧺 Ingredients for '+dishN(wkMine()):WK.hold==='cooked'?'🍳 Cooked, needs plating':WK.hold?'🍽️ '+F[WK.hold][0]+' for table '+(WK.ord+1):'';c.hidden=!hl;c.textContent=hl;
- const g=h.querySelector('.wk-grill');g.hidden=!WK.gr;if(WK.gr){const f=WK.gr.t/WK.gr.d;g.querySelector('.wk-n').style.left=Math.min(100,f/1.6*100)+'%';g.querySelector('small').textContent=f<.55?'Raw':f<.85?'Almost…':f<=1.25?'Perfect! Take it off':f<=1.5?'Overdone':'Burnt!'}
- const tix=SEATS.map((s,i)=>s.cust&&['wait','cook','ready','eat','pay'].includes(s.st)?`<div class="wk-t${i===WK.ord||WK.gr&&WK.gr.i===i?' me':''}${s.st==='wait'||s.st==='ready'?' hot':''}">${food(menuOf(S.ri)[s.item])}<span><b>T${i+1}</b> ${s.st==='wait'?'Wants to order':s.st==='cook'?(s.hand?'Cook it!':'Chef cooking'):s.st==='ready'?'Ready to serve':s.st==='eat'?'Eating':'Paying'}</span></div>`:'').join('');
+ const c=h.querySelector('.wk-carry');const ms=wkMine();const hl=WK.hold==='raw'?`🧺 ${dishN(ms)} → ${STD[stnOf(dkOf(ms))].n}`:WK.hold==='cooked'?'🍳 Cooked, take it to Plating':WK.hold?'🍽️ '+F[WK.hold][0]+' for table '+(WK.ord+1):'';c.hidden=!hl;c.textContent=hl;
+ const g=h.querySelector('.wk-grill'),ks=Object.values(WK.ck);g.hidden=!ks.length;
+ if(ks.length){const rows=ks.map(k=>{const f=k.t/k.d;return `<div class="wk-ck"><b>${STD[k.k].ic} ${STD[k.k].n} · T${k.i+1}</b><div class="wk-gm"><i class="wk-n" style="left:${Math.min(100,f/1.6*100)}%"></i></div><small>${f<.55?'Cooking':f<.85?'Almost…':f<=1.25?'Perfect! Take it now':f<=1.5?'Overdone':'Burnt!'}</small></div>`}).join('');if(g._h!==rows){g._h=rows;g.innerHTML=rows}}
+ const tix=SEATS.map((s,i)=>s.cust&&['wait','cook','ready','eat','pay'].includes(s.st)?`<div class="wk-t${i===WK.ord||ks.some(k=>k.i===i)?' me':''}${s.st==='wait'||s.st==='ready'?' hot':''}">${food(dkOf(s))}<span><b>T${i+1}</b> ${s.st==='wait'?'Wants to order':s.st==='cook'?(s.hand?'Cook at '+STD[stnOf(dkOf(s))].n:'Chef cooking'):s.st==='ready'?'Ready to serve':s.st==='eat'?'Eating':'Paying'}</span></div>`:'').join('');
  const tx=h.querySelector('.wk-tix');if(tx._h!==tix){tx._h=tix;tx.innerHTML=tix||'<div class="wk-t"><span>No customers yet</span></div>'}}
 /* the bold test-features card at the top of the restaurant */
 function labsCard(){let c=$('#labs');if(!c){c=document.createElement('div');c.id='labs';c.className='labs';$('#diner').before(c);
   c.addEventListener('click',e=>{const b=e.target.closest('[data-lab]');if(!b)return;const k=b.dataset.lab;
    if(k==='on'){S.set.labs=S.set.labs?0:1;if(!S.set.labs)wkStop();sfx('click');save();renderDiner()}
    else if(k==='walk')wkStart();else if(k==='3d'){S.set.d3=1;D3.fail=false;d3Start();save();renderDiner()}
-   else if(k==='c2'){S.set.cook2d=S.set.cook2d===0?1:0;save();renderDiner()}})}
+   else if(k==='c2'){S.set.cook2d=S.set.cook2d===0?1:0;save();renderDiner()}
+   else if(k==='city'){S.set.city=S.set.city===0?1:0;save();renderDiner()}})}
  const on=labs(),d3=D3.want();
  c.innerHTML=`<div class="labs-h"><span>🧪 TEST NEW FEATURES</span><button data-lab="on" class="${on?'gold':'ghost'}" aria-pressed="${on}">${on?'ON':'OFF'}</button></div>
  <p>${on?'Test features are on. These are still being built, so they may change or feel a little rough.':'Turn this on to try features that are still being built.'}</p>
  ${on?`<div class="labs-l"><div><b><span class="tpi">${TP_ICON}</span> Walk & cook</b><small>3D view: walk around your restaurant in third person and cook every order yourself: pantry, grill, plate, serve. Press ${esc(keyName(phKey()))} for your phone.${S.set.me3d==null||S.set.me3d<0?' <i>Tip: pick a 3D model in Life → Create your look to play as them.</i>':''}</small></div>${d3?`<button data-lab="walk" ${WK.on||G?'disabled':''}>${WK.on?'Walking…':'Start'}</button>`:`<button data-lab="3d" class="ghost">Use 3D view</button>`}</div>
+ <div class="labs-l"><div><b>🏙️ City sounds</b><small>Hear the busy street outside your restaurant: crowds, traffic and car horns.</small></div><button data-lab="city" class="${S.set.city!==0?'gold':'ghost'}">${S.set.city!==0?'On':'Off'}</button></div>
  <div class="labs-l"><div><b>🍳 Cook it yourself</b><small>2D view: after you take an order, cook it in quick tap mini-games. Better cooking, bigger tips.</small></div><button data-lab="c2" class="${S.set.cook2d!==0?'gold':'ghost'}">${S.set.cook2d!==0?'On':'Off'}</button></div>`:''}`;
  let wb=$('#wkbtn');const wl=$('#diner .wall');if(on&&D3.ok&&!G){if(!wb){wb=document.createElement('button');wb.id='wkbtn';wb.className='wkbtn';wb.title='Third person: walk & cook';wb.setAttribute('aria-label','Third person: walk and cook');wb.innerHTML=TP_ICON;wb.onclick=e=>{e.stopPropagation();wkStart()}}if(wl&&wb.parentNode!==wl)wl.append(wb)}else if(wb)wb.remove()}
 /* 2D: cook-it-yourself mini-games */

@@ -454,7 +454,7 @@ function walkStart(S,o){if(!S||!S.me||S.W)return false;const me=S.me;
  const w=S.host.clientWidth||400,h=S.host.clientHeight||300;const cam=new T.PerspectiveCamera(50,w/h,.05,80);
  const W=S.W={cam,mode:'in',k:0,yaw:me.face+Math.PI,pitch:.5,dist:4.2,in:{},from:isoPose(S),rm:!!o.reduced,ring:null};
  const ring=mesh(new T.RingGeometry(.42,.52,32),new T.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.015;ring.renderOrder=4;S.world.add(ring);W.ring=ring;
- walkStations(S);W.bg0=S.scene.background;S.scene.background=walkSky(S);if(W.rm)W.k=1;walkCam(S,0);return true}
+ walkStations(S,o.stations);W.bg0=S.scene.background;S.scene.background=walkSky(S);if(W.rm)W.k=1;walkCam(S,0);return true}
 /* a soft sky behind the room in third person instead of a flat colour */
 function walkSky(S){const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');const b=S.scene.background&&S.scene.background.isColor?S.scene.background.clone():new T.Color('#bfe9f5');
  const hsl={};b.getHSL(hsl);const top=new T.Color().setHSL(hsl.h,Math.min(.55,hsl.s*.7+.1),Math.max(.62,Math.min(.82,hsl.l+.35))),mid=new T.Color().setHSL((hsl.h+.04)%1,.6,.88),low=new T.Color().setHSL(hsl.h,Math.min(.4,hsl.s*.5),Math.max(.5,hsl.l+.15));
@@ -494,29 +494,41 @@ function walkMove(S,me,dt){const W=S.W;if(W&&W.phone){me.mv=0;me.pose='texting';
  const I=W.in;let f=(I.f?1:0)-(I.b?1:0),r=(I.r?1:0)-(I.l?1:0);if(I.jx!=null){r+=I.jx;f-=I.jy}
  const m=Math.hypot(f,r);if(me.cheerT>0){me.cheerT-=dt;me.mv=0;return}
  if(m<.08){me.mv=0;me.pose=me.hold?'carry':'idle';return}
- const sp=(I.run?3.4:2)*Math.min(1,m);const fx=-Math.sin(W.yaw),fz=-Math.cos(W.yaw),rx=-fz,rz=fx;
+ const sp=(I.run?5.2:3.3)*Math.min(1,m);const fx=-Math.sin(W.yaw),fz=-Math.cos(W.yaw),rx=-fz,rz=fx;
  let dx=(fx*f+rx*r)/Math.max(1,m),dz=(fz*f+rz*r)/Math.max(1,m);const [vw,vd]=S.venue.size;
  const ok=(x,z)=>{if(Math.abs(x)>vw/2-.25||Math.abs(z)>vd/2-.25)return false;const[i,j]=S.grid.idx(x,z);if(!S.grid.free(i,j))return false;
   for(const q of S.people){if(q===me||q.gone)continue;if(Math.hypot(q.pos[0]-x,q.pos[1]-z)<.42&&Math.hypot(q.pos[0]-me.pos[0],q.pos[1]-me.pos[1])>=Math.hypot(q.pos[0]-x,q.pos[1]-z))return false}return true};
  const nx=me.pos[0]+dx*sp*dt,nz=me.pos[1]+dz*sp*dt;
  if(ok(nx,nz)){me.pos[0]=nx;me.pos[1]=nz}else if(ok(nx,me.pos[1]))me.pos[0]=nx;else if(ok(me.pos[0],nz))me.pos[1]=nz;
  me.face=Math.atan2(dx,dz);me.mv=sp;me.pose=me.hold?'carry':'walk'}
-/* kitchen stations for cooking it yourself: pantry, grill and plating spot, set out by the kitchen pass */
-function walkStations(S){const W=S.W,k=S.passPt,[vw,vd]=S.venue.size;W.st=[];const used=[];
- const spot=(ox,oz)=>{for(let r=0;r<6;r++)for(const[a,b]of[[ox,oz],[ox+r*.3,oz],[ox-r*.3,oz],[ox,oz+r*.3],[ox+r*.3,oz+r*.3],[ox-r*.3,oz+r*.3]]){const x=clamp(k[0]+a,-vw/2+.5,vw/2-.5),z=clamp(k[1]+b,-vd/2+.5,vd/2-.5);const[i,j]=S.grid.idx(x,z);if(S.grid.free(i,j)&&used.every(u=>Math.hypot(u[0]-x,u[1]-z)>1.05)){used.push([x,z]);return[x,z]}}return[k[0]+ox,k[1]+oz]};
- const add=(key,label,obj,pos)=>{obj.position.set(pos[0],0,pos[1]);obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});S.world.add(obj);W.st.push({key,label,obj,x:pos[0],z:pos[1]})};
- // pantry: a crate of fresh produce
- {const g=new T.Group();const c=mesh(rbox(.62,.5,.44,.04),mat('#b8834f'));c.position.y=.25;g.add(c);[['#e8453c',-.16,-.06],['#7cc242',.0,.08],['#ffd23f',.16,-.05],['#f08a24',-.05,.1],['#7cc242',.18,.1]].forEach(([col,x,z])=>{const v=mesh(sph(.08,10,8),mat(col,{roughness:.5}));v.position.set(x,.56,z);g.add(v)});add('pantry','Pantry',g,spot(-1.3,1.1))}
- // grill: dark top with a warm glow
- {const g=new T.Group();const b=mesh(rbox(.7,.8,.5,.04),mat('#3b3f46',{roughness:.45,metalness:.4}));b.position.y=.4;g.add(b);const top=mesh(box(.6,.02,.42),new T.MeshStandardMaterial({color:'#2a1a12',emissive:'#ff5a1a',emissiveIntensity:.35}));top.position.y=.81;g.add(top);
-  for(let i=0;i<5;i++){const bar=mesh(box(.58,.015,.02),mat('#9aa0a8',{metalness:.6,roughness:.3}));bar.position.set(0,.83,-.16+i*.08);g.add(bar)}
-  const food=mesh(cyl(.13,.13,.05,18),new T.MeshStandardMaterial({color:'#d98b8b',roughness:.6}));food.position.y=.86;food.visible=false;g.add(food);W.grillFood=food;W.grillTop=top;add('grill','Grill',g,spot(0,1.25))}
- // plating spot: a stack of plates on a little table
- {const g=new T.Group();const t=mesh(rbox(.6,.74,.44,.04),mat('#f4efe6'));t.position.y=.37;g.add(t);for(let i=0;i<4;i++){const pl=mesh(cyl(.15,.12,.02,20),mat('#ffffff',{roughness:.3}));pl.position.y=.76+i*.022;g.add(pl)}add('plate','Plating',g,spot(1.3,1.1))}}
+/* kitchen stations for cooking it yourself. The game passes which ones this menu needs (o.stations):
+   pantry, plate, grill, coffee, oven, stove, cold; extra copies come from the Counter space upgrade */
+function walkStations(S,list){const W=S.W,k=S.passPt,[vw,vd]=S.venue.size;W.st=[];const used=[];
+ const spot=(ox,oz)=>{for(let r=0;r<12;r++)for(const[a,b]of[[ox,oz],[ox+r*.3,oz],[ox-r*.3,oz],[ox,oz+r*.3],[ox+r*.3,oz+r*.3],[ox-r*.3,oz+r*.3],[ox,oz-r*.3]]){const x=clamp(k[0]+a,-vw/2+.5,vw/2-.5),z=clamp(k[1]+b,-vd/2+.5,vd/2-.5);const[i,j]=S.grid.idx(x,z);if(S.grid.free(i,j)&&used.every(u=>Math.hypot(u[0]-x,u[1]-z)>.95)){used.push([x,z]);return[x,z]}}return[k[0]+ox,k[1]+oz]};
+ const add=(key,label,obj,pos,extra)=>{obj.position.set(pos[0],0,pos[1]);obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});S.world.add(obj);W.st.push(Object.assign({key,label,obj,x:pos[0],z:pos[1]},extra||{}))};
+ const base=(c,h=.8)=>{const m=mesh(rbox(.66,h,.48,.04),mat(c,{roughness:.5}));m.position.y=h/2;return m};
+ const MK={
+  pantry:()=>{const g=new T.Group();const c=mesh(rbox(.62,.5,.44,.04),mat('#b8834f'));c.position.y=.25;g.add(c);[['#e8453c',-.16,-.06],['#7cc242',.0,.08],['#ffd23f',.16,-.05],['#f08a24',-.05,.1],['#7cc242',.18,.1]].forEach(([col,x,z])=>{const v=mesh(sph(.08,10,8),mat(col,{roughness:.5}));v.position.set(x,.56,z);g.add(v)});return[g,{}]},
+  plate:()=>{const g=new T.Group();g.add(base('#f4efe6',.74));for(let i=0;i<4;i++){const pl=mesh(cyl(.15,.12,.02,20),mat('#ffffff',{roughness:.3}));pl.position.y=.76+i*.022;g.add(pl)}return[g,{}]},
+  grill:()=>{const g=new T.Group();g.add(base('#3b3f46'));g.children[0].material=mat('#3b3f46',{roughness:.45,metalness:.4});const top=mesh(box(.6,.02,.42),new T.MeshStandardMaterial({color:'#2a1a12',emissive:'#ff5a1a',emissiveIntensity:.35}));top.position.y=.81;g.add(top);
+   for(let i=0;i<5;i++){const bar=mesh(box(.58,.015,.02),mat('#9aa0a8',{metalness:.6,roughness:.3}));bar.position.set(0,.83,-.16+i*.08);g.add(bar)}
+   const food=mesh(cyl(.13,.13,.05,18),new T.MeshStandardMaterial({color:'#d98b8b',roughness:.6}));food.position.y=.86;food.visible=false;g.add(food);return[g,{food,glow:top,raw:'#d98b8b',done:'#8a5330',burnt:'#1d1410'}]},
+  coffee:()=>{const g=new T.Group();g.add(base('#6b4a3a'));const m=mesh(rbox(.34,.42,.3,.04),mat('#c9ccd2',{metalness:.5,roughness:.3}));m.position.set(0,1.01,-.04);g.add(m);const sp=mesh(cyl(.025,.025,.08,8),mat('#444'));sp.position.set(0,.86,.08);g.add(sp);
+   const lamp=mesh(sph(.025,8,6),new T.MeshStandardMaterial({color:'#222',emissive:'#5cff9a',emissiveIntensity:.2}));lamp.position.set(.12,1.12,.12);g.add(lamp);
+   const food=mesh(cyl(.06,.05,.11,14),new T.MeshStandardMaterial({color:'#ffffff',roughness:.3}));food.position.set(0,.86,.1);food.visible=false;g.add(food);return[g,{food,glow:lamp,raw:'#ffffff',done:'#b88a5a',burnt:'#3a2418'}]},
+  oven:()=>{const g=new T.Group();const b=base('#e8e2d8',.95);g.add(b);const win=mesh(box(.46,.32,.02),new T.MeshStandardMaterial({color:'#1a1410',emissive:'#ff8a2a',emissiveIntensity:.15}));win.position.set(0,.5,.245);g.add(win);
+   const h=mesh(box(.4,.03,.03),mat('#9aa0a8',{metalness:.6}));h.position.set(0,.74,.26);g.add(h);const food=mesh(cyl(.1,.1,.04,16),new T.MeshStandardMaterial({color:'#f3d9a0'}));food.position.set(0,.98,0);food.visible=false;g.add(food);return[g,{food,glow:win,raw:'#f3d9a0',done:'#c98a3a',burnt:'#2a1a10'}]},
+  stove:()=>{const g=new T.Group();g.add(base('#d9dde3'));const pot=mesh(cyl(.17,.15,.2,20),mat('#7a8494',{metalness:.6,roughness:.3}));pot.position.set(0,.9,0);g.add(pot);
+   const ring=mesh(new T.TorusGeometry(.17,.015,6,24),new T.MeshStandardMaterial({color:'#331',emissive:'#ff4a1a',emissiveIntensity:.2}));ring.rotation.x=Math.PI/2;ring.position.y=.81;g.add(ring);
+   const food=mesh(cyl(.15,.15,.02,18),new T.MeshStandardMaterial({color:'#f2e6c8'}));food.position.y=.98;food.visible=false;g.add(food);return[g,{food,glow:ring,raw:'#f2e6c8',done:'#e0a050',burnt:'#4a2a10'}]},
+  cold:()=>{const g=new T.Group();g.add(base('#bfe3ef',.78));const bd=mesh(rbox(.4,.03,.28,.01),mat('#e2b98a'));bd.position.y=.8;g.add(bd);const kn=mesh(box(.18,.008,.03),mat('#d0d4da',{metalness:.7}));kn.position.set(.08,.825,.05);kn.rotation.y=.4;g.add(kn);return[g,{}]}};
+ const LB={pantry:'Pantry',plate:'Plating',grill:'Grill',coffee:'Coffee bar',oven:'Oven',stove:'Stove',cold:'Cold prep'};
+ const POS={pantry:[-1.3,1.1],grill:[0,1.25],plate:[1.3,1.1],coffee:[-.6,1.9],oven:[.6,1.9],stove:[-1.9,1.8],cold:[1.9,1.8]};
+ (list&&list.length?list:['pantry','grill','plate']).forEach((key,n)=>{const f=MK[key];if(!f)return;const[obj,ex]=f();const p=POS[key]||[0,1.2];add(key,LB[key],obj,spot(p[0]+(n>6?(n-6)*.4:0),p[1]+(n>6?.6:0)),ex)});}
 /* the closest thing to interact with: a table (by its standing spot) or the kitchen pass */
 function walkNear(S){if(!S||!S.W||!S.me)return null;const p=S.me.pos;let best=null;
  S.slots.forEach((sl,i)=>{const d=Math.min(Math.hypot(sl.stand[0]-p[0],sl.stand[1]-p[1]),Math.hypot(sl.seat[0]-p[0],sl.seat[1]-p[1])-.3);if(d<1.15&&(!best||d<best.d))best={i,d,x:sl.stand[0],z:sl.stand[1]}});
- for(const st of S.W.st||[]){const d=Math.hypot(st.x-p[0],st.z-p[1])-.25;if(d<.95&&(!best||d<best.d))best={i:-1,st:st.key,d,x:st.x,z:st.z}}return best}
+ (S.W.st||[]).forEach((st,si)=>{const d=Math.hypot(st.x-p[0],st.z-p[1])-.25;if(d<1.05&&(!best||d<best.d+.15))best={i:-1,st:st.key,si,label:st.label,d,x:st.x,z:st.z}});return best}
 
 /* people management */
 function addPerson(S,look,o={}){const useRig=RIG.ready&&(o.role!=='me'||o.mi!=null);const v=useRig?makeRigged(o.mi!=null?o.mi:Math.floor(Math.random()*RIG.models.length),o):makePerson(look,S.opt.pal(),o);if(!useRig)v.root.traverse(m=>{if(m.isMesh&&m.geometry!==GC.blob)m.castShadow=!!S.opt.charShadows});S.world.add(v.root);const p={v,pos:[0,0],path:[],speed:o.speed||1.25,pose:'idle',face:0,wantFace:null,role:o.role||'cust',hold:null,task:null,seat:-1,t:0};S.people.push(p);return p}
@@ -584,7 +596,7 @@ const Diner3D={
  get modelsReady(){return RIG.ready},
  rebuild(){if(this.S)this.S.key=''},
  walk:{start(o){phoneLoad();return walkStart(Diner3D.S,o||{})},stop(cb,now){const S=Diner3D.S;if(S&&S.W){walkPhone(S,false);if(now)S.W.rm=true}walkStop(S,cb)},phone(on){walkPhone(Diner3D.S,on)},get on(){const S=Diner3D.S;return!!(S&&S.W)},input(k,v){const S=Diner3D.S;if(S&&S.W)S.W.in[k]=v},look(dx,dy){const S=Diner3D.S;if(S&&S.W&&S.W.mode==='walk'){S.W.yaw-=dx*.005;S.W.pitch=clamp(S.W.pitch+dy*.004,.15,1.15)}},zoom(d){const S=Diner3D.S;if(S&&S.W)S.W.dist=clamp(S.W.dist+d,2.2,7)},near(){return walkNear(Diner3D.S)},hold(dish){const S=Diner3D.S;if(!S||!S.me)return;if(dish==='raw'){const g=new T.Group();[['#e8453c',-.04],['#7cc242',.04],['#ffd23f',0]].forEach(([c,x],i)=>{const v=mesh(sph(.045,8,6),mat(c));v.position.set(x,i*.03,0);g.add(v)});holdItem(S.me,g)}else if(dish==='cooked'){holdItem(S.me,mesh(cyl(.11,.11,.04,16),mat('#7a4a2a')))}else holdItem(S.me,dish?foodMesh(dish):null)},
- grill(f){const S=Diner3D.S;if(!S||!S.W||!S.W.grillFood)return;const fd=S.W.grillFood,tp=S.W.grillTop;fd.visible=f!=null;tp.material.emissiveIntensity=f!=null?.9+.2*Math.sin(S.t*9):.35;if(f!=null){const c=f<1?new T.Color('#d98b8b').lerp(new T.Color('#8a5330'),f):new T.Color('#8a5330').lerp(new T.Color('#1d1410'),Math.min(1,(f-1)/.5));fd.material.color.copy(c);fd.rotation.y+=.002}},cheer(){const S=Diner3D.S;if(S&&S.me){S.me.pose='place';S.me.cheerT=.6}}},
+ cook(si,f){const S=Diner3D.S;if(!S||!S.W)return;const st=S.W.st[si];if(!st||!st.food)return;const fd=st.food,gl=st.glow;fd.visible=f!=null;if(gl)gl.material.emissiveIntensity=f!=null?.8+.25*Math.sin(S.t*9):(st.key==='oven'?.15:.25);if(f!=null){const c=f<1?new T.Color(st.raw).lerp(new T.Color(st.done),f):new T.Color(st.done).lerp(new T.Color(st.burnt),Math.min(1,(f-1)/.5));fd.material.color.copy(c);if(st.key==='grill')fd.rotation.y+=.002}},cheer(){const S=Diner3D.S;if(S&&S.me){S.me.pose='place';S.me.cheerT=.6}}},
  snap(){const S=this.S;if(!S||!S.venue)return null;S.R.render(S.scene,S.W?S.W.cam:S.cam);return S.R.domElement.toDataURL('image/png')},
  dispose(){const S=this.S;if(!S)return;S.R.dispose();S.R.domElement.remove();this.S=null}};
 Diner3D.lib={setT(){T=root.THREE},useMats(c){MC=c||MC0},get T(){return T},geo,mat,mesh,rbox,sph,cyl,box,canvasTex,blob,shade,makePerson,animate,makeRigged,animateRig,RIG,Grid,PROPS,planks,hashStr,clamp,lerp,angLerp,foodMesh,noteMesh,menuMesh,loadModels};
