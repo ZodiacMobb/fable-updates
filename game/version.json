@@ -1,6 +1,6 @@
 {
- "version": 28,
- "notes": "Move your furniture: once a restaurant has every table and dish, drag its tables and decorations wherever you like.",
+ "version": 29,
+ "notes": "New opening scene: run out the door, a friend pulls up, you hop in and the camera lifts off into the clouds as you drive away. Everyone cheers, waves and runs more naturally too.",
  "files": [
   "index.html",
   "game.js",
@@ -15,6 +15,10 @@
   "fonts/fonts.css"
  ],
  "history": [
+  {
+   "version": 28,
+   "notes": "Move your furniture: once a restaurant has every table and dish, drag its tables and decorations wherever you like."
+  },
   {
    "version": 27,
    "notes": "New opening scene: run out your front door and fly up to a main menu in the clouds. Tap to skip it, or turn it off in Settings."

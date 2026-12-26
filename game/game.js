@@ -139,6 +139,7 @@ const SND={
  fail:()=>{[392,330,262].forEach((f,i)=>tone(f,.28,{type:'triangle',v:.1,at:i*.16}))},
  magic:()=>{for(let i=0;i<10;i++)tone((700+i*160)*J(),.3,{v:.06,at:i*.035});noise(.5,{v:.05,f:6000,q:.5})},
  open:()=>tone(380,.12,{type:'triangle',v:.09,slide:1.8}),
+ rollup:()=>{tone(62,2.3,{type:'sawtooth',v:.035,att:.9,slide:.75});noise(2.2,{v:.03,f:700,sweep:220,q:.6})},honk:()=>[0,.16].forEach(a=>[440,554].forEach(f=>tone(f,.11,{type:'square',v:.035,at:a}))),cardoor:()=>{noise(.06,{v:.12,f:1400});tone(150,.08,{v:.12})},carshut:()=>{noise(.1,{v:.2,f:500,sweep:160});tone(85,.16,{v:.22,slide:.6})},vroom:()=>{tone(70,1.7,{type:'sawtooth',v:.06,att:.15,slide:2.3});tone(105,1.7,{type:'triangle',v:.05,att:.15,slide:2.3});noise(1.5,{v:.04,f:400,sweep:1400,q:.6})},
  whoosh:()=>noise(.3,{v:.12,f:500,sweep:3500,q:.8}),
  thud:()=>{tone(110,.18,{v:.3,slide:.5});noise(.07,{v:.1,f:500})},
  page:()=>{noise(.16,{v:.1,f:2500,q:.6,sweep:5000})},
@@ -2374,7 +2375,7 @@ function introStart(play){const el=document.createElement('div');el.id='intro';c
   /* you picked a 3D character: give it a moment to load */INTRO.mw=setTimeout(go,3500);if(S.set.meC){mcLoad();const w=()=>{if(!INTRO.run&&INTRO.on)meReady()?go():setTimeout(w,80)};w()}else Diner3D.loadModels(FABLE_MODELS.people,go)})}
 function introHouse(){const p=S.est.list.find(x=>x.id===S.est.live)||S.est.list[0],st=(p&&p.style)||{};return{wall:p&&PAINTS[p.paint]?PAINTS[p.paint][1]:'#ffcf8a',roof:['#a8485a','#5a5f8f','#8a5a3f','#4f7f78','#6b4a7d'][st.roof|0]||'#a8485a',door:['#2f9d94','#d9485f','#3f6fc0','#8a4f9d'][st.door|0]||'#2f9d94'}}
 function introPlay(){const el=INTRO.el,td=timeOfDay();try{const m=meReady()?meMi():null;if(typeof m==='number'&&!CHP['b'+m])CHP['b'+m]=Diner3D.lib.portrait(m,S.look,D3PAL());mmFill();Intro3D.mount(el.querySelector('.inhost'),Object.assign(introHouse(),{night:td.night,dusk:td.dusk,look:S.look,pal:D3PAL(),mi:meReady()?meMi():null}))}catch(e){console.warn('opening scene off:',e);introMenu(true);return}
- el.classList.add('fly');const mm=el.querySelector('.mm'),fl=el.querySelector('.mmfl');let lt=performance.now(),cue=0;const Q=[[.05,'whoosh'],[1.85,'open'],[2.4,'swish'],[4.35,'win'],[4.75,'whoosh'],[5.6,'whoosh']];
+ el.classList.add('fly');const mm=el.querySelector('.mm'),fl=el.querySelector('.mmfl');let lt=performance.now(),cue=0;const Q=[[.05,'whoosh'],[1.8,'open'],[2.3,'swish'],[3,'swish'],[3.4,'rollup'],[5.35,'honk'],[5.8,'cardoor'],[7.25,'tap'],[8.12,'carshut'],[8.5,'vroom'],[9.5,'win'],[10,'whoosh'],[11.3,'whoosh']];
  const f=n=>{if(!INTRO.on||INTRO.menu||!Intro3D.S)return;let r;const dt=Math.min(.09,(n-lt)/1000);lt=n;try{r=Intro3D.step(dt)}catch(e){console.warn('opening scene off:',e);introMenu(true);return}while(cue<Q.length&&r.t>=Q[cue][0])sfx(Q[cue++][1]);
   const tf=`translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px) scale(${r.s.toFixed(4)})`;mm.style.transform=fl.style.transform=tf;mm.style.opacity=fl.style.opacity=r.o;if(r.t>=Intro3D.END){introMenu();return}INTRO.raf=requestAnimationFrame(f)};INTRO.raf=requestAnimationFrame(f)}
 /* the floating menu grows until it is the screen; then the 3D picture behind it can go */

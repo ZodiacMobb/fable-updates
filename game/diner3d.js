@@ -119,31 +119,39 @@ function makePerson(look,pal,o={}){
  H.add(blob(.32/scale*scale,.26));
  return{root:H,body,torso,head,eyes,brows,mouth:{smile,flat,frown,open},A,G,blinkT:2+h1*3,phase:h1*6,lookT:0,lookY:0,mood:'h',scale}}
 
+/* the opening's hand-keyed acting for drawn people: same numbers as the skeletons (their L arm is at -x, so it is the right one) */
+function builtMod(p,m){const d=m.d||{},b=p.body,w=m.w??1,L=(o,k,v)=>{o[k]=lerp(o[k],v,w)};for(const[s,n,g]of [['R','Left',1],['L','Right',-1]]){const a=d[n+'Arm'],f=d[n+'ForeArm'];if(a){L(p.A[s].sh.rotation,'x',a[0]);L(p.A[s].sh.rotation,'z',a[2]+g*.55)}if(f)L(p.A[s].el.rotation,'x',f[0])}
+ const s1=d.Spine01||m.add&&m.add.Spine01;if(s1){L(b.rotation,'x',s1[0]*1.4);L(b.rotation,'y',s1[1]);L(b.rotation,'z',s1[2]*1.4)}const h=d.Head||m.add&&m.add.Head;if(h){L(p.head.rotation,'x',h[0]);L(p.head.rotation,'y',h[1])}
+ if(m.hw)b.position.y=lerp(b.position.y,m.hipY-.9,m.hw);if(!(m.ik&&m.iw>0))return;p.root.updateMatrixWorld(true);
+ for(const[s,q]of[['R',m.ik.L],['L',m.ik.R]]){const G=p.G[s],a=G.hp.getWorldPosition(new T.Vector3()),l1=.42*p.scale,l2=.39*p.scale,rq=p.root.getWorldQuaternion(new T.Quaternion()),v=new T.Vector3(...q).sub(a),len=clamp(v.length(),.12,(l1+l2)*.992),n=v.normalize(),f=new T.Vector3(0,0,1).applyQuaternion(rq),pole=f.sub(n.clone().multiplyScalar(f.dot(n))).normalize(),x=(l1*l1-l2*l2+len*len)/(2*len),kp=n.clone().multiplyScalar(x).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-x*x))),sh=n.clone().multiplyScalar(len).sub(kp),dn=new T.Vector3(0,-1,0),set=(o,dir)=>{const pi=o.parent.getWorldQuaternion(new T.Quaternion()).invert(),t=new T.Quaternion().setFromUnitVectors(dn,dir.clone().normalize().applyQuaternion(pi));o.quaternion.slerp(t,m.iw);o.updateMatrixWorld(true)};set(G.hp,kp);set(G.kn,sh);const pi=G.kn.getWorldQuaternion(new T.Quaternion()).invert();G.ft.quaternion.slerp(pi.multiply(rq),m.iw)}}
 /* procedural animation: called every frame with a pose name */
-function animate(p,pose,dt,t,speed){const k=1-Math.pow(.0005,dt),A=p.A,G=p.G;const set=(o,ax,v)=>{o.rotation[ax]=lerp(o.rotation[ax],v,k)};
+function animate(p,pose,dt,t,speed){p.rk=pose==='run'?Math.min(1,(p.rk||0)+dt/.25):0;const k=Math.max(1-Math.pow(.0005,dt),p.rk*.9),A=p.A,G=p.G;const set=(o,ax,v)=>{o.rotation[ax]=lerp(o.rotation[ax],v,k)};
  let bodyY=0,lean=0,tw=0,headX=0;
  const r={L:{s:0,sz:.06,e:-.12},R:{s:0,sz:-.06,e:-.12}},l={L:{h:0,k:.04,f:0},R:{h:0,k:.04,f:0}};
  if(pose==='walk'||pose==='carry'||pose==='walkmenu'){p.phase+=dt*speed*5.6;const ph=p.phase,sL=Math.sin(ph),sR=-sL;
   l.L.h=-.42*sL;l.R.h=-.42*sR;l.L.k=.08+.75*Math.max(0,Math.cos(ph));l.R.k=.08+.75*Math.max(0,-Math.cos(ph));l.L.f=-.2*Math.max(0,Math.cos(ph));l.R.f=-.2*Math.max(0,-Math.cos(ph));
   r.L.s=.38*sL;r.R.s=.38*sR;r.L.e=-.3;r.R.e=-.3;bodyY=-.012+.018*Math.abs(Math.cos(ph));tw=.07*sL;lean=.05;
   if(pose==='carry'){r.R.s=-1.05;r.R.e=-.55;r.R.sz=-.15;r.L.s=-.7;r.L.e=-1.2;r.L.sz=.25}}
- else if(pose==='run'){p.phase+=dt*speed*3.9;const ph=p.phase,q=Math.sin(ph),c=Math.cos(ph);l.L.h=-.82*q-.12;l.R.h=.82*q-.12;l.L.k=.25+1.35*Math.max(0,c);l.R.k=.25+1.35*Math.max(0,-c);l.L.f=-.25*Math.max(0,c);l.R.f=-.25*Math.max(0,-c);r.L.s=.85*q;r.R.s=-.85*q;r.L.e=r.R.e=-1.45;r.L.sz=.16;r.R.sz=-.16;bodyY=.05*Math.abs(c);tw=.12*q;lean=.2}
+ else if(pose==='run'){p.phase+=dt*speed*1.65;const ph=p.phase,q=Math.sin(ph),c=Math.cos(ph);l.L.h=-.82*q-.12;l.R.h=.82*q-.12;l.L.k=.25+1.35*Math.max(0,c);l.R.k=.25+1.35*Math.max(0,-c);l.L.f=-.25*Math.max(0,c);l.R.f=-.25*Math.max(0,-c);r.L.s=.85*q;r.R.s=-.85*q;r.L.e=r.R.e=-1.45;r.L.sz=.16;r.R.sz=-.16;bodyY=.05*Math.abs(c);tw=.12*q;lean=.2}
  else if(pose.startsWith('sit')){l.L.h=l.R.h=-1.5;l.L.k=l.R.k=1.45;l.L.f=l.R.f=0;bodyY=-.43;lean=.08;
   if(pose==='sit_menu'){r.L.s=r.R.s=-.9;r.L.e=r.R.e=-1.1;r.L.sz=.35;r.R.sz=-.35;headX=.25}
   else if(pose==='sit_eat'){const c=(t*.45+p.phase)%1,up=c<.35?Math.sin(c/.35*Math.PI):0;r.R.s=-.7-up*.6;r.R.e=-1.1-up*.9;r.R.sz=-.25;r.L.s=-.55;r.L.e=-.9;r.L.sz=.2;headX=.18-up*.12;lean=.16}
-  else if(pose==='sit_wave'){r.R.s=-.2;r.R.sz=-2.5-.15*Math.sin(t*9);r.R.e=-.6;r.L.s=-.4;r.L.e=-.8;r.L.sz=.25}
+  else if(pose==='sit_wave'){r.R.s=-.25;r.R.sz=2.45+.2*Math.sin(t*9);r.R.e=-.35;r.L.s=-.4;r.L.e=-.8;r.L.sz=.25}
   else if(pose==='sit_pay'){r.R.s=-1.3;r.R.e=-.25;r.R.sz=-.1;r.L.s=-.45;r.L.e=-.9;r.L.sz=.2}
   else if(pose==='sit_chat'){r.L.s=-.45;r.L.e=-1.05;r.L.sz=.22;r.R.s=-.5-.15*Math.sin(t*2.3+p.phase);r.R.e=-.9;r.R.sz=-.22;tw=.08*Math.sin(t*.7+p.phase)}
+  else if(pose==='sit_cheer'){const c=.14*Math.sin(t*7+p.phase);r.L.sz=-2.5-c;r.R.sz=2.5+c;r.L.s=r.R.s=-.15;r.L.e=r.R.e=-.25;headX=-.08}
+  else if(pose==='sit_drive'){r.L.s=r.R.s=-1.15;r.L.e=r.R.e=-.35;r.L.sz=.12+.03*Math.sin(t*2);r.R.sz=-.12+.03*Math.sin(t*2)}
   else{r.L.s=r.R.s=-.45;r.L.e=r.R.e=-.95;r.L.sz=.22;r.R.sz=-.22}}
  else if(pose==='arms_crossed'){r.L.s=r.R.s=-.55;r.L.e=r.R.e=-1.9;r.L.sz=.5;r.R.sz=-.5;headX=-.05}
  else if(pose==='write'){r.L.s=-.75;r.L.e=-1.2;r.L.sz=.35;r.R.s=-.85;r.R.e=-1.25+.12*Math.sin(t*14);r.R.sz=-.35;headX=.25}
  else if(pose==='place'){r.R.s=-1.1;r.R.e=-.35;r.L.s=-.9;r.L.e=-.5;lean=.18}
  else if(pose==='wipe'){r.R.s=-.8;r.R.e=-.5;r.R.sz=-.25+.25*Math.sin(t*4);lean=.12;headX=.2}
- else if(pose==='cheer'){r.L.sz=2.3;r.R.sz=-2.3;r.L.e=r.R.e=-.3}
+ else if(pose==='cheer'){const c=.1*Math.sin(t*8);r.L.sz=-2.55-c;r.R.sz=2.55+c;r.L.s=r.R.s=-.15;r.L.e=r.R.e=-.25}
  else if(pose==='texting'){r.L.s=r.R.s=-.75;r.L.e=r.R.e=-1.45;r.L.sz=.32;r.R.sz=-.32;headX=.35}
  else{const b=Math.sin(t*1.7+p.phase);r.L.s=.03*b;r.R.s=-.03*b;tw=.03*Math.sin(t*.4+p.phase)}
  for(const s of['L','R']){set(A[s].sh,'x',r[s].s);set(A[s].sh,'z',r[s].sz);set(A[s].el,'x',r[s].e);set(G[s].hp,'x',l[s].h);set(G[s].kn,'x',l[s].k);set(G[s].ft,'x',l[s].f)}
  p.body.position.y=lerp(p.body.position.y,bodyY,pose.startsWith('sit')?k:1);set(p.body,'x',lean);set(p.body,'y',tw);
+ if(p.mod)builtMod(p,p.mod);
  p.torso.scale.y=1+.012*Math.sin(t*1.8+p.phase);
  // look around now and then; blink
  p.lookT-=dt;if(p.lookT<=0){p.lookT=2+Math.random()*4;p.lookY=pose==='walk'||pose==='carry'?0:(Math.random()-.5)*.9}
@@ -324,8 +332,9 @@ async function loadModels(list,done){if(RIG.ready){done&&done(true);return}RIG.c
 function prepModel(g,m){const sc=g.scene;sc.updateMatrixWorld(true);let hips=null;sc.traverse(o=>{if(o.isBone&&/hips/i.test(o.name)&&!hips)hips=o});if(!hips)throw new Error('no Hips bone');
  const box=new T.Box3();const v=new T.Vector3();sc.traverse(o=>{if(o.isSkinnedMesh){const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=7){v.fromBufferAttribute(pa,i);o.boneTransform?o.boneTransform(i,v):0;v.applyMatrix4(o.matrixWorld);box.expandByPoint(v)}}});
  const h=box.max.y-box.min.y||1.7;const walk=g.animations.find(a=>new RegExp(m.walk||'walk','i').test(a.name))||g.animations[0];
- const run=g.animations.find(a=>/run/i.test(a.name)&&a!==walk);for(const c of[walk,run])if(c)c.tracks=c.tracks.filter(t=>!/hips\.(position|scale)$/i.test(t.name)&&!/\.scale$/.test(t.name));
- return{scene:sc,h,minY:box.min.y,walk,run,meta:m}}
+ const run=g.animations.find(a=>/run/i.test(a.name)&&a!==walk);let bob=null;if(run){const q=run.tracks.find(t=>/hips\.position$/i.test(t.name));if(q)bob={t:Array.from(q.times),v:Array.from(q.values)}}
+ for(const c of[walk,run])if(c)c.tracks=c.tracks.filter(t=>!/hips\.(position|scale)$/i.test(t.name)&&!/\.scale$/.test(t.name));
+ return{scene:sc,h,minY:box.min.y,walk,run,bob,meta:m}}
 const ARMB=['LeftShoulder','LeftArm','LeftForeArm','LeftHand','RightShoulder','RightArm','RightForeArm','RightHand'];
 function makeRigged(mi,o){const M=RIG.custom[mi]||RIG.models[mi%RIG.models.length];const sc=T.SkeletonUtils.clone(M.scene);const H=new T.Group();const tall=(o.kid?1.25:1.72)*(M.meta.scale||1)*(M.k||1);const k=tall/M.h;sc.scale.multiplyScalar(k);sc.position.y=-M.minY*k;H.add(sc);
  sc.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false;m.frustumCulled=false;if(m.material&&!Array.isArray(m.material)){m.material=m.material.clone();m.material.roughness=.7;m.material.metalness=0;m.material.envMapIntensity=M.canon?.35:.55}}});
@@ -338,7 +347,9 @@ function makeRigged(mi,o){const M=RIG.custom[mi]||RIG.models[mi%RIG.models.lengt
  if(o.apron){const ap=holder('Hips');const a=mesh(rbox(.34,.46,.02,.01),mat(o.apron==='#ffffff'?'#ffffff':'#fff8ee'));a.position.set(0,-.12,.15);ap.add(a);const st=mesh(rbox(.36,.035,.03,.01),mat(o.apron));st.position.set(0,.1,.15);ap.add(st);align.push(ap)}
  if(o.badge){const hb=holder('Head');const star=mesh(geo('mstar',()=>{const s3=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.03:.075,a=i/10*TAU-Math.PI/2;i?s3.lineTo(Math.cos(a)*r,Math.sin(a)*r):s3.moveTo(Math.cos(a)*r,Math.sin(a)*r)}return new T.ExtrudeGeometry(s3,{depth:.02,bevelEnabled:false})}),mat('#ffc53d',{emissive:'#ffb000',emissiveIntensity:.5,metalness:.4,roughness:.3}));star.position.y=M.canon?M.headTop*M.h*k+.14:.42;hb.add(star);hb.userData.spin=star;align.push(hb)}
  H.add(blob(.3,.24));
- return{root:H,rig:{sc,B,rest,restW,cur,mixer,walk,run,isRun:false,hips0,upv,hipH:hipW.y,align,hy:0},A:{R:{hand}},phase:hashStr(String(mi)+Math.random())*6,mood:'h',lookT:0,lookY:0,scale:1}}
+ return{root:H,rig:{sc,B,rest,restW,cur,mixer,walk,run,isRun:false,rk:0,bob:runBob(M,upv),k,hips0,upv,hipH:hipW.y,align,hy:0},A:{R:{hand}},phase:hashStr(String(mi)+Math.random())*6,mood:'h',lookT:0,lookY:0,scale:1}}
+/* height of the hips through the run clip, as steps up and down around its average */
+function runBob(M,upv){const b=M.bob;if(!b)return null;const u=upv.clone().normalize(),l=upv.length(),h=b.t.map((_,i)=>(b.v[i*3]*u.x+b.v[i*3+1]*u.y+b.v[i*3+2]*u.z)/l),lo=Math.min(...h);return{t:b.t,h:h.map(x=>x-lo-.02)}}
 function poseDeltas(pose,t,ph){const d={};const P=(n,x,y,z)=>{d[n]=[x||0,y||0,z||0]};
  // relax the A-pose arms by default
  P('LeftArm',0,0,-.55);P('RightArm',0,0,.55);P('LeftForeArm',-.12);P('RightForeArm',-.12);
@@ -347,7 +358,9 @@ function poseDeltas(pose,t,ph){const d={};const P=(n,x,y,z)=>{d[n]=[x||0,y||0,z|
   if(pose==='sit_game'){const c=Math.sin(t*9+ph);P('LeftArm',-.8,0,-.15);P('RightArm',-.8,0,.15);P('LeftForeArm',-1.25,.55+.04*c);P('RightForeArm',-1.25,-.55-.04*c);P('Head',.12,.05*Math.sin(t*1.3))}
   else if(pose==='sit_menu'){P('LeftArm',-.75,0,-.3);P('RightArm',-.75,0,.3);P('LeftForeArm',-1.35,.45);P('RightForeArm',-1.35,-.45);P('Head',.28);P('Spine02',.08)}
   else if(pose==='sit_eat'){const c=(t*.42+ph)%1,up=c<.38?Math.sin(c/.38*Math.PI):0;P('LeftArm',-.95,0,-.25);P('LeftForeArm',-.6,.4);P('RightArm',-.95-up*.25,0,.3);P('RightForeArm',-.75-up*1.35,-.35-up*.25);P('Head',.24-up*.2);P('Spine02',.12-up*.06);P('Spine01',.18)}
-  else if(pose==='sit_wave'){const wv=Math.sin(t*9+ph);P('RightArm',.05,0,2.35);P('RightForeArm',-.45+.25*wv,0,0);P('Head',-.06,.15)}
+  else if(pose==='sit_wave'){const wv=Math.sin(t*9+ph);P('RightArm',-.25,0,-1.75);P('RightForeArm',-.25,0,-.55+.35*wv);P('Head',-.06,.15)}
+  else if(pose==='sit_cheer'){const a=Math.sin(t*3+ph),b=Math.sin(t*3+ph-.7);P('LeftArm',-.15,0,1.95+.2*a);P('RightArm',-.15,0,-1.95+.2*a);P('LeftForeArm',-.2,0,.3+.3*b);P('RightForeArm',-.2,0,-.3+.3*b);P('Head',-.12,0,.08*b);P('Spine01',.04,0,.07*a)}
+  else if(pose==='sit_drive'){const c=.05*Math.sin(t*2+ph);P('LeftArm',-1.05,0,-.35+c);P('RightArm',-1.05,0,.35+c);P('LeftForeArm',-.4,.1);P('RightForeArm',-.4,-.1);P('Head',.02,.1*Math.sin(t*.9))}
   else if(pose==='sit_pay'){P('RightArm',-1.25,0,.25);P('RightForeArm',-.3,-.2);P('Head',.08)}
   else if(pose==='sit_chat'){const c=Math.sin(t*2.2+ph);P('RightArm',-.6,0,.4+.1*c);P('RightForeArm',-1.2-.25*c,-.4);P('Head',-.04,.18*Math.sin(t*.7+ph));P('Spine02',0,.06*c)}}
  else if(pose==='arms_crossed'){P('LeftArm',-.6,0,-.15);P('RightArm',-.6,0,.15);P('LeftForeArm',-1.75,-.9);P('RightForeArm',-1.75,.9);P('Head',-.08)}
@@ -355,27 +368,38 @@ function poseDeltas(pose,t,ph){const d={};const P=(n,x,y,z)=>{d[n]=[x||0,y||0,z|
  else if(pose==='place'){P('Spine01',.22);P('Spine02',.1);P('LeftArm',-1.05,0,-.15);P('RightArm',-1.05,0,.15);P('LeftForeArm',-.35);P('RightForeArm',-.35);P('Head',.15)}
  else if(pose==='wipe'){const c=Math.sin(t*3.6+ph);P('Spine01',.16);P('RightArm',-.95,0,.2+.3*c);P('RightForeArm',-.6,-.2);P('Head',.25)}
  else if(pose==='carry'){P('LeftArm',-.5,0,-.2);P('RightArm',-.5,0,.2);P('LeftForeArm',-1.45,.25);P('RightForeArm',-1.45,-.25)}
- else if(pose==='cheer'){P('LeftArm',0,0,-2.4);P('RightArm',0,0,2.4)}
+ else if(pose==='cheer'){const a=Math.sin(t*5),b=Math.sin(t*5-.8);P('LeftArm',-.1,0,1.95+.16*a);P('RightArm',-.1,0,-1.95+.16*a);P('LeftForeArm',-.2,0,.32+.24*b);P('RightForeArm',-.2,0,-.32+.24*b);P('Head',-.12,0,.06*b);P('Spine02',-.06,0,.05*a)}
  else if(pose==='texting'){P('LeftArm',-.62,0,-.04);P('RightArm',-.62,0,.04);P('LeftForeArm',-1.25,-2,-.2);P('RightForeArm',-1.25,2,.2);P('Head',.42);P('Spine02',.06)}
  else if(pose==='lie'){const br=Math.sin(t*1.1+ph);P('LeftArm',0,0,-.25);P('RightArm',0,0,.25);P('LeftForeArm',-.2);P('RightForeArm',-.2);P('Spine02',.02*br);P('Head',-.1,.25)}
  else if(pose==='phone'){P('RightArm',-.35,0,.5);P('RightForeArm',-2.35,-.2);P('Head',.05,-.12+.1*Math.sin(t*.8+ph),-.08);P('LeftArm',-.35,0,-.3);P('LeftForeArm',-1.2,.7)}
- else if(pose==='jacks'){const c=(Math.sin(t*6+ph)+1)/2;P('LeftArm',0,0,-.55-1.8*c);P('RightArm',0,0,.55+1.8*c);P('LeftUpLeg',0,0,-.25*c);P('RightUpLeg',0,0,.25*c)}
+ else if(pose==='jacks'){const c=(Math.sin(t*6+ph)+1)/2;P('LeftArm',0,0,-.45+2.6*c);P('RightArm',0,0,.45-2.6*c);P('LeftUpLeg',0,0,.25*c);P('RightUpLeg',0,0,-.25*c)}
  else if(pose==='cook'){const c=Math.sin(t*7+ph);P('Spine01',.12);P('LeftArm',-.8,0,-.2);P('LeftForeArm',-.9,.4);P('RightArm',-.85,0,.2);P('RightForeArm',-.7-.25*Math.abs(c),-.3);P('Head',.32)}
  else if(pose==='pet'){P('Spine01',.35);P('Spine02',.2);P('RightArm',-1.2,0,.15);P('RightForeArm',-.3+.2*Math.sin(t*4+ph));P('Head',.3)}
  else if(pose==='idle'){const b=Math.sin(t*1.5+ph);P('Spine02',.02*b);P('Head',0,.25*Math.sin(t*.35+ph))}
  return d}
+/* line the walk and run clips up so both put the same foot forward at the same moment */
+function gaitSync(g){const v=new T.Vector3(),h=new T.Vector3(),best=c=>{let bi=0,bz=-1e9;const D=c.getClip().duration;for(let i=0;i<20;i++){c.time=i/20*D;g.mixer.update(0);g.sc.updateMatrixWorld(true);g.B.LeftFoot.getWorldPosition(v);g.B.Hips.getWorldPosition(h);v.sub(h).applyQuaternion(g.sc.getWorldQuaternion(new T.Quaternion()).invert());if(v.z>bz){bz=v.z;bi=i/20}}return bi};
+ const w=g.walk,r=g.run,ph=w.time/w.getClip().duration;w.play();r.play();w.setEffectiveWeight(1);r.setEffectiveWeight(0);w.timeScale=r.timeScale=0;const a=best(w);w.setEffectiveWeight(0);r.setEffectiveWeight(1);const b=best(r);w.time=ph*w.getClip().duration;r.time=((ph-a+b+1)%1)*r.getClip().duration}
+/* plant a foot: bend hip and knee so the ankle is at `to` (world), w = how strongly */
+function rigLeg(g,root,s,to,w){const B=g.B,U=B[s+'UpLeg'],K=B[s+'Leg'],F=B[s+'Foot'];if(!U||!K||!F||!to)return;const q0=[U,K,F].map(b=>b.quaternion.clone());for(const n of['UpLeg','Leg','Foot'])B[s+n].quaternion.copy(g.rest[s+n]);U.updateWorldMatrix(true,true);
+ const P=b=>b.getWorldPosition(new T.Vector3()),a=P(U),k0=P(K),f0=P(F),l1=a.distanceTo(k0),l2=k0.distanceTo(f0),c=new T.Vector3(...to),d=c.clone().sub(a),len=clamp(d.length(),Math.abs(l1-l2)+.05,(l1+l2)*.992),n=d.normalize(),rq=root.getWorldQuaternion(new T.Quaternion()),f=new T.Vector3(s==='Left'?.12:-.12,0,1).applyQuaternion(rq),pole=f.sub(n.clone().multiplyScalar(f.dot(n))).normalize(),x=(l1*l1-l2*l2+len*len)/(2*len),hh=Math.sqrt(Math.max(0,l1*l1-x*x)),kp=a.clone().addScaledVector(n,x).addScaledVector(pole,hh),end=a.clone().addScaledVector(n,len);
+ aimBone(U,K,kp.clone().sub(a));aimBone(K,F,end.sub(P(K)));const pw=K.getWorldQuaternion(new T.Quaternion()).invert(),tip=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),to[3]||0);F.quaternion.copy(pw.multiply(rq).multiply(tip).multiply(g.restW[s+'Foot']));
+ [U,K,F].forEach((b,i)=>{const t=b.quaternion.clone();b.quaternion.copy(q0[i]).slerp(t,w)});U.updateWorldMatrix(false,true)}
+const RUNV=4.4;/* metres a second the running clip covers at normal speed */
 const RQ={a:null,b:null,e:null};
 function animateRig(p,pose,dt,t,speed){const g=p.v.rig,B=g.B;if(!RQ.a){RQ.a=new T.Quaternion();RQ.b=new T.Quaternion();RQ.e=new T.Euler()}
- const running=pose==='run',walking=pose==='walk'||pose==='carry'||running;if(g.run&&g.isRun!==running){g.isRun=running;(running?g.walk:g.run).stop();(running?g.run:g.walk).play()}const kk=1-Math.pow(walking?.00002:.002,dt);
- if(walking&&g.walk){if(running&&g.run)g.run.timeScale=clamp(speed/3,.7,1.6);else g.walk.timeScale=clamp(speed/1.15,.6,1.8);g.mixer.update(dt)}
+ const running=pose==='run',walking=pose==='walk'||pose==='carry'||running;g.rk=running||(walking&&p.mod)?Math.min(1,(g.rk||0)+dt/.22):0;/* a run is too quick to smooth: ease in, then follow the clip exactly */const kk=Math.max(1-Math.pow(walking?.00002:.002,dt),g.rk*g.rk);
+ if(walking&&g.walk){if(g.run&&(running||g.rw>0)){if(!g.rs){g.rs=1;gaitSync(g);g.rw=running&&!p.mod?1:0}g.rw=clamp(g.rw+(running?dt:-dt)/.3,0,1);const dw=g.walk.getClip().duration,dr=g.run.getClip().duration,hz=lerp(clamp(speed/1.35,.6,1.9)/dw,clamp(speed/RUNV,.6,1.7)/dr,g.rw);g.walk.timeScale=hz*dw;g.run.timeScale=hz*dr;g.walk.setEffectiveWeight(1-g.rw);g.run.setEffectiveWeight(g.rw)}else g.walk.timeScale=clamp(speed/1.15,.6,1.8);g.mixer.update(dt)}
  const d=poseDeltas(pose,t,p.v.phase);
  if(walking&&!g.walk){/* skeletons without a walk clip of ours step in code */const w=p.v.wp=(p.v.wp||0)+dt*(1.6+speed*3.6),s=Math.sin(w),A=Math.min(1,.45+speed*.4),kn=q=>.12+.85*A*Math.max(0,Math.sin(q-.9));d.LeftUpLeg=[-.52*A*s-.06,0,0];d.RightUpLeg=[.52*A*s-.06,0,0];d.LeftLeg=[kn(w+Math.PI),0,0];d.RightLeg=[kn(w),0,0];d.LeftFoot=[.12*s,0,0];d.RightFoot=[-.12*s,0,0];d.Spine02=[.04,.06*s,0];if(pose!=='carry'){d.LeftArm=[.42*A*s,0,-.5];d.RightArm=[-.42*A*s,0,.5];d.LeftForeArm=[-.28-.14*s,0,0];d.RightForeArm=[-.28+.14*s,0,0]}if(running){d.Spine02=[.16,.1*s,0];d.LeftForeArm=d.RightForeArm=[-1.35,0,0];d.LeftUpLeg[0]*=1.35;d.RightUpLeg[0]*=1.35}}
+ const md=p.mod;if(md&&md.d)for(const n in md.d)d[n]=md.d[n];
  for(const n in B){const b=B[n];const useClip=walking&&!!g.walk&&!(pose==='carry'&&ARMB.includes(n));
   const tq=RQ.a.copy(useClip?b.quaternion:g.rest[n]);const dd=d[n];
   if(dd&&!useClip){RQ.e.set(dd[0],dd[1],dd[2],'XYZ');RQ.b.setFromEuler(RQ.e);const W=g.restW[n];tq.multiply(W.clone().invert().multiply(RQ.b).multiply(W))}
-  g.cur[n].slerp(tq,kk);b.quaternion.copy(g.cur[n])}
- const hy=pose.startsWith('sit')?(p.sitY||.5)+.04-g.hipH:0;g.hy=lerp(g.hy,hy,1-Math.pow(.002,dt));B.Hips.position.copy(g.hips0).addScaledVector(g.upv,g.hy);
- p.v.root.updateMatrixWorld(true);const rq=RQ.b;p.v.root.getWorldQuaternion(rq);for(const h of g.align){h.parent.getWorldQuaternion(RQ.a);h.quaternion.copy(RQ.a.invert().multiply(rq));if(h.userData.spin)h.userData.spin.rotation.y=t*2}}
+  if(md&&md.add&&md.add[n]){const a=md.add[n];RQ.e.set(a[0],a[1],a[2],'XYZ');RQ.b.setFromEuler(RQ.e);const W=g.restW[n];tq.multiply(W.clone().invert().multiply(RQ.b).multiply(W))}
+  g.cur[n].slerp(tq,md&&md.k?Math.max(kk,md.k):kk);b.quaternion.copy(g.cur[n])}
+ const hy=pose.startsWith('sit')?(p.sitY||.5)+.04-g.hipH:0;g.hy=lerp(g.hy,hy,1-Math.pow(.002,dt));if((running||g.rw>0&&walking)&&g.run&&g.bob){const b=g.bob,q=g.run.time;let i=0;while(i<b.t.length-2&&b.t[i+1]<q)i++;const f=clamp((q-b.t[i])/Math.max(1e-5,b.t[i+1]-b.t[i]),0,1);g.hy=lerp(g.hy,lerp(b.h[i],b.h[i+1],f)*g.rw,g.rk)}if(md&&md.hw)g.hy=lerp(g.hy,md.hipY-g.hipH,md.hw);B.Hips.position.copy(g.hips0).addScaledVector(g.upv,g.hy);
+ p.v.root.updateMatrixWorld(true);if(md&&md.ik&&md.iw>0){rigLeg(g,p.v.root,'Left',md.ik.L,md.iw);rigLeg(g,p.v.root,'Right',md.ik.R,md.iw)}const rq=RQ.b;p.v.root.getWorldQuaternion(rq);for(const h of g.align){h.parent.getWorldQuaternion(RQ.a);h.quaternion.copy(RQ.a.invert().multiply(rq));if(h.userData.spin)h.userData.spin.rotation.y=t*2}}
 
 /* ---- characters the player brings along ----
    RIG.custom: id -> prepared model, used wherever a model number is (makeRigged('c:id')). Any humanoid skeleton
