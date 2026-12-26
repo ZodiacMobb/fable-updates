@@ -579,6 +579,26 @@ button.off{opacity:.55;box-shadow:0 2px 0 var(--o)}small.why{font-size:11px;font
 #diner.d3arr #seats,#diner.d3arr .d3tog,#diner.d3arr .snapbtn,#diner.d3arr .wkbtn,#diner.d3arr #gbar,#diner.d3arr #gbtn,#diner.d3arr .d3pin{display:none!important}
 #diner.d3walk .d3c{touch-action:none;cursor:grab}
 #diner{scroll-margin-top:96px}
+#town{position:fixed;inset:0;z-index:39;background:#9fd8fa;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:#2b1630;user-select:none;-webkit-user-select:none}#town.night{background:#2a2560}
+.twhost{position:absolute;inset:0;touch-action:none;opacity:0;transition:opacity .5s}#town.on .twhost{opacity:1}.twhost canvas{display:block;width:100%;height:100%}
+.twfade{position:absolute;inset:0;background:#2b1630;opacity:0;pointer-events:none}
+.twload{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:24px var(--D)}#town.night .twload{color:#fff}.twload i{width:46px;height:46px;border-radius:50%;border:5px solid #fff8;border-top-color:#ff8b5c;animation:twsp 1s linear infinite}@keyframes twsp{to{transform:rotate(1turn)}}#town.on .twload{display:none}
+.twx{position:absolute;top:12px;left:12px;min-height:44px}
+.twcash{position:absolute;top:12px;right:12px;display:flex;gap:12px;align-items:center;background:#fff7ee;border:3px solid #2b1630;border-radius:14px;padding:6px 14px;min-height:44px;font-weight:900}
+.twgoal{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fff7ee;border:3px solid #2b1630;border-radius:18px;padding:6px 8px 6px 12px;max-width:min(460px,calc(100% - 24px));width:max-content}@media (min-width:860px){.twgoal{top:12px;max-width:calc(100% - 440px)}}.twgoal p{margin:0;font-size:15px;line-height:1.25}.twgoal button{min-height:44px;padding:4px 12px;font-size:14px;flex:none}
+.twar{flex:none;width:26px;height:26px;color:#d9480f}.twar svg{display:block;width:26px;height:26px}
+#town:not(.on) :is(.twgoal,.twcash,.twjoy,.twhelp){display:none}
+.twact{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);min-height:54px;padding:8px 24px;font:19px var(--D);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.twhelp{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;background:#2b1630cc;color:#fff;border-radius:12px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.twpan{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:56%;overflow:auto;background:#fff7ee;border:4px solid #2b1630;border-radius:22px;padding:14px 16px;animation:twup .28s cubic-bezier(.2,1.2,.4,1)}@keyframes twup{from{translate:0 40px;opacity:0}}
+.twpan header{display:flex;justify-content:space-between;align-items:center;gap:12px}.twpan header b{font:22px var(--D);font-weight:400}.twpan header span{font-weight:800;font-size:14px;color:#6b4a66}.twpan p{margin:8px 0 12px;font-size:17px;line-height:1.4}.twbs{display:flex;flex-wrap:wrap;gap:8px}.twbs button{min-height:46px;flex:1 1 auto;font-size:15px}
+.twh{display:block;width:110px;height:9px;border-radius:9px;background:#e6d3dc;overflow:hidden;margin-top:4px}.twh i{display:block;height:100%;background:#e0396f}
+body:has(#town) #toast{top:132px;bottom:auto;z-index:41}
+#town.talk :is(.twhelp,.twjoy,.twgoal,.twx){visibility:hidden}
+.twl{display:block}.twt{display:block;position:relative;height:44px;margin-top:8px;border:3px solid #2b1630;border-radius:14px;background:linear-gradient(90deg,#3a2f78 40%,#ffd34a 40% 60%,#3a2f78 60%);overflow:hidden}.twt em{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:22px;color:#2b1630}.twt i{position:absolute;top:3px;bottom:3px;width:10px;margin-left:-5px;border-radius:6px;background:#fff;box-shadow:0 0 0 2px #2b1630}
+@media (pointer:coarse){.twhelp{display:none}.twact{left:auto;right:16px;bottom:40px;transform:none;max-width:56%;white-space:normal}}@media (max-width:640px){.twhelp{display:none}}
+@media (prefers-reduced-motion:reduce){.twpan,.twload i{animation:none}}
+.towngo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin-bottom:14px;padding:12px 18px}.towngo b{font:22px var(--D);font-weight:400}.towngo span{font:700 14px Nunito,system-ui,sans-serif}
 #wkhud{position:absolute;inset:0;z-index:50;pointer-events:none;font-family:Nunito,system-ui,sans-serif}
 #wkhud>*{pointer-events:auto}
 .wk-exit{position:absolute;top:10px;left:10px;min-height:44px;padding:6px 14px;border-radius:12px;font:16px var(--D)}
