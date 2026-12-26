@@ -319,4 +319,4 @@
 :where(:root[data-ux]) .sett button{font-size:15px}
 :where(:root[data-ux]) .swr small{font-size:15px}
 @media(min-width:680px){:where(:root[data-ux]) .sett button{padding:4px 16px;font-size:17px}
-}
+}:where(:root[data-ux]) #skate .skfl button{padding:8px 16px}
