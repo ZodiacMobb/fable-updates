@@ -1,6 +1,6 @@
 {
- "version": 31,
- "notes": "Walk around town! Tap Go outside on the Life tab, or Walk around town in the main menu. Go into 11 shops, make friends with the neighbors, run errands and find 5 lucky coins every day.",
+ "version": 32,
+ "notes": "New characters with 69 realistic hairstyles you can search by name or hair type, plus glasses that fit. In town: 16 shops to walk into, deliveries for every shopkeeper, and neighbors with their own lives and New York attitude.",
  "files": [
   "index.html",
   "game.js",
@@ -15,6 +15,10 @@
   "fonts/fonts.css"
  ],
  "history": [
+  {
+   "version": 31,
+   "notes": "Walk around town! Tap Go outside on the Life tab, or Walk around town in the main menu. Go into 11 shops, make friends with the neighbors, run errands and find 5 lucky coins every day."
+  },
   {
    "version": 30,
    "notes": "The opening is alive now! You leap over the door into your friend's car on a busy street full of shops, dancers and neighbors, with its own song. Turn the music off any time in Settings, under Opening music."

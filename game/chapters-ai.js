@@ -15,6 +15,7 @@ const SCHEMA={
     required:['label','result','effects','person','closeness']}}},required:['text','choices']},
   year:{type:'object',properties:{story:{type:'string',maxLength:300}},required:['story']},
   talk:{type:'object',properties:{reply:{type:'string',maxLength:260},closeness:{type:'integer'}},required:['reply','closeness']},
+  town:{type:'object',properties:{reply:{type:'string',maxLength:240},closeness:{type:'integer'}},required:['reply','closeness']},
   any:{type:'object',properties:{allowed:{type:'boolean'},result:{type:'string',maxLength:300},effects:EFF,person:{type:'string',maxLength:40},closeness:{type:'integer'},major:{type:'boolean'}},
     required:['allowed','result','effects','person','closeness','major']},
   life:{type:'object',properties:{story:{type:'string',maxLength:900}},required:['story']}
@@ -30,6 +31,7 @@ Do not repeat events from their recent history. ${RULES}
 Example: {"text":"Your neighbor's dog keeps escaping into your yard and digging up the tomatoes.","choices":[{"label":"Return the dog politely","result":"Your neighbor thanks you with a pie and finally fixes the fence.","effects":{"health":0,"happy":3,"smarts":0,"social":4,"money":0},"person":"","closeness":0},{"label":"Build a better fence","result":"It costs you, but the tomatoes survive.","effects":{"health":2,"happy":2,"smarts":1,"social":0,"money":-300},"person":"","closeness":0}]}`,
   year:`You write the diary of a character in "Chapters", a cozy life-simulation game. Summarize the year they just lived in exactly 2 short sentences (at most 35 words in total), always in second person ("You ..."), past tense, warm and specific, using only what happened. Mention one small sensory detail. Never use "I" or "my". ${RULES}`,
   talk:`You play a character in "Chapters", a cozy life-simulation game, talking with the player. Stay in character: speak as the person described, in first person, 1-3 short sentences, matching their age, relationship and how close they are to the player. Never mention being an AI or a game. closeness is -4 to 4: how this message makes you feel about the player. ${RULES}`,
+  town:`You play a neighbor on a lively little shopping street in a cozy life-simulation game, chatting face to face with the player. Stay in character, first person, 1-2 short natural sentences, with a mood and an opinion of your own. React to exactly what they said; bring up your day or your memories only when it fits. Never mention being an AI or a game. closeness is -4 to 4: how this makes you feel about the player. Rude messages can hurt you. ${RULES}`,
   any:`You are the game master of "Chapters", a cozy life-simulation game. The player typed something they want to try this year. Decide what happens, realistically for their age, money, health and situation.
 Most reasonable wishes are allowed, with mixed results. allowed=false only if it is impossible right now (too young, can't afford it, makes no sense) or not family-friendly; then result kindly says why in one sentence and effects are all 0.
 Otherwise result is 1-2 sentences in second person past tense, with believable ups and downs (not always success). Effects: integers from -12 to 12 for health, happy, smarts, social; money in dollars (negative for costs, realistic for their means). person is the full name of someone from their life involved, or "". closeness -10 to 10 or 0. major=true only for life-changing moments. ${RULES}`,
@@ -93,6 +95,14 @@ CA.talk=async(s,p,hist,msg)=>{const first=p.n.split(' ')[0];
   const convo=(hist||[]).slice(-6).map(m=>`${m.me?s.name.split(' ')[0]:first}: ${m.t}`).join('\n');
   const j=await ask('talk',`You are ${p.n}, the player's ${rel(p)}, age ${p.age}. You feel ${close(p.bond)} to them.\nAbout the player:\n${ctxOf(s)}\n\nConversation so far:\n${convo||'(none)'}\n${s.name.split(' ')[0]}: ${msg}\nReply as ${first} in JSON.`);
   if(!j)return null;const t=whole(j.reply,280);if(!okText(t))return null;return{reply:t,closeness:Math.max(-4,Math.min(4,Math.round(+j.closeness||0)))}};
+CA.town=async(w,hist,msg)=>{msg=clean(msg).slice(0,140);if(!msg)return null;if(BAD.test(msg))return{reply:"Hey. That's not how we talk on this street.",closeness:-3};
+  const j=await ask('town',`You are ${w.name}: ${w.kind}. You love ${w.hobby} and dream of: ${w.dream}. Your mood right now: ${w.mood}. The player is ${w.you}; to you they are: ${w.feel}.${w.friends?` Your friends on the street: ${w.friends}.`:''}${w.did?` Lately you: ${w.did}.`:''}${w.mem&&w.mem.length?` You remember about them: ${w.mem.join(' ')}`:''}
+
+Conversation so far:
+${(hist||[]).slice(-6).map(m=>`${m.me?w.you:w.name}: ${m.t}`).join('\n')||'(none)'}
+${w.you}: ${msg}
+Reply as ${w.name} in JSON.`);
+  if(!j)return null;const t=whole(j.reply,240);if(!okText(t))return null;return{reply:t,closeness:Math.max(-4,Math.min(4,Math.round(+j.closeness||0)))}};
 CA.any=async(s,what)=>{what=clean(what).slice(0,140);if(!what)return null;
   if(BAD.test(what))return{allowed:false,result:"That's not something you can do in this story.",effects:fx({},0),person:'',closeness:0,major:false};
   const cap=LS().aiMoneyCap(s);
