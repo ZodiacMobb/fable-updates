@@ -1259,7 +1259,7 @@ function collect(s,tap){const c=s.cust;let p=dishPrice(S.ri,s.item)*incM()*(c.ty
  if(c.type==='reg'){S.friends[c.name]=(S.friends[c.name]||0)+1;S.needs.social=Math.min(100,S.needs.social+8);if(S.friends[c.name]===1)toast(`<b>${esc(c.name)}</b> is now a regular. New friend!`)}
  if(tab==='diner'&&s.el){const[x,y]=center(s.el);coinsTo(x,y-20,tip>p*.3?6:3);if(s.q>.7&&tap)sparks(x,y-30,10,['#ffc53d','#fff','#ff8fb0']);floatAt(s.el,'+'+fmt(p+tip));custWalkOut(s,'h')}
  s.st='empty';s.cust=null;s.t=0}
-function dinerTick(dt){if(G){if(tab!=='diner')return;if(gTick(dt))return}
+function dinerTick(dt){if(ARR.on){if(G||tab!=='diner')arrStop();else{S.r.forEach((r,i)=>{const v=rRate(i)*incM()*dt;if(v)earn(v)});return}}if(G){if(tab!=='diner')return;if(gTick(dt))return}
  if(!SEATS.length)ensureSeats();
  spawnT-=dt;if(spawnT<=0){const e=SEATS.filter(s=>s.st==='empty');if(e.length)seatCust(pick(e));spawnT=spawnGap()*rnd(.6,1.4)}
  for(const s of SEATS){if(s.st==='empty')continue;s.t+=dt;
@@ -1312,11 +1312,11 @@ function needThree(cb){if(window.THREE)return cb();const prev=NK.cb;loadThree(()
 function d3Staff(){const n=Math.min(3,R().waiters);const st=STAFF.filter(x=>S.staff[x.id]&&x.role==='serve');return Array.from({length:n},(_,i)=>st[i]?Object.assign({},st[i].l,{ss:5,acc:0}):{skin:(i*2+1)%5,hair:(i*3)%9,hs:i%4,shirt:8,ss:5,acc:0})}
 function d3Start(){if(D3.ok||INTRO.on||!D3.want())return;if(!window.THREE){needThree(d3Start);return}const host=$('#diner');
  try{Diner3D.init(host,{pal:()=>({skin:SKIN,hair:HAIR,shirt:SHIRT,eyes:EYES}),seats:()=>SEATS,dish:i=>{const s=SEATS[i];return s&&s.cust?menuOf(S.ri)[s.item]:null},reduced:()=>RM,night:()=>timeOfDay().night,
-  staffLooks:d3Staff,playerLook:()=>S.look,accent:()=>theme(S.ri).w,tableStyle:()=>tstyle(),decoKey:()=>[S.deco.table,R().waiters,JSON.stringify(S.look),meMi(),meReady()].join('|'),playerModel:()=>meReady()?meMi():-1,charShadows:true})}
+  staffLooks:d3Staff,playerLook:()=>S.look,accent:()=>theme(S.ri).w,layout:()=>R().lay,tableStyle:()=>tstyle(),decoKey:()=>[S.deco.table,R().waiters,JSON.stringify(S.look),meMi(),meReady()].join('|'),playerModel:()=>meReady()?meMi():-1,charShadows:true})}
  catch(e){console.warn('3D view off:',e);D3.fail=true;return}
  D3.ok=true;mcLoad();host.classList.add('d3on');d3Sync();if(window.FABLE_MODELS&&FABLE_MODELS.people&&FABLE_MODELS.people.length)Diner3D.loadModels(FABLE_MODELS.people,ok=>{if(ok&&D3.ok){Diner3D.rebuild();d3Sync()}});D3.lt=performance.now();cancelAnimationFrame(D3.raf);D3.raf=requestAnimationFrame(d3Frame)}
-function d3Stop(){if(!D3.ok)return;if(WK.on)wkStop();D3.ok=false;cancelAnimationFrame(D3.raf);Diner3D.dispose();$('#diner').classList.remove('d3on');$('#seats').querySelectorAll('.seat').forEach(e=>{e.style.cssText=''});buildSeats();updSeats()}
-function d3Sync(){if(!D3.ok)return;const th=Object.assign({},theme(S.ri),{n:theme(S.ri).n});Diner3D.setVenue(S.ri,th,R().tables);Diner3D.S.resize();d3Pin(true)}
+function d3Stop(){if(!D3.ok)return;arrStop();if(WK.on)wkStop();D3.ok=false;cancelAnimationFrame(D3.raf);Diner3D.dispose();$('#diner').classList.remove('d3on');$('#seats').querySelectorAll('.seat').forEach(e=>{e.style.cssText=''});buildSeats();updSeats()}
+function d3Sync(){if(!D3.ok||ARR.on)return;const th=Object.assign({},theme(S.ri),{n:theme(S.ri).n});Diner3D.setVenue(S.ri,th,R().tables);Diner3D.S.resize();d3Pin(true)}
 function d3Pin(force){const D=Diner3D.S;if(!D)return;const w=$('#diner').clientWidth,ppu=w/(D.cam.right-D.cam.left);const bw=Math.round(Math.max(64,Math.min(130,ppu*1.75))),bh=Math.round(bw*1.3);
  $('#diner').classList.toggle('d3sm',bw<92);SEATS.forEach((s,i)=>{if(!s.el)return;const a=Diner3D.anchor(i,.8);if(!a){s.el.style.display='none';return}const x=Math.round(a[0]-bw/2),y=Math.round(a[1]-bh+bw*.32);
   if(force||s.el._x!==x||s.el._y!==y){s.el._x=x;s.el._y=y;s.el.style.cssText=`display:block;left:${x}px;top:${y}px;width:${bw}px;height:${bh}px;z-index:${10+Math.round(a[1])}`}})}
@@ -1324,6 +1324,30 @@ function d3Frame(now){D3.raf=requestAnimationFrame(d3Frame);const dt=Math.min(.0
  if(WK.on)wkTick(dt);const D=Diner3D.S;if(!D)return;SEATS.forEach((s,i)=>{if(s.cust&&s.st!=='arrive'&&s.st!=='angry'&&s.st!=='empty'&&!D.seated[i])Diner3D.seatNow(i,s.cust)});
  if(tab!=='diner'||document.hidden){Diner3D.frame(dt,true);return}
  const w=$('#diner').clientWidth;if(w!==D3.w){D3.w=w;D.resize();d3Pin(true)}Diner3D.frame(dt);d3Pin(false)}
+/* ---- arrange a maxed-out restaurant: drag tables and decorations (3D view). Saved per restaurant in S.r[i].lay ---- */
+const ARR={on:false,a:null,undo:[],msg:'',i:0};
+const arrMax=r=>r.tables>=8&&r.menu>=7;
+function arrBar(){let c=$('#arrbar');if(!c){c=document.createElement('div');c.id='arrbar';c.className='arrbar';$('#diner').after(c);
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-arr]');if(!b)return;const k=b.dataset.arr,A=ARR.a;
+   if(k==='go')arrGo();else if(!A)return;else if(k==='done'){arrStop();sfx('done');renderDiner()}else if(k==='next'){ARR.msg='';A.next();sfx('tap')}
+   else if(k==='undo'){const l=ARR.undo.pop();if(l){ARR.msg='';A.load(l);arrSave();sfx('swish')}}
+   else if(k==='reset'){if(!Object.keys(A.lay()).length)return;ARR.undo.push(A.lay());ARR.msg='Back to the original layout.';A.load({});arrSave();sfx('swish')}
+   else if(ARRD[k]&&A.sel)arrNudge(...ARRD[k])})}
+ const r=R();c.hidden=!D3.want()||!!G||WK.on;if(c.hidden)return;c.classList.toggle('on',ARR.on);
+ let h;if(ARR.on){const A=ARR.a,m=A&&A.sel;h=`<div class="arr-t" aria-live="polite"><b>${m?esc(m.n):'Move your furniture'}</b><small class="${A&&A.why||ARR.bad?'bad':''}">${esc(A&&A.why||ARR.msg||(m?'Drag it, or use the arrows.':'Drag any table or decoration. Counters stay put.'))}</small></div>
+  <div class="arr-p"${m?'':' hidden'}>${[['l','Left','M15 5l-7 7 7 7'],['u','Back','M5 15l7-7 7 7'],['d','Forward','M5 9l7 7 7-7'],['r','Right','M9 5l7 7-7 7']].map(q=>`<button class="ghost" data-arr="${q[0]}" aria-label="Move ${q[1].toLowerCase()}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="${q[2]}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div>
+  <div class="arr-b"><button class="ghost" data-arr="next">Next piece</button><button class="ghost" data-arr="undo"${ARR.undo.length?'':' disabled'}>Undo</button><button class="ghost" data-arr="reset">Reset</button><button class="gold" data-arr="done">Done</button></div>`}
+ else if(arrMax(r))h=`<div class="arr-t"><b>Your room, your layout</b><small>Move the tables and decorations wherever you like.</small></div><button class="gold" data-arr="go">Move furniture</button>`;
+ else h=`<div class="arr-t"><b>Move furniture</b><small>Unlocks with every table and dish: ${Math.min(8,r.tables)} of 8 tables, ${Math.min(7,r.menu)} of 7 dishes.</small><div class="mg-bar"><i style="width:${Math.round((Math.min(8,r.tables)+Math.min(7,r.menu))/15*100)}%"></i></div></div>`;
+ if(c._h!==h){const f=c.contains(document.activeElement)&&document.activeElement.dataset.arr;c._h=h;c.innerHTML=h;if(f){const b=c.querySelector(`[data-arr="${f}"]`);if(b)b.focus({preventScroll:true})}}}
+const ARRD={l:[-.25,0],r:[.25,0],u:[0,-.25],d:[0,.25]};
+function arrSave(){R().lay=ARR.a.lay();save();arrBar()}
+function arrNudge(dx,dz){const A=ARR.a,m=A&&A.sel;if(!m||A.drag)return;const b=A.lay(),w=A.move(m,m.x+dx,m.z+dz);ARR.bad=!!w;ARR.msg=w||'';if(w)sfx('bad');else{ARR.undo.push(b);sfx('tap')}arrSave()}
+function arrGo(){if(ARR.on||!D3.ok||G||WK.on||!arrMax(R()))return;d3Sync();ARR.undo=[];ARR.msg='';ARR.bad=false;let b0=null;
+ const a=Diner3D.arrange.start((A,ev)=>{ARR.a=A;if(ev&&ev.bad){ARR.msg=ev.bad+', so it went back.';ARR.bad=true;sfx('bad')}else if(ev){ARR.msg='';ARR.bad=false;ARR.undo.push(b0);arrSave();sfx('thud')}else if(A.drag){if(!A.drag.s){A.drag.s=1;b0=A.lay()}ARR.msg='';ARR.bad=false}arrBar()});
+ if(!a)return;ARR.a=a;ARR.on=true;$('#diner').classList.add('d3arr');arrBar();Diner3D.S.resize();sfx('open')}
+function arrStop(){if(!ARR.on)return;ARR.on=false;ARR.a=null;$('#diner').classList.remove('d3arr');if(Diner3D.S)Diner3D.arrange.stop();for(const s of SEATS)if(s.st==='arrive')s.at=0;arrBar();if(D3.ok)d3Sync()}
+addEventListener('keydown',e=>{if(!ARR.on||tab!=='diner'||$('#modal')&&!$('#modal').hidden)return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(k&&ARR.a&&ARR.a.sel){e.preventDefault();arrNudge(...ARRD[k])}else if(e.key==='Escape'){arrStop();renderDiner()}});
 addEventListener('resize',()=>{if(D3.ok){Diner3D.S.resize();d3Pin(true)}});
 $('#seats').addEventListener('pointerdown',e=>{const el=e.target.closest('.seat');if(!el)return;const s=SEATS[+el.dataset.i];const was=s&&s.st;if(s&&seatAct(s)){if(was==='wait'&&ck2dWant(s))setTimeout(()=>ckOpen(s),120);if(was==='wait')sfx('order');else if(was==='ready')sfx('serve');S.xp.charm+=.05;const[x,y]=center(el);sparks(x,y-30,5,['#fff','#ffc53d']);updSeats()}});
 
@@ -1391,7 +1415,7 @@ const WK={on:false,hold:null,ord:-1,cust:null,ck:{},cq:1,hud:null,tt:0,act:null,
 const labs=()=>!!S.set.labs;
 const wkCan=()=>labs()&&D3.ok&&!!(window.Diner3D&&Diner3D.walk)&&!G;
 const dishN=s=>s&&s.cust?F[menuOf(S.ri)[s.item]][0]:'';
-function wkStart(){if(WK.on||PH.busy||!wkCan())return;if(!Diner3D.walk.start({reduced:RM,stations:wkStations()}))return;WK.on=true;labsCard();WK.hold=null;WK.ord=-1;WK.ck={};
+function wkStart(){arrStop();if(WK.on||PH.busy||!wkCan())return;if(!Diner3D.walk.start({reduced:RM,stations:wkStations()}))return;WK.on=true;labsCard();WK.hold=null;WK.ord=-1;WK.ck={};
  const d=$('#diner');d.classList.add('d3walk');wkHud();d.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});requestAnimationFrame(()=>{if(D3.ok)Diner3D.S.resize()});sfx('whoosh');
  if(!S.set.wkTip){S.set.wkTip=1;toast('<b>Walk & cook!</b> Take orders at tables, grab ingredients at the pantry, grill them, plate them and serve.')}}
 function wkStop(now){if(!WK.on)return;if(PH.el){PH.el.remove();PH.el=null;PH.set=false}WK.on=false;SEATS.forEach(s=>{s.hand=0});WK.ck={};WK.hold=null;WK.ord=-1;
@@ -1564,7 +1588,7 @@ function ideasOpen(){const f=(S.soc.friends||[]);const on=typeof socOn==='functi
   else if(k==='send'){const to=$('#idto').value;S.set.ideaTo=to;const un=S.ideas.filter(n=>!n.sent);b.disabled=true;let ok=0;
    for(const n of un){try{await SO.send(to,'idea',{t:n.t.slice(0,1200),at:n.at},S.name);n.sent=1;ok++}catch(x){}}save();toast(ok?`Sent ${ok} note${ok>1?'s':''}!`:'Could not send right now. Try again later.');closeM();ideasOpen()}}}
 
-function renderDiner(){const th=theme(S.ri),d=$('#diner');if(D3.want()){if(D3.ok)d3Sync();else d3Start()}let vt=$('#d3tog');if(!vt&&window.Diner3D){vt=document.createElement('button');vt.id='d3tog';vt.className='d3tog';vt.onclick=()=>{S.set.d3=S.set.d3===0?1:0;D3.fail=false;if(S.set.d3)d3Start();else d3Stop();vt.textContent=S.set.d3?'2D view':'3D view';save()}}if(vt){const wl=d.querySelector('.wall');if(wl&&vt.parentNode!==wl)wl.append(vt);if(wl)snapBtn(wl,'diner')}if(vt)vt.textContent=S.set.d3===0?'3D view':'2D view';const fl=FLOORS[S.deco.floor]||{},wl=WALLS[S.deco.wall]||{};d.querySelector('.floor').style.background=fl.bg||'';d.querySelector('.wall').style.background=wl.bg||'';
+function renderDiner(){setTimeout(arrBar,0);const th=theme(S.ri),d=$('#diner');if(D3.want()){if(D3.ok)d3Sync();else d3Start()}let vt=$('#d3tog');if(!vt&&window.Diner3D){vt=document.createElement('button');vt.id='d3tog';vt.className='d3tog';vt.onclick=()=>{S.set.d3=S.set.d3===0?1:0;D3.fail=false;if(S.set.d3)d3Start();else d3Stop();vt.textContent=S.set.d3?'2D view':'3D view';save()}}if(vt){const wl=d.querySelector('.wall');if(wl&&vt.parentNode!==wl)wl.append(vt);if(wl)snapBtn(wl,'diner')}if(vt)vt.textContent=S.set.d3===0?'3D view':'2D view';const fl=FLOORS[S.deco.floor]||{},wl=WALLS[S.deco.wall]||{};d.querySelector('.floor').style.background=fl.bg||'';d.querySelector('.wall').style.background=wl.bg||'';
  $('#props').innerHTML=eqScene()+(CEILS[S.deco.ceil]&&CEILS[S.deco.ceil].k?ceilSVG(CEILS[S.deco.ceil].k):'')+(SHOWS[S.deco.show]&&SHOWS[S.deco.show].s?`<div class="pc-show"><svg viewBox="0 0 46 60">${SHOWS[S.deco.show].s}</svg></div>`:'');$('#glv').textContent=S.gx.lv;d.classList.toggle('gaunt',!!G);updG();
  for(const[k,v]of[['wall',th.w],['trim',th.t],['fa',th.a],['fb',th.b],['booth',th.bo],['top',th.tp]])d.style.setProperty('--'+k,v);
  $('#dsign').textContent=`${S.name||'My'}'s ${rName(S.ri)}`;$('#dsky').innerHTML=skySVG();
@@ -1577,8 +1601,8 @@ function renderDiner(){const th=theme(S.ri),d=$('#diner');if(D3.want()){if(D3.ok
 function updDinfo(){const o=S.r.reduce((a,r,i)=>a+(i!==S.ri?rRate(i):0),0)*incM();const w=rRate(S.ri)*incM();
  $('#dinfo').textContent=`Tap customers to take orders, serve and collect.${w?` Your waiters earn about ${fmt(w*60)}/min while you're away.`:' Hire a waiter so this place earns while you\'re away.'}${o?` Other locations: ${fmt(o*60)}/min.`:''}`}
 $('#p-diner').addEventListener('click',e=>{const q=e.target.closest('[data-eq]');if(q){const E=EQ[+q.dataset.eq],l=eqL(E.k),c=eqCost(E,l);if(S.cash<c)return;S.cash-=c;const r=R();r.eq=r.eq||{};r.eq[E.k]=l+1;inc('equip');sfx('cash');const[x,y]=center(q);sparks(x,y,(l+1)%5?14:40,['#ffc53d','#ff7ad9','#fff']);renderDiner();toast((l+1)%5?`<b>${esc(E.n)} upgraded!</b>`:`<b>New model!</b> ${esc(eqName(E,l+1))}`);return}const u=e.target.closest('[data-up]');if(u){const U=UPS[+u.dataset.up];const c=U.cost();if(S.cash<c||U.max())return;S.cash-=c;U.buy();sfx('cash');const[x,y]=center(u);sparks(x,y,14,['#ffc53d','#1bb5a5','#fff']);renderDiner();toast('<b>Upgraded!</b>');return}
- const l=e.target.closest('[data-loc]');if(l){S.ri=+l.dataset.loc;SEATS=[];renderDiner();return}
- if(e.target.closest('[data-open]')){const c=openCost();if(S.cash<c)return;S.cash-=c;S.r.push({tables:2,menu:2,kitchen:0,decor:0,waiters:0});S.ri=S.r.length-1;inc('rest');socMoment('rest',`Opened ${rName(S.ri)}!`,{});SEATS=[];addXP(30);renderDiner();confetti(120);modal(`<h2>Grand opening!</h2><p>Welcome to ${esc(S.name)}'s ${esc(rName(S.ri))}. Prices here are ${rMult(S.ri).toLocaleString('en-US')}x the first diner.</p>`)}});
+ const l=e.target.closest('[data-loc]');if(l){arrStop();S.ri=+l.dataset.loc;SEATS=[];renderDiner();return}
+ if(e.target.closest('[data-open]')){const c=openCost();if(S.cash<c)return;arrStop();S.cash-=c;S.r.push({tables:2,menu:2,kitchen:0,decor:0,waiters:0});S.ri=S.r.length-1;inc('rest');socMoment('rest',`Opened ${rName(S.ri)}!`,{});SEATS=[];addXP(30);renderDiner();confetti(120);modal(`<h2>Grand opening!</h2><p>Welcome to ${esc(S.name)}'s ${esc(rName(S.ri))}. Prices here are ${rMult(S.ri).toLocaleString('en-US')}x the first diner.</p>`)}});
 
 /* ================= flipping ================= */
 const maxTier=()=>Math.floor(S.f.sold/2);
@@ -2623,7 +2647,7 @@ function tick(){const now=performance.now();const dt=Math.min(1,(now-last)/1000)
 function offline(sec){const r=idleRate()*sec;const sum=()=>S.f.cur?S.f.cur.tk.reduce((a,k)=>a+(S.f.cur.prog[k]||0),0):0;const before=sum();
  if(r)earn(r);if(S.f.cur&&S.f.crew)crewWork(crewRate()*sec);lifeTick(sec,true);const after=sum();
  if(sec>60&&(r>0||after>before))modal(`<h2>Welcome back!</h2><p>You were away ${dur(sec)}.</p>${r?`<div class="big">+${fmt(r)}</div><p>earned by your waiters and hustlers</p>`:''}${after>before?`<p>Your crew did ${Math.round(after-before)} work on ${esc(S.f.cur.addr)}.</p>`:''}`,r?[{t:'Collect',c:'gold',fn:()=>coinsTo(innerWidth/2,innerHeight/2,10)},{t:`Double it · ${gem(5)}`,c:'gem',dis:S.gems<5,fn:()=>{if(S.gems>=5){S.gems-=5;earn(r);confetti();toast('<b>Doubled!</b> +'+fmt(r))}}}]:[{t:'Collect',c:'gold'}])}
-function show(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);
+function show(t){arrStop();tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);
  if(t==='diner')renderDiner();if(t==='flip')renderFlip();if(t==='life')renderLife();if(t==='rew')renderRew();if(t==='shop')renderShop();if(t==='social'){renderSocial();socPull(true);if(SV.view==='feed')socFeed();if(SV.view==='board')socBoard()}if(t==='hustle')renderHustle();
  if(t==='books'){renderBooks();loadThree(()=>{try{nookInit()}catch(err){console.error(err);const m=$('#nookmsg');if(m)m.textContent='3D is turned off on this device. Your books still count.'}})}
  hud(1);scrollTo(0,0)}

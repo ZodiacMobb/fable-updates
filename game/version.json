@@ -1,6 +1,6 @@
 {
- "version": 27,
- "notes": "New opening scene: run out your front door and fly up to a main menu in the clouds. Tap to skip it, or turn it off in Settings.",
+ "version": 28,
+ "notes": "Move your furniture: once a restaurant has every table and dish, drag its tables and decorations wherever you like.",
  "files": [
   "index.html",
   "game.js",
@@ -15,6 +15,10 @@
   "fonts/fonts.css"
  ],
  "history": [
+  {
+   "version": 27,
+   "notes": "New opening scene: run out your front door and fly up to a main menu in the clouds. Tap to skip it, or turn it off in Settings."
+  },
   {
    "version": 26,
    "notes": "Decorating on a phone: colors no longer cover the room, and the room is bigger."

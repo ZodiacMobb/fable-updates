@@ -449,7 +449,7 @@ function create(host,opt){T=root.THREE;const R=new T.WebGLRenderer({antialias:tr
   g.setAttribute('position',new T.BufferAttribute(P,3));const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d');const gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,240,210,1)');gr.addColorStop(1,'rgba(255,240,210,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
   const m=new T.PointsMaterial({size:.09,map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55});S.motes=new T.Points(g,m);S.motes.renderOrder=5;scene.add(S.motes)}
  function resize(){const w=host.clientWidth||400,h=host.clientHeight||300;R.setSize(w,h,false);R.domElement.style.width=w+'px';R.domElement.style.height=h+'px';
-  const [vw,vd]=S.venue?S.venue.size:[10,8];const span=(vw*Math.cos(az)+vd*Math.sin(az))*1.02,spanY=((vw*Math.sin(az)+vd*Math.cos(az))*Math.sin(el)+2.6*Math.cos(el))*1.02;let hw=span/2*(w<600?.76:.9),hh=hw*h/w;if(hh<spanY/2*.9){hh=spanY/2*.9;hw=hh*w/h}
+  const [vw,vd]=S.venue?S.venue.size:[10,8];const span=(vw*Math.cos(az)+vd*Math.sin(az))*1.02,spanY=((vw*Math.sin(az)+vd*Math.cos(az))*Math.sin(el)+2.6*Math.cos(el))*1.02;let hw=span/2*(S.arr?1.05:w<600?.76:.9),hh=hw*h/w;if(hh<spanY/2*.9){hh=spanY/2*.9;hw=hh*w/h}
   cam.left=-hw;cam.right=hw;cam.top=hh+.35;cam.bottom=-hh+.35;cam.updateProjectionMatrix()}
  S.resize=resize;
  S.build=(vi,th,tables,look)=>{const r=build(S,vi,th,tables,look);if(r!==false)S.world.traverse(m=>{const M=m.material;if(M&&M.envMapIntensity===1)M.envMapIntensity=.35});return r};
@@ -462,7 +462,7 @@ function cozy(S,V,th,night){const [W,D]=V.size;
  if(best&&best[2]>.9){const r=Math.min(1.15,best[2]-.1);const mix=(c,f)=>'#'+new T.Color(c).lerp(new T.Color('#fff8ef'),f).getHexString();const tex=canvasTex(128,128,(x,w,h)=>{const c=[mix(th.bo||'#e8a33d',.45),mix(th.tp||'#f6f2ea',.2),mix(th.a||'#ff9fb2',.55),mix(th.t||'#ffffff',.3)];for(let i=0;i<6;i++){x.fillStyle=c[i%c.length];x.beginPath();x.arc(w/2,h/2,w/2*(1-i/6.5),0,7);x.fill()}for(let i=0;i<24;i++){x.fillStyle='rgba(255,255,255,.35)';x.beginPath();const a=i/24*Math.PI*2;x.arc(w/2+Math.cos(a)*w*.42,h/2+Math.sin(a)*h*.42,2.2,0,7);x.fill()}});
   const rug=mesh(cyl(r,r,.02,40),new T.MeshStandardMaterial({map:tex,roughness:1,envMapIntensity:.05}));rug.position.set(best[0],.012,best[1]);rug.receiveShadow=true;S.world.add(rug)}}
 function place(S,obj,o){obj.position.set(o.x||0,o.y||0,o.z||0);if(o.ry)obj.rotation.y=o.ry;S.world.add(obj);return obj}
-function build(S,vi,th,tables){const vk=VKEY[vi%VKEY.length];const key=vk+'|'+th.w+th.bo+th.tp+'|'+tables+'|'+(S.opt.decoKey?S.opt.decoKey():'');if(key===S.key)return false;S.key=key;
+function build(S,vi,th,tables){const vk=VKEY[vi%VKEY.length];const key=vk+'|'+th.w+th.bo+th.tp+'|'+tables+'|'+(S.opt.decoKey?S.opt.decoKey():'')+JSON.stringify(S.opt.layout&&S.opt.layout()||0);if(key===S.key)return false;S.key=key;
  // clear
  for(const p of S.people)S.world.remove(p.v.root);S.people=[];S.seated=[];S.plates=[];S.tasks=[];S.staff=[];S.me=null;
  S.world.clear();S.amb=[];const V=VENUES[vk];S.venue=V;S.vk=vk;const [W,D]=V.size;th=Object.assign({},th,{sign:th.n});
@@ -482,16 +482,19 @@ function build(S,vi,th,tables){const vk=VKEY[vi%VKEY.length];const key=vk+'|'+th
  else{const mat2=mesh(rbox(1.2,.04,1,.02),mat('#d27a36'));mat2.position.set(-W/2+.6,.02,V.door[1]);S.world.add(mat2)}
  // grid for walking
  const G=new Grid(W,D,.25);S.grid=G;
- // props
- for(const[k,o]of V.props(th)){const f=PROPS[k];if(!f)continue;const ob=S.ext[k]?S.ext[k].clone():f(o);place(S,ob,o);if(ob.userData.sway||ob.userData.spin||ob.userData.glow||ob.userData.bulbs||ob.userData.scroll||ob.userData.swing||ob.userData.steam)S.amb.push(ob);
-  const fp={hedge:[(o.w||2)/2,.25],flowers:[(o.w||1.2)/2,.25],freezer:[(o.w||2.4)/2,.4],cone:[.35,.35],truck:[2.6,.85],lamp:[.1,.1],post:[.15,.15],lighthouse:[.5,.5],counter:[(o.w||3)/2+.05,.35],pass:[(o.w||2.4)/2,.15],display:[1.1,.35],shelf:[.7,.2],oven:[1.05,.9],plant:[.2,.2],palm:[.2,.2],crate:[.25,.2],surf:[.2,.2],railing:[o.w/2,.05]}[k];if(fp){const r=o.ry?Math.abs(Math.sin(o.ry))>.5:false;G.block(o.x||0,o.z||0,r?fp[1]:fp[0],r?fp[0]:fp[1])}}
+ // props. The player's own layout (restaurant.lay) moves tables and loose decorations; S.mv lists what can move, S.fx what can't
+ const lay=S.opt.layout&&S.opt.layout()||{};S.mv=[];S.fx=[];let pi=-1;
+ for(const[k,o0]of V.props(th)){pi++;const f=PROPS[k];if(!f)continue;const id='p'+pi+k,lp=lay[id],o=lp?Object.assign({},o0,{x:clamp(lp[0],-W/2,W/2),z:clamp(lp[1],-D/2,D/2)}):o0;const ob=S.ext[k]?S.ext[k].clone():f(o);place(S,ob,o);if(ob.userData.sway||ob.userData.spin||ob.userData.glow||ob.userData.bulbs||ob.userData.scroll||ob.userData.swing||ob.userData.steam)S.amb.push(ob);
+  const fp={hedge:[(o.w||2)/2,.25],flowers:[(o.w||1.2)/2,.25],freezer:[(o.w||2.4)/2,.4],cone:[.35,.35],truck:[2.6,.85],lamp:[.1,.1],post:[.15,.15],lighthouse:[.5,.5],counter:[(o.w||3)/2+.05,.35],pass:[(o.w||2.4)/2,.15],display:[1.1,.35],shelf:[.7,.2],oven:[1.05,.9],plant:[.2,.2],palm:[.2,.2],crate:[.25,.2],surf:[.2,.2],railing:[o.w/2,.05]}[k];if(fp){const r=o.ry?Math.abs(Math.sin(o.ry))>.5:false,hx=r?fp[1]:fp[0],hz=r?fp[0]:fp[1];if(ARRK[k]&&!o.y)S.mv.push({id,n:ARRK[k],objs:[ob],x:o.x||0,z:o.z||0,x0:o0.x||0,z0:o0.z||0,hx,hz,cz:0});else S.fx.push({x:o.x||0,z:o.z||0,hx,hz});G.block(o.x||0,o.z||0,r?fp[1]:fp[0],r?fp[0]:fp[1])}}
  // seats: show as many as the restaurant owns (tables count), others are empty floor
  S.slots=[];const decoT=S.opt.tableStyle?S.opt.tableStyle():{};const boothC=decoT.bo||th.bo,topC=decoT.tp||th.tp;
- V.seats.slice(0,Math.max(1,Math.min(8,tables))).forEach((sd,i)=>{const s={i,k:sd.k,x:sd.x,z:sd.z};let tableObj,seatPos,face,stand;
+ V.seats.slice(0,Math.max(1,Math.min(8,tables))).forEach((sd0,i)=>{const lp=sd0.k!=='stool'&&lay['s'+i],sd=lp?Object.assign({},sd0,{x:clamp(lp[0],-W/2,W/2),z:clamp(lp[1],-D/2,D/2)}):sd0,n0=S.world.children.length;const s={i,k:sd.k,x:sd.x,z:sd.z};let tableObj,seatPos,face,stand;
   if(sd.k==='booth'){const b=place(S,P_booth({color:boothC}),{x:sd.x,z:sd.z-.45});tableObj=place(S,P_table({top:topC}),{x:sd.x,z:sd.z+.25});seatPos=[sd.x,sd.z-.42];face=0;stand=[sd.x+.95,sd.z+.25];G.block(sd.x,sd.z-.1,.7,.6);s.seatY=.5}
   else if(sd.k==='stool'){tableObj=place(S,P_stool({color:boothC}),{x:sd.x,z:sd.z});seatPos=[sd.x,sd.z];face=Math.PI;stand=[sd.x,sd.z+.7];G.block(sd.x,sd.z,.18,.18);s.seatY=.72;s.counter=1}
   else{const round=sd.k==='round';tableObj=place(S,P_table({round,top:topC,cloth:sd.cloth,umbrella:sd.u}),{x:sd.x,z:sd.z});const ch=place(S,P_chair({color:boothC}),{x:sd.x,z:sd.z-.66});seatPos=[sd.x,sd.z-.56];face=0;stand=[sd.x+.85,sd.z];G.block(sd.x,sd.z-.25,.5,.75);s.seatY=.5;s.chair=ch;
    const ch2=place(S,P_chair({color:boothC}),{x:sd.x,z:sd.z+.72,ry:Math.PI});}
+  if(lp&&stand[0]>W/2-.3)stand[0]=sd.x-(stand[0]-sd.x);
+  if(sd.k==='stool')S.fx.push({x:sd.x,z:sd.z,hx:.18,hz:.18});else{const b=sd.k==='booth';S.mv.push({id:'s'+i,n:(b?'Booth ':'Table ')+(i+1),seat:b?.95:.85,sz:b?.25:0,objs:S.world.children.slice(n0),x:sd.x,z:sd.z,x0:sd0.x,z0:sd0.z,hx:b?.7:.5,hz:b?.6:.75,cz:b?-.1:-.25})}
   s.seat=seatPos;s.face=face;s.stand=stand;s.tableTop=s.counter?[sd.x,sd.z-.65,1.01]:[sd.x,sd.z-.15,.8];S.slots.push(s)});
  if(V.wall&&!V.open)cozy(S,V,th,night);
  // staff spots by the kitchen pass
@@ -596,6 +599,42 @@ function noteMesh(){const g=new T.Group();const pad=mesh(rbox(.09,.12,.01,.004),
 function drinkMesh(){const g=new T.Group();const c=mesh(cyl(.04,.03,.12,12),mat('#fff59a',{roughness:.3,transparent:true,opacity:.92}));g.add(c);const st=mesh(cyl(.005,.005,.12,6),mat('#ff6b5e'));st.position.set(.015,.08,0);st.rotation.z=.25;g.add(st);const lm=mesh(cyl(.03,.03,.008,10),mat('#9be15d'));lm.position.set(-.02,.065,0);lm.rotation.z=1.2;g.add(lm);return g}
 function menuMesh(){const g=new T.Group();const m=mesh(rbox(.2,.28,.012,.005),mat('#c0466a'));g.add(m);const pg=mesh(rbox(.17,.25,.013,.004),mat('#fff6e0'));pg.position.z=.002;g.add(pg);return g}
 
+/* ---------- moving furniture ---------- */
+const ARRK={plant:'Plant',palm:'Palm',crate:'Crate',surf:'Surfboard',cone:'Giant cone',flowers:'Flower bed'};
+/* which table spots and the kitchen can be walked to from the door, with everything where it is now */
+function arrReach(S){const [W,D]=S.venue.size,G=new Grid(W,D,.25);for(const b of S.fx)G.block(b.x,b.z,b.hx,b.hz);for(const m of S.mv)G.block(m.x,m.z+m.cz,m.hx,m.hz);
+ const seen=new Uint8Array(G.nx*G.nz),q=[G.idx(S.doorIn[0],S.doorIn[1])];seen[q[0][1]*G.nx+q[0][0]]=1;while(q.length){const[i,j]=q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(G.free(x,y)&&!seen[y*G.nx+x]){seen[y*G.nx+x]=1;q.push([x,y])}}}
+ const at=(x,z)=>{const[i,j]=G.idx(x,z);return!!seen[j*G.nx+i]};const o={};o.kitchen=at(S.passPt[0],S.passPt[1]);
+ for(const m of S.mv)if(m.seat)o[m.id]=at(m.x+(m.x+m.seat>W/2-.3?-m.seat:m.seat),m.z+m.sz);S.slots.forEach(sl=>{if(sl.counter)o['c'+sl.i]=at(sl.stand[0],sl.stand[1])});return o}
+/* why a piece can't stay where it is, or '' */
+function arrWhy(S,m,base){const [W,D]=S.venue.size,z=m.z+m.cz;if(Math.abs(m.x)+m.hx>W/2+.02||Math.abs(z)+m.hz>D/2+.02)return'That goes through the wall';
+ const hit=(b,bz,g)=>Math.abs(b.x-m.x)<b.hx+m.hx-g&&Math.abs(bz-z)<b.hz+m.hz-g;
+ if(hit({x:S.doorIn[0]+.1,hx:.7,hz:.55},S.doorIn[1],0))return'Keep the doorway clear';if(hit({x:S.passPt[0],hx:1.1,hz:.5},S.passPt[1],0))return'Keep the kitchen window clear';
+ for(const b of S.fx)if(hit(b,b.z,.04))return'Something is already there';for(const b of S.mv)if(b!==m&&hit(b,b.z+b.cz,.04))return'Something is already there';
+ const r=arrReach(S);for(const k in base)if(base[k]&&!r[k])return k==='kitchen'?'That blocks the way to the kitchen':k===m.id?'Nobody could walk up to that table':'That blocks the way to a table';return''}
+function arrStart(S,cb){if(!S||S.arr||S.W)return false;const el=S.R.domElement,A=S.arr={sel:null,drag:null,cb},ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),v2=new T.Vector2(),hitP=new T.Vector3();
+ const hideAll=()=>{for(const p of S.people)p.v.root.visible=false;for(const p of S.plates)if(p)p.visible=false};hideAll();A.tick=hideAll;
+ const pad=A.pad=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#35c46a',transparent:true,opacity:.45,depthWrite:false}));pad.rotation.x=-Math.PI/2;pad.position.y=.03;pad.visible=false;S.world.add(pad);
+ const aim=e=>{const r=el.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(v2,S.cam);return ray.ray.intersectPlane(pl,hitP)};
+ const show=()=>{const m=A.sel;pad.visible=!!m;if(m){pad.position.set(m.x,.03,m.z+m.cz);pad.scale.set(m.hx*2+.3,m.hz*2+.3,1);pad.material.color.set(A.why?'#ff4d63':'#35c46a')}A.cb(A)};
+ const put=(m,x,z)=>{const dx=x-m.x,dz=z-m.z;m.x=x;m.z=z;for(const o of m.objs){o.position.x+=dx;o.position.z+=dz}};
+ A.select=m=>{A.sel=m;A.why='';show()};
+ A.next=()=>{A.select(S.mv[(S.mv.indexOf(A.sel)+1)%S.mv.length])};
+ /* try a move; it goes back if it doesn't fit. true = kept */
+ A.move=(m,x,z)=>{const ox=m.x,oz=m.z,b=arrReach(S);put(m,x,z);const w=arrWhy(S,m,b);if(w){put(m,ox,oz);A.sel=m;A.why='';show();return w}A.sel=m;A.why='';show();return''};
+ /* put every piece where a saved layout says ({} = the original room), and read the layout back */
+ A.load=l=>{for(const m of S.mv){const q=l[m.id];put(m,q?q[0]:m.x0,q?q[1]:m.z0)}A.select(null)};
+ A.lay=()=>{const l={};for(const m of S.mv)if(m.x!==m.x0||m.z!==m.z0)l[m.id]=[+m.x.toFixed(3),+m.z.toFixed(3)];return l};
+ const down=e=>{if(A.drag||!aim(e))return;const h=ray.intersectObjects(S.mv.flatMap(m=>m.objs),true)[0];let m=null;if(h){for(let q=h.object;q&&!m;q=q.parent)m=S.mv.find(k=>k.objs.includes(q))}
+  if(!m){let bd=.8;for(const k of S.mv){const d=Math.hypot(k.x-hitP.x,k.z+k.cz-hitP.z);if(d<bd){bd=d;m=k}}}
+  if(!m){A.select(null);return}e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}A.drag={id:e.pointerId,m,ox:hitP.x-m.x,oz:hitP.z-m.z,x:m.x,z:m.z,base:arrReach(S)};A.select(m)};
+ const mv=e=>{const d=A.drag;if(!d||e.pointerId!==d.id||!aim(e))return;const [W,D]=S.venue.size,sn=v=>Math.round(v*8)/8,x=sn(clamp(hitP.x-d.ox,-W/2,W/2)),z=sn(clamp(hitP.z-d.oz,-D/2,D/2));if(x===d.m.x&&z===d.m.z)return;put(d.m,x,z);A.why=arrWhy(S,d.m,d.base);show()};
+ const up=e=>{const d=A.drag;if(!d||e.pointerId!==d.id)return;A.drag=null;const w=e.type==='pointercancel'?'':A.why,moved=d.m.x!==d.x||d.m.z!==d.z;if(A.why||e.type==='pointercancel'){put(d.m,d.x,d.z);A.why='';show();if(w)A.cb(A,{bad:w});return}show();if(moved)A.cb(A,{id:d.m.id,from:[d.x,d.z],to:[d.m.x,d.m.z]})};
+ el.addEventListener('pointerdown',down);el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ A.off=()=>{el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);S.world.remove(pad);pad.geometry.dispose();pad.material.dispose()};
+ S.scene.background=new T.Color('#ffe3ea');S.resize();show();return A}
+function arrStop(S){if(!S||!S.arr)return;S.arr.off();S.arr=null;S.key='';S.resize()}
+
 const cmi=c=>RIG.ready?Math.floor(((c.id||Math.random())*1e6)%RIG.models.length):null;
 const Diner3D={
  VENUES,VKEY,PROPS,makePerson,
@@ -617,7 +656,7 @@ const Diner3D={
   if(kind==='order'){S.ordering=S.ordering||{};S.ordering[i]=1;goTo(S,p,sl.stand,()=>{p.pose='write';holdItem(p,noteMesh());p.faceTo=sl.seat;p.wait=1;p.after=()=>{S.ordering[i]=0;goTo(S,p,S.passPt,()=>{p.wait=.3;p.after=back})}})}
   else if(kind==='serve'){S.serving=S.serving||{};S.serving[i]=1;goTo(S,p,S.passPt,()=>{const dish=S.opt.dish(i);holdItem(p,dish?foodMesh(dish):null);p.carry=1;p.wait=.25;p.after=()=>goTo(S,p,sl.stand,()=>{p.carry=0;p.pose='place';p.faceTo=sl.seat;holdItem(p,null);S.serving[i]=0;p.wait=.5;p.after=back})})}
   else{goTo(S,p,sl.stand,()=>{p.pose='place';p.faceTo=sl.seat;p.wait=.6;p.after=back})}},
- frame(dt,noRender){const S=this.S;if(!S.venue)return;S.t+=dt;const t=S.t,seats=S.opt.seats(),rm=S.opt.reduced();
+ frame(dt,noRender){const S=this.S;if(!S.venue)return;if(S.arr)S.arr.tick();S.t+=dt;const t=S.t,seats=S.opt.seats(),rm=S.opt.reduced();
  if(S.motes){S.motes.visible=!rm;if(!rm){const a=S.motes.geometry.attributes.position,P=a.array,[vw,vd]=S.venue?S.venue.size:[10,8];for(let i=0;i<P.length;i+=3){P[i]+=Math.sin(t*.3+i)*.0015;P[i+1]+=.0025+Math.sin(t*.5+i*1.7)*.001;P[i+2]+=Math.cos(t*.25+i)*.0015;if(P[i+1]>3.4){P[i+1]=.3;P[i]=(Math.random()-.5)*vw*.9;P[i+2]=(Math.random()-.5)*vd*.9}}a.needsUpdate=true}}
   // seated customers pose from game state; plates appear when food is on the table
   seats.forEach((s,i)=>{const p=S.seated[i];if(!p||p.path.length||p.wait>0||p.pose==='walk')return;if(p.seat!==i||p.pos[0]!==S.slots[i].seat[0])return;
@@ -652,6 +691,7 @@ const Diner3D={
  loadModels(list,cb){loadModels(list,cb)},
  get modelsReady(){return RIG.ready},
  rebuild(){if(this.S)this.S.key=''},
+ arrange:{start:cb=>arrStart(Diner3D.S,cb),stop(){arrStop(Diner3D.S)}},
  walk:{start(o){phoneLoad();return walkStart(Diner3D.S,o||{})},stop(cb,now){const S=Diner3D.S;if(S&&S.W){walkPhone(S,false);if(now)S.W.rm=true}walkStop(S,cb)},phone(on){walkPhone(Diner3D.S,on)},get on(){const S=Diner3D.S;return!!(S&&S.W)},input(k,v){const S=Diner3D.S;if(S&&S.W)S.W.in[k]=v},look(dx,dy){const S=Diner3D.S;if(S&&S.W&&S.W.mode==='walk'){S.W.yaw-=dx*.005;S.W.pitch=clamp(S.W.pitch+dy*.004,.15,1.15)}},zoom(d){const S=Diner3D.S;if(S&&S.W)S.W.dist=clamp(S.W.dist+d,2.2,7)},near(){return walkNear(Diner3D.S)},hold(dish){const S=Diner3D.S;if(!S||!S.me)return;if(dish==='raw'){const g=new T.Group();[['#e8453c',-.04],['#7cc242',.04],['#ffd23f',0]].forEach(([c,x],i)=>{const v=mesh(sph(.045,8,6),mat(c));v.position.set(x,i*.03,0);g.add(v)});holdItem(S.me,g)}else if(dish==='cooked'){holdItem(S.me,mesh(cyl(.11,.11,.04,16),mat('#7a4a2a')))}else holdItem(S.me,dish?foodMesh(dish):null)},
  cook(si,f){const S=Diner3D.S;if(!S||!S.W)return;const st=S.W.st[si];if(!st||!st.food)return;const fd=st.food,gl=st.glow;fd.visible=f!=null;if(gl)gl.material.emissiveIntensity=f!=null?.8+.25*Math.sin(S.t*9):(st.key==='oven'?.15:.25);if(f!=null){const c=f<1?new T.Color(st.raw).lerp(new T.Color(st.done),f):new T.Color(st.done).lerp(new T.Color(st.burnt),Math.min(1,(f-1)/.5));fd.material.color.copy(c);if(st.key==='grill')fd.rotation.y+=.002}},cheer(){const S=Diner3D.S;if(S&&S.me){S.me.pose='place';S.me.cheerT=.6}}},
  snap(){const S=this.S;if(!S||!S.venue)return null;S.R.render(S.scene,S.W?S.W.cam:S.cam);return S.R.domElement.toDataURL('image/png')},
