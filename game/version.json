@@ -1,6 +1,6 @@
 {
- "version": 35,
- "notes": "Curb Club skateboarding, front yards, neighbors who talk back, wants and dreams, tidier settings, and invite links for friends.",
+ "version": 36,
+ "notes": "Curb Club, rebuilt: steering that goes the right way, controller support, 400 boards with illustrated rare ones, and an Effects page with auras, trails and landings. Plus a dev menu in Settings for fine tuning.",
  "files": [
   "index.html",
   "game.js",
@@ -29,16 +29,21 @@
   "songs/own.js",
   "songs/porch.js",
   "songs/rooftop.js",
+  "songs/skate-sounds.js",
   "songs/sunday.js",
   "songs/twist.js",
   "songs/uptown.js",
+  "news/boards.jpg",
   "news/deliver.jpg",
   "news/folks.jpg",
+  "news/fx.jpg",
   "news/hair.jpg",
   "news/leap.jpg",
   "news/looks.jpg",
+  "news/parks.jpg",
   "news/shops.jpg",
   "news/skate.jpg",
+  "news/skate2.jpg",
   "news/song.jpg",
   "news/town.jpg",
   "news/yard.jpg",
@@ -100,6 +105,10 @@
   "vendor/SkeletonUtils.js"
  ],
  "history": [
+  {
+   "version": 35,
+   "notes": "Curb Club skateboarding, front yards, neighbors who talk back, wants and dreams, tidier settings, and invite links for friends."
+  },
   {
    "version": 34,
    "notes": "Pick your own look: 16 new ones in Settings under UI Experience. Plus a What's new page, and a switch to skip the opening."
