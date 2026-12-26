@@ -189,6 +189,10 @@
 :where(:root[data-ux]) .twhelp{padding:8px 16px}
 :where(:root[data-ux]) .twpan{padding:16px 16px}
 :where(:root[data-ux]) .twpan header span{font-size:15px}
+:where(:root[data-ux]) .twpan:has(.twlog) .twbs{padding:4px 4px 4px}
+:where(:root[data-ux]) .twlog{gap:8px;margin:12px 0 12px}
+:where(:root[data-ux]) .twm{padding:8px 16px;font-size:17px}
+:where(:root[data-ux]) .twbs .say{gap:12px;padding:8px 12px;font-size:15px}
 :where(:root[data-ux]) .twjt{padding:1px 8px}
 :where(:root[data-ux]) .twbs .twjob{padding:8px 16px}
 :where(:root[data-ux]) .twjob span{font-size:15px}
@@ -290,10 +294,29 @@
 :where(:root[data-ux]) .ecats{padding:0 0 8px}
 :where(:root[data-ux]) .ecats button{font-size:15px}
 :where(:root[data-ux]) .ebody{padding:0 12px 12px}
+:where(:root[data-ux]) .eundo .eyd{font-size:15px}
 :where(:root[data-ux]) .eitems{gap:12px}
 :where(:root[data-ux]) .eit{padding:8px}
 :where(:root[data-ux]) .eit span{font-size:15px}
 @media(max-width:560px){:where(:root[data-ux]) #est header{gap:0 12px;padding-block:8px}
 :where(:root[data-ux]) #est .estat{gap:0 8px;font-size:13px}
 :where(:root[data-ux]) #est .emode{margin:8px 0 0}
+}:where(:root[data-ux]) .twpan.chat{padding:12px 16px 12px}
+:where(:root[data-ux]) .twpan.chat header b{font-size:20px}
+:where(:root[data-ux]) .twpan.chat .twlog{margin:8px 0 8px}
+:where(:root[data-ux]) .twpan.chat .twm{padding:8px 12px}
+:where(:root[data-ux]) .twpan.chat .twbs{gap:8px}
+:where(:root[data-ux]) .twchips{gap:8px}
+:where(:root[data-ux]) .twchips button{font-size:15px;padding:4px 16px}
+@media(max-width:759px){:where(:root[data-ux]) .twpan.chat{padding:8px 12px 12px}
+:where(:root[data-ux]) .twpan.chat .twlog{margin:4px 0 8px}
+:where(:root[data-ux]) .twpan.chat .say{font-size:15px;padding:4px 12px}
+:where(:root[data-ux]) .twchips{margin-top:8px}
+:where(:root[data-ux]) .twchips button{padding:4px 12px}
+}:where(:root[data-ux]) body:has(#town .chat) #toast div{font-size:15px;padding:8px 12px}
+@media(max-width:759px) and (max-height:700px){:where(:root[data-ux]) .twpan.chat{padding:8px 12px 8px}
+}:where(:root[data-ux]) #setw header button{padding:8px 20px}
+:where(:root[data-ux]) .sett button{font-size:15px}
+:where(:root[data-ux]) .swr small{font-size:15px}
+@media(min-width:680px){:where(:root[data-ux]) .sett button{padding:4px 16px;font-size:17px}
 }

@@ -1,6 +1,6 @@
 {
- "version": 34,
- "notes": "Pick your own look: 16 new ones in Settings under UI Experience. Plus a What's new page, and a switch to skip the opening.",
+ "version": 35,
+ "notes": "Curb Club skateboarding, front yards, neighbors who talk back, wants and dreams, tidier settings, and invite links for friends.",
  "files": [
   "index.html",
   "game.js",
@@ -13,6 +13,8 @@
   "models.js",
   "three.min.js",
   "fonts/fonts.css",
+  "skate.js",
+  "skate3d.js",
   "songs/arcade.js",
   "songs/corner.js",
   "songs/crown.js",
@@ -36,8 +38,10 @@
   "news/leap.jpg",
   "news/looks.jpg",
   "news/shops.jpg",
+  "news/skate.jpg",
   "news/song.jpg",
   "news/town.jpg",
+  "news/yard.jpg",
   "ux/anton.woff2",
   "ux/brush.woff2",
   "ux/cel-tall.jpg",
@@ -91,9 +95,15 @@
   "ux/ux.css",
   "ux/wash-tall.jpg",
   "ux/wash-wide.jpg",
-  "ux/zhim.woff2"
+  "ux/zhim.woff2",
+  "vendor/GLTFLoader.js",
+  "vendor/SkeletonUtils.js"
  ],
  "history": [
+  {
+   "version": 34,
+   "notes": "Pick your own look: 16 new ones in Settings under UI Experience. Plus a What's new page, and a switch to skip the opening."
+  },
   {
    "version": 33,
    "notes": "A new opening song, Own the Building. Pick from 18 songs in Settings under Opening music, listen before you choose, or let Surprise me play a different one each time."

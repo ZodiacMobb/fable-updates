@@ -79,7 +79,7 @@ CA.release=()=>{if(D())D().release().catch(()=>{})};
 if(D()&&D().onProgress)D().onProgress(take);
 
 async function ask(kind,prompt,opt){if(!D())return null;CA.busy++;emit();
-  try{const r=await D().gen(Object.assign({system:SYS[kind],prompt,schema:SCHEMA[kind],pri:kind==='year'||opt&&opt.bg?1:0,key:kind==='year'?'year':opt&&opt.bg?'pre':undefined,maxTokens:kind==='life'?420:kind==='event'?380:kind==='year'?190:240,temperature:kind==='event'||kind==='any'?.9:.75},opt||{}));
+  try{const lim=kind==='talk'?15e3:0,g=D().gen(Object.assign({system:SYS[kind],prompt,schema:SCHEMA[kind],pri:kind==='year'||opt&&opt.bg?1:0,key:kind==='year'?'year':opt&&opt.bg?'pre':undefined,maxTokens:kind==='life'?420:kind==='event'?380:kind==='year'?190:240,temperature:kind==='event'||kind==='any'?.9:.75},opt||{}));const r=lim?await Promise.race([g,new Promise(f=>setTimeout(()=>f(null),lim))]):await g;
     if(!r||!r.ok){if(r&&r.err)CA.err=r.err;return null}return r.json||null}
   catch(e){CA.err=String(e&&e.message||e);return null}finally{CA.busy--;CA.refresh()}}
 

@@ -368,13 +368,15 @@ Grid.prototype.path=function(a,b){const[si,sj]=this.idx(a[0],a[1]),[ei,ej]=this.
 /* Walking comes from the model's own clip. Dining poses are layered on the bones here:
    each pose is a list of rotations in the character's own frame (x = pitch forward/back,
    z = swing out/in), applied on top of the rest pose, so any Meshy humanoid works. */
+/* where to look when a copy of the game is missing its people (an early install, for one) */
+const HOME='https://raw.githubusercontent.com/ZodiacMobb/fable-updates/main/game/';
 const RIG={models:[],ready:false,loading:false,cbs:[]};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadModels(list,done){if(RIG.ready){done&&done(true);return}RIG.cbs.push(done);if(RIG.loading)return;RIG.loading=true;T=T||root.THREE;
  const fin=ok=>{RIG.ready=ok;const c=RIG.cbs;RIG.cbs=[];c.forEach(f=>f&&f(ok))};
- try{if(!T.GLTFLoader)await loadScript('vendor/GLTFLoader.js');if(!T.SkeletonUtils)await loadScript('vendor/SkeletonUtils.js')}catch(e){fin(false);return}
+ const lib=async f=>{try{await loadScript(f)}catch(e){await loadScript(HOME+f)}};try{if(!T.GLTFLoader)await lib('vendor/GLTFLoader.js');if(!T.SkeletonUtils)await lib('vendor/SkeletonUtils.js')}catch(e){console.warn('people: loader missing');fin(false);return}
  const L=new T.GLTFLoader();const out=[];
- await Promise.all((list||[]).map((m,i)=>new Promise(res=>L.load(m.file,g=>{try{out[i]=prepModel(g,m)}catch(e){console.warn('model',m.file,e)}res()},undefined,e=>{console.warn('could not load',m.file);res()}))));
+ await Promise.all((list||[]).map((m,i)=>new Promise(res=>{const get=(u,again)=>L.load(u,g=>{try{out[i]=prepModel(g,m)}catch(e){console.warn('model',m.file,e)}res()},undefined,()=>{if(again)get(HOME+m.file);else{console.warn('could not load',m.file);res()}});get(m.file,!/^(https?|blob|data):/.test(m.file))})));
  RIG.models=out.filter(Boolean);fin(RIG.models.length>0)}
 function prepModel(g,m){const sc=g.scene;sc.updateMatrixWorld(true);let hips=null;sc.traverse(o=>{if(o.isBone&&/hips/i.test(o.name)&&!hips)hips=o});if(!hips)throw new Error('no Hips bone');
  const box=new T.Box3();const v=new T.Vector3();sc.traverse(o=>{if(o.isSkinnedMesh){const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=7){v.fromBufferAttribute(pa,i);o.boneTransform?o.boneTransform(i,v):0;v.applyMatrix4(o.matrixWorld);box.expandByPoint(v)}}});
@@ -462,7 +464,7 @@ function animateRig0(p,pose,dt,t,speed){const g=p.v.rig,B=g.B;if(!RQ.a){RQ.a=new
   if(md&&md.add&&md.add[n]){const a=md.add[n];RQ.e.set(a[0],a[1],a[2],'XYZ');RQ.b.setFromEuler(RQ.e);const W=g.restW[n];tq.multiply(W.clone().invert().multiply(RQ.b).multiply(W))}
   g.cur[n].slerp(tq,md&&md.k?Math.max(kk,md.k):kk);b.quaternion.copy(g.cur[n])}
  const hy=pose.startsWith('sit')?(p.sitY||.5)+.04-g.hipH:0;g.hy=lerp(g.hy,hy,1-Math.pow(.002,dt));if((running||g.rw>0&&walking)&&g.run&&g.bob){const b=g.bob,q=g.run.time;let i=0;while(i<b.t.length-2&&b.t[i+1]<q)i++;const f=clamp((q-b.t[i])/Math.max(1e-5,b.t[i+1]-b.t[i]),0,1);g.hy=lerp(g.hy,lerp(b.h[i],b.h[i+1],f)*g.rw,g.rk)}if(md&&md.hw)g.hy=lerp(g.hy,md.hipY-g.hipH,md.hw);B.Hips.position.copy(g.hips0).addScaledVector(g.upv,g.hy);
- p.v.root.updateMatrixWorld(true);if(md&&md.ik&&md.iw>0){rigLeg(g,p.v.root,'Left',md.ik.L,md.iw);rigLeg(g,p.v.root,'Right',md.ik.R,md.iw)}rigHands(g,p,pose,t,dt,md);if(md&&md.hd>0)rigArm(g,p.v.root,'Right',md.hand,md.hd);const rq=RQ.b;p.v.root.getWorldQuaternion(rq);for(const h of g.align){h.parent.getWorldQuaternion(RQ.a);h.quaternion.copy(RQ.a.invert().multiply(rq));if(h.userData.spin)h.userData.spin.rotation.y=t*2}}
+ p.v.root.updateMatrixWorld(true);if(md&&md.ik&&md.iw>0){rigLeg(g,p.v.root,'Left',md.ik.L,md.iw);rigLeg(g,p.v.root,'Right',md.ik.R,md.iw)}rigHands(g,p,pose,t,dt,md);if(md&&md.hd>0)rigArm(g,p.v.root,'Right',md.hand,md.hd);if(md&&md.hdl>0)rigArm(g,p.v.root,'Left',md.handl,md.hdl);const rq=RQ.b;p.v.root.getWorldQuaternion(rq);for(const h of g.align){h.parent.getWorldQuaternion(RQ.a);h.quaternion.copy(RQ.a.invert().multiply(rq));if(h.userData.spin)h.userData.spin.rotation.y=t*2}}
 
 /* ---- characters the player brings along ----
    RIG.custom: id -> prepared model, used wherever a model number is (makeRigged('c:id')). Any humanoid skeleton
@@ -543,7 +545,7 @@ const UXL=root.UXL={k:'',rigs:[],L:{
  dress(v){const on=!!(UXL.on&&UXL.on.toon),L=[];const tk=on?UXL.on.toon:'';if((v.uxd||'')===tk)return;v.uxd=tk;v.root.traverse(m=>{if(m.isMesh&&!m.userData.hull&&m.material&&!Array.isArray(m.material)&&!m.material.transparent)L.push(m)});
   for(const m of L){const u=m.userData;if(on){if(!u.m0)u.m0=m.material;m.material=u['m_'+tk]||(u['m_'+tk]=toonMat(u.m0,m.isSkinnedMesh,tk));if(m.isSkinnedMesh&&!u.hullm){const g=m.geometry;g.computeBoundingBox();const s=g.boundingBox.getSize(new T.Vector3()),h=new T.SkinnedMesh(g,hullMat(Math.max(s.x,s.y,s.z)*.0062));h.bind(m.skeleton,m.bindMatrix);h.position.copy(m.position);h.quaternion.copy(m.quaternion);h.scale.copy(m.scale);h.userData.hull=1;h.frustumCulled=false;m.parent.add(h);u.hullm=h}if(u.hullm)u.hullm.visible=true}else{if(u.m0)m.material=u.m0;if(u.hullm)u.hullm.visible=false}}},
  /* on twos: hold each pose for a twelfth of a second. The camera, and you when you walk, stay smooth */
- twos(v,dt,fn){const U=UXL.on;if(!U||!U.twos||!dt){if(v.t2){v.t2=null;if(v.t2o){v.t2o.position.x=v.t2o.position.z=0}}fn(dt);return}
+ twos(v,dt,fn){const U=UXL.on;if(!U||!U.twos||!dt||UXL.still){if(v.t2){v.t2=null;if(v.t2o){v.t2o.position.x=v.t2o.position.z=0}}fn(dt);return}
   const q=v.t2||(v.t2={a:Math.random()*.08,x:0,z:0,r:0,n:1}),R=v.root,o=v.rig&&(v.t2o||(v.t2o=R.children.find(c=>!c.isLight)));q.a+=dt;if(q.a>=1/12||q.n){const d=Math.min(q.a,.25);q.a=0;q.n=0;fn(d);q.x=R.position.x;q.z=R.position.z}
   if(o&&!v.isYou){let dx=q.x-R.position.x,dz=q.z-R.position.z;if(dx*dx+dz*dz>.2)dx=dz=0;const c=Math.cos(R.rotation.y),s=Math.sin(R.rotation.y),k=R.scale.x||1;o.position.x=(dx*c-dz*s)/k;o.position.z=(dx*s+dz*c)/k}}};
 let TGR=null;function toonMat(m,skin,look){const Q=look==='neon'?['vec3(.5,.3,1.)','.0','vec3(1.,.1,.5)','vec3(0.,.9,1.)','.66']:look==='cel'?['vec3(.78,.62,.86)','.0','vec3(1.,.8,.6)','vec3(1.,.86,.7)','.84']:['vec3(.42,.22,.72)','1.','vec3(1.,.09,.36)','vec3(.05,.72,1.)','.74'];if(!TGR){TGR=new T.DataTexture(new Uint8Array([70,150,255]),3,1,T.LuminanceFormat);TGR.minFilter=TGR.magFilter=T.NearestFilter;TGR.needsUpdate=true}
@@ -826,6 +828,6 @@ const Diner3D={
  cook(si,f){const S=Diner3D.S;if(!S||!S.W)return;const st=S.W.st[si];if(!st||!st.food)return;const fd=st.food,gl=st.glow;fd.visible=f!=null;if(gl)gl.material.emissiveIntensity=f!=null?.8+.25*Math.sin(S.t*9):(st.key==='oven'?.15:.25);if(f!=null){const c=f<1?new T.Color(st.raw).lerp(new T.Color(st.done),f):new T.Color(st.done).lerp(new T.Color(st.burnt),Math.min(1,(f-1)/.5));fd.material.color.copy(c);if(st.key==='grill')fd.rotation.y+=.002}},cheer(){const S=Diner3D.S;if(S&&S.me){S.me.pose='place';S.me.cheerT=.6}}},
  snap(){const S=this.S;if(!S||!S.venue)return null;S.R.render(S.scene,S.W?S.W.cam:S.cam);return S.R.domElement.toDataURL('image/png')},
  dispose(){const S=this.S;if(!S)return;S.R.dispose();S.R.domElement.remove();this.S=null}};
-Diner3D.lib={setT(){T=root.THREE},useMats(c){MC=c||MC0},get T(){return T},geo,mat,mesh,rbox,sph,cyl,box,canvasTex,blob,shade,makePerson,animate,makeRigged,animateRig,RIG,rigOK,prepModel,charGLTF,charBlock,portrait,figure,Grid,PROPS,planks,hashStr,clamp,lerp,angLerp,foodMesh,noteMesh,menuMesh,loadModels};
+Diner3D.lib={UXL,setT(){T=root.THREE},useMats(c){MC=c||MC0},get T(){return T},geo,mat,mesh,rbox,sph,cyl,box,canvasTex,blob,shade,makePerson,animate,makeRigged,animateRig,RIG,rigOK,prepModel,charGLTF,charBlock,portrait,figure,Grid,PROPS,planks,hashStr,clamp,lerp,angLerp,foodMesh,noteMesh,menuMesh,loadModels};
 root.Diner3D=Diner3D;
 })(typeof window!=='undefined'?window:globalThis);

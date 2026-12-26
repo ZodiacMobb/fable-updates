@@ -16,13 +16,15 @@ function hosts(c){if(c.emulator){const e=c.emulator.replace(/\/$/,'');return{aut
 function enc(o){const f={};for(const k in o){const v=o[k];if(v==null)continue;f[k]=typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)}}return{fields:f}}
 function dec(d){if(!d||!d.fields)return null;const o={};for(const k in d.fields){const v=d.fields[k];o[k]='integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'stringValue'in v?v.stringValue:null}o._id=d.name.split('/').pop();o._path=d.name.split('/documents/')[1];return o}
 
-const Soc={uid:null,ready:false,err:'',
+const Soc={_uid:null,/* who you are is known from the saved sign-in before the first request goes out */
+ get uid(){if(this._uid)return this._uid;const a=this._auth(),c=cfg();return a&&c&&a.pid===c.projectId?a.uid:null},set uid(v){this._uid=v},ready:false,err:'',
  configured(){return!!cfg()},
  config(){return cfg()},
  setConfig(c){if(!c){localStorage.removeItem(CFG_KEY);return}localStorage.setItem(CFG_KEY,JSON.stringify(c));this.reset()},
  reset(){this.uid=null;this.ready=false;this._a=null},
  _auth(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){return null}},
- async _token(){const c=cfg();if(!c)throw new Error('Social is not set up yet');const H=hosts(c);let a=this._auth();
+ _token(){return this._tk||(this._tk=this._sign().finally(()=>{this._tk=null}))},
+ async _sign(){const c=cfg();if(!c)throw new Error('Social is not set up yet');const H=hosts(c);let a=this._auth();
   if(a&&a.pid!==c.projectId)a=null;
   if(a&&a.exp>Date.now()+60000){this.uid=a.uid;return a.id}
   if(a&&a.rt){const r=await fetch(`${H.token}/v1/token?key=${encodeURIComponent(c.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)});
