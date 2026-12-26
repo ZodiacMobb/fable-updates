@@ -1,6 +1,6 @@
 {
- "version": 25,
- "notes": "Play as anyone: add VRM avatars, GLB characters or block-game skins on the Life screen. Pick any color for skin, eyes, hair and outfit.",
+ "version": 26,
+ "notes": "Decorating on a phone: colors no longer cover the room, and the room is bigger.",
  "files": [
   "index.html",
   "game.js",
@@ -15,6 +15,10 @@
   "fonts/fonts.css"
  ],
  "history": [
+  {
+   "version": 25,
+   "notes": "Play as anyone: add VRM avatars, GLB characters or block-game skins on the Life screen. Pick any color for skin, eyes, hair and outfit."
+  },
   {
    "version": 24,
    "notes": "Homebody is open: a furniture store inside your home with thousands of pieces in 12 styles and new arrivals every day. Build walls and rooms, paint each one, and have your character use the furniture. Got Sims 4 furniture mods? Drop the .package files into My mods and place them in your home."

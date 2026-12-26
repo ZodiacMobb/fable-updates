@@ -703,7 +703,7 @@ button.off{opacity:.55;box-shadow:0 2px 0 var(--o)}small.why{font-size:11px;font
 .esize{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.esize p{margin:0;flex:1 1 240px}.erooms{margin:0 0 10px}
 .eabar{width:min(220px,50vw);height:16px;border:2.5px solid var(--o);border-radius:10px;overflow:hidden;background:var(--line)}.eabar i{display:block;height:100%;width:0;background:linear-gradient(#ffd86e,#f0a63a)}
 @media(min-width:900px){.emode{order:0}#est .estat{margin-left:0}.etools{display:grid;width:auto;grid-template-columns:repeat(3,minmax(0,1fr))}.etools button{width:auto}.ebrush{flex-wrap:wrap}.eneeds{grid-template-columns:1fr}}
-@media(max-width:560px){.etool>b.elb{display:block}.emode{order:4;width:100%}.emode button{flex:1}}
+@media(max-width:560px){.emode{order:4;width:auto}.emode button{padding-inline:6px}.emode button{flex:1}}
 /* Homebody, the furniture store: always its own daylight look, pine green, cream and tomato */
 .nileb.hbb{background:#2f5d4c;color:#fff8ea}.nileb.hbb small{color:#fff8ea}.nileb.hbb button{background:#d6593b;color:#fff}
 .epick{margin-top:12px}.epick>b{display:block;margin-bottom:6px}.eit b{font-weight:800;line-height:1.15}.eshop{background:#2f5d4c!important;color:#fff8ea;width:126px;padding:8px 6px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;text-shadow:none}.eshop svg{width:54px;height:54px}.eshop b{font:400 17px "Lilita One",sans-serif}
@@ -764,20 +764,22 @@ button.off{opacity:.55;box-shadow:0 2px 0 var(--o)}small.why{font-size:11px;font
 .estage{position:relative;min-height:0;overflow:hidden}.ehost{position:absolute;inset:0}.estc{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.estc:active{cursor:grabbing}
 .eview{position:absolute;right:10px;top:10px;display:grid;gap:8px}.eview button{width:46px;padding:0;font-size:22px}
 .ehint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;background:#1a0a1ccc;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:12px;pointer-events:none;width:max-content;max-width:92%}.ehint[hidden]{display:none}
-.etool{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--paper);color:var(--ink);border:3px solid var(--o);border-radius:18px;box-shadow:0 4px 0 var(--o);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 20px)}.etool[hidden]{display:none}
+.etool{grid-row:3;grid-column:1;z-index:1;background:var(--paper);color:var(--ink);border-top:4px solid var(--o);padding:8px 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:0}.etool[hidden]{display:none}.etop{display:flex;align-items:center;gap:10px}.etop b{flex:1;min-width:0;font:400 19px/1.15 "Lilita One",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.etop button{padding:4px 20px}.etool .eact button{flex:1 1 auto;padding-inline:10px}.etool .elb{text-align:center}.etool .eabar{margin:0 auto}
+/* a selected piece takes the drawer's place, same height, so the room never jumps or gets covered */
+.edraw{grid-row:3;grid-column:1}#est[data-mode=live]{grid-template-rows:auto minmax(0,1fr) auto auto}#est[data-mode=live] .edraw{grid-row:4}
 .ecol{display:flex;gap:2px;overflow-x:auto;max-width:100%}.ecol button{flex:none;width:44px;height:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none;display:grid;place-items:center}.ecol button:before{content:"";width:28px;height:28px;border-radius:50%;background:var(--sw);border:2.5px solid var(--o)}.ecol button.on:before{outline:3px solid var(--gem);outline-offset:2px}
-.eact{display:flex;gap:8px}
+.eact{display:flex;flex-wrap:wrap;gap:8px}
 .edraw{background:var(--paper);border-top:4px solid var(--o);display:flex;flex-direction:column;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
 .edraw nav,.ecats{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 6px;flex:none;scrollbar-width:none}
 .edraw nav button,.ecats button{flex:none;background:none;border:0;box-shadow:none;text-shadow:none;color:var(--mut);padding:6px 12px;min-height:44px;border-radius:12px;white-space:nowrap}
 .edraw nav button.on{background:var(--plum);color:#fff}.ecats{padding:0 0 6px;position:sticky;left:0}.ecats button{font-size:14px}.ecats button.on{background:color-mix(in srgb,var(--gold) 45%,var(--paper));color:var(--ink)}
-.ebody{overflow:auto;padding:0 10px 10px;height:206px}
+.ebody{overflow:auto;padding:0 10px 10px;height:154px}#est[data-mode=live] .ebody{height:auto}
 .eitems{display:flex;gap:10px;padding-bottom:4px;width:max-content}.eit{background:color-mix(in srgb,var(--bg) 60%,var(--paper));color:var(--ink);text-shadow:none;width:126px;padding:6px;display:grid;justify-items:center;gap:2px;font-size:13px;align-content:start;box-shadow:0 3px 0 var(--o)}
 .eit img{width:92px;height:68px;object-fit:contain}.eit small{color:var(--mut);font-size:12px}.eit span{font-weight:900;font-size:14px}.eit i{width:100%;height:70px;border-radius:10px;border:2px solid var(--o)}.eit.on,.eit.esw.on{outline:3px solid var(--gem);outline-offset:1px}
 .esets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.esets div{border:2.5px solid var(--o);border-radius:14px;padding:8px 12px;background:color-mix(in srgb,var(--bg) 60%,var(--paper))}.esets .ok{background:color-mix(in srgb,var(--teal) 28%,var(--paper))}.esets small{display:block;color:var(--mut);font-weight:700}
-@media(min-width:900px){#est{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}#est header{grid-column:1/-1}.edraw{border-top:0;border-left:4px solid var(--o)}.edraw nav,.ecats{flex-wrap:wrap}.ebody{height:auto;flex:1}.eitems{width:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.eit{width:auto}}
-@media(max-width:560px){#est .estat{margin-left:0;width:100%}.etool>b{display:none}}
-@media(max-height:560px){.ebody{height:150px}}
+@media(min-width:900px),(min-width:600px) and (max-height:560px){#est,#est[data-mode=live]{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) min(380px,42vw)}#est header{grid-column:1/-1}.estage{grid-row:2/4}#est .edraw,#est[data-mode=live] .edraw{grid-row:2;grid-column:2;border-top:0;border-left:4px solid var(--o)}.etool{grid-row:3;grid-column:2;border-left:4px solid var(--o)}.ecol{flex-wrap:wrap}.edraw nav,.ecats{flex-wrap:wrap}.ebody{height:auto;flex:1}.eitems{width:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.eit{width:auto}}
+@media(max-width:560px){#est header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding-block:6px}#est .ex{grid-row:1/3}#est .ename{justify-self:start;max-width:calc(100% - 84px);min-height:30px;padding:0}#est .estat{margin:0;gap:0 9px;font-size:12.5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}.estat .estars{font-size:13px;letter-spacing:0}.ecash{position:absolute;right:12px;top:8px}#est .emode{grid-column:1/-1;margin:6px 0 0;justify-self:stretch}}
+@media(min-width:600px) and (max-height:560px){#est header{flex-wrap:nowrap;padding-block:4px}#est .emode{order:0;margin-left:auto}.ecol{flex-wrap:nowrap}#est .etool:not([hidden]){grid-row:2/4}#est[data-mode=live] .etool:not([hidden]){grid-row:3}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
