@@ -1,6 +1,6 @@
 {
- "version": 29,
- "notes": "New opening scene: run out the door, a friend pulls up, you hop in and the camera lifts off into the clouds as you drive away. Everyone cheers, waves and runs more naturally too.",
+ "version": 30,
+ "notes": "The opening is alive now! You leap over the door into your friend's car on a busy street full of shops, dancers and neighbors, with its own song. Turn the music off any time in Settings, under Opening music.",
  "files": [
   "index.html",
   "game.js",
@@ -15,6 +15,10 @@
   "fonts/fonts.css"
  ],
  "history": [
+  {
+   "version": 29,
+   "notes": "New opening scene: run out the door, a friend pulls up, you hop in and the camera lifts off into the clouds as you drive away. Everyone cheers, waves and runs more naturally too."
+  },
   {
    "version": 28,
    "notes": "Move your furniture: once a restaurant has every table and dish, drag its tables and decorations wherever you like."
