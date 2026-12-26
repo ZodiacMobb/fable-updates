@@ -617,6 +617,8 @@ function openSettings(){muLoad();
  <p class="memnote mut" hidden>This browser won't let the game store songs, so they'll be cleared when you close it. The desktop app keeps them.</p></div>
  <div class="rib" style="font-size:20px;padding:7px 24px 9px;margin-top:14px">Sound effects</div>
  <div class="mctl" style="justify-content:flex-start"><button class="ghost tg${S.set.sfx?' on':''}" data-set="sfx">${S.set.sfx?'On':'Off'}</button><label class="rng" style="flex:1">Effects volume<input type="range" min="0" max="1" step="0.05" value="${S.set.svol}" data-sfx-vol></label></div>
+ <div class="rib" style="font-size:20px;padding:7px 24px 9px;margin-top:14px">Opening scene</div>
+ <div class="mctl" style="justify-content:flex-start"><button class="ghost tg${S.set.intro!==0?' on':''}" data-set="intro">${S.set.intro!==0?'On':'Off'}</button><span class="mut">Plays when the game opens. Tap to skip it.</span></div>
  <div class="rib" style="font-size:20px;padding:7px 24px 9px;margin-top:14px">Your save</div>
  <p class="mut" style="text-align:left;margin-top:0">The game saves by itself every few seconds and whenever you close it, and keeps backup copies too. A save code moves your progress between the web version and the PC app.</p>
  <div class="mctl" style="justify-content:flex-start"><button class="gold" data-set="savenow">Save now</button><button class="teal" data-set="exp">Copy save code</button><button class="ghost" data-set="imp">Load a save code</button></div>${window.fableDesktop?`<div class="rib" style="font-size:20px;padding:7px 24px 9px;margin-top:14px">Updates</div><p class="mut" style="text-align:left;margin-top:0" id="updtxt">The game checks for new versions each time it opens.</p><div class="mctl" style="justify-content:flex-start"><button class="teal" data-set="upd">Check for updates</button><button class="ghost" data-set="fmus">Open music folder</button><button class="ghost" data-set="fvid">Open videos folder</button></div>`:''}`,[{t:'Done',c:'gold'}]);
@@ -625,6 +627,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mu],[data-
  if(m==='play')muToggle();else if(m==='next')muNext(false,1);else if(m==='prev')muNext(false,-1);else if(m==='shuf'){S.set.shuf=S.set.shuf?0:1;muUI()}else if(m==='rep'){S.set.rep=S.set.rep?0:1;muUI()}
  else if(m==='pick'){const i=+b.dataset.i;if(i===MU.i)muToggle();else muPlay(i)}else if(m==='del')muDel(b.dataset.id);
  else if(st==='sfx'){S.set.sfx=S.set.sfx?0:1;b.classList.toggle('on',!!S.set.sfx);b.textContent=S.set.sfx?'On':'Off';sfx('done')}
+ else if(st==='intro'){S.set.intro=S.set.intro===0?1:0;b.classList.toggle('on',!!S.set.intro);b.textContent=S.set.intro?'On':'Off';save();sfx('done')}
  else if(st==='upd'){const t=$('#updtxt');t.textContent='Checking…';window.fableDesktop.checkUpdate().then(r=>{if(r.status==='ready'){t.textContent='Version '+r.version+' downloaded.';modal('<h2>Update ready!</h2><p>'+esc(r.notes||'A new version is ready.')+'</p><p>Your progress is kept.</p>',[{t:'Restart now',c:'gold',fn:()=>{save();window.fableDesktop.restart()}},{t:'Later',c:'ghost'}])}else if(r.status==='latest')t.textContent='You have the latest version ('+r.version+').';else if(r.status==='off')t.textContent='Updates are not set up for this copy yet.';else t.textContent="Couldn't check right now. Make sure you're online and try again."})}
  else if(st==='fmus'||st==='fvid'){window.fableDesktop.openFolder(st==='fvid'?'videos':'music');toast('Put files in that folder, then restart the game to see them.')}
  else if(st==='savenow'){save(true);toast('<b>Saved!</b> Your progress is safe.');sfx('done')}
@@ -1190,7 +1193,8 @@ function toast(t){const d=document.createElement('div');d.innerHTML=t;$('#toast'
 function floatAt(el,t,col){if(!el)return;const r=el.getBoundingClientRect();floatXY(r.left+r.width/2,r.top+r.height/3,t,col)}
 function floatXY(x,y,t,col){const d=document.createElement('div');d.className='float';d.textContent=t;if(col)d.style.color=col;document.body.append(d);d.style.left=(x-d.offsetWidth/2)+'px';d.style.top=y+'px';setTimeout(()=>d.remove(),1100)}
 let mq=[];
-function modal(html,btns=[{t:'Nice!'}]){mq.push([html,btns]);if(mq.length===1)showM()}
+const INTRO={on:false,hold:false,menu:false,run:false,q:[],el:null};
+function modal(html,btns=[{t:'Nice!'}]){if(INTRO.hold){INTRO.q.push([html,btns]);return}mq.push([html,btns]);if(mq.length===1)showM()}
 function showM(){const[html,btns]=mq[0];sfx('open');$('#mbox').innerHTML=html+(btns.length?'<div class="mbtns">'+btns.map((b,i)=>`<button data-mb="${i}" class="${b.c||''}" ${b.dis?'disabled':''}>${b.t}</button>`).join('')+'</div>':'');$('#modal').hidden=false;
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-mb]');if(!b)return;const f=btns[+b.dataset.mb].fn;closeM();if(f)f()}}
 function closeM(){mq.shift();$('#modal').hidden=true;if(mq.length)showM()}
@@ -1306,7 +1310,7 @@ async function custWalkOut(s,m){if(D3.ok){Diner3D.leave(SEATS.indexOf(s),s.cust,
 const D3={ok:false,fail:false,raf:0,lt:0,want:()=>S.set.d3!==0&&!D3.fail&&!!window.WebGLRenderingContext&&!!window.Diner3D};
 function needThree(cb){if(window.THREE)return cb();const prev=NK.cb;loadThree(()=>{if(prev)try{prev()}catch(e){}cb()})}
 function d3Staff(){const n=Math.min(3,R().waiters);const st=STAFF.filter(x=>S.staff[x.id]&&x.role==='serve');return Array.from({length:n},(_,i)=>st[i]?Object.assign({},st[i].l,{ss:5,acc:0}):{skin:(i*2+1)%5,hair:(i*3)%9,hs:i%4,shirt:8,ss:5,acc:0})}
-function d3Start(){if(D3.ok||!D3.want())return;if(!window.THREE){needThree(d3Start);return}const host=$('#diner');
+function d3Start(){if(D3.ok||INTRO.on||!D3.want())return;if(!window.THREE){needThree(d3Start);return}const host=$('#diner');
  try{Diner3D.init(host,{pal:()=>({skin:SKIN,hair:HAIR,shirt:SHIRT,eyes:EYES}),seats:()=>SEATS,dish:i=>{const s=SEATS[i];return s&&s.cust?menuOf(S.ri)[s.item]:null},reduced:()=>RM,night:()=>timeOfDay().night,
   staffLooks:d3Staff,playerLook:()=>S.look,accent:()=>theme(S.ri).w,tableStyle:()=>tstyle(),decoKey:()=>[S.deco.table,R().waiters,JSON.stringify(S.look),meMi(),meReady()].join('|'),playerModel:()=>meReady()?meMi():-1,charShadows:true})}
  catch(e){console.warn('3D view off:',e);D3.fail=true;return}
@@ -2329,6 +2333,33 @@ $('#shop').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  else if(d.warp){if(S.gems<40)return;S.gems-=40;const v=idleRate()*3600;earn(v);crewWork(crewRate()*3600);const[x,y]=center(t);coinsTo(x,y,12);modal(`<h2>Time warp!</h2><div class="big">+${fmt(v)}</div>${S.f.crew?'<p>Your crew also put in an hour of work.</p>':''}`);renderShop()}
  else if(d.buygems){const c=Math.round(scale()*60);if(S.cash<c)return;S.cash-=c;addGems(10);toast('+'+gem(10));renderShop()}});
 
+/* ================= opening scene and main menu =================
+   start() -> introStart(): the 3D shot (Intro3D) plays, the menu hangs in the clouds, then grows to fill the screen.
+   Any tap or key skips to the menu. Off in Settings, with reduced motion or without 3D, the menu simply appears.
+   Pop-ups raised while starting wait in INTRO.q until you press Play. index.html#play goes straight to the game. */
+function introStart(play){const el=document.createElement('div');el.id='intro';const td=timeOfDay();el.className=td.night?'night':td.dusk?'dusk':'day';INTRO.el=el;
+ const ic=t=>{const s=document.querySelector(`#tabs [data-tab="${t}"] svg`);return s?s.outerHTML:''};const cloud='<svg viewBox="0 0 200 80" aria-hidden="true"><path d="M30 76a26 26 0 0 1 2-52 34 34 0 0 1 60-10 30 30 0 0 1 48 14 24 24 0 0 1 28 48z" fill="currentColor"/></svg>';
+ el.innerHTML=`<div class="inhost"></div><div class="mm" role="dialog" aria-label="Main menu"><div class="mmsky">${[0,1,2,3,4].map(i=>`<i class="c${i}">${cloud}</i>`).join('')}<svg class="mmhill" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130q200-90 430-30t420-20 350 10v170H0z" class="h1"/><path d="M0 180q260-80 560-20t640-20v120H0z" class="h2"/></svg></div>
+ <div class="mmin"><h1><small>The</small> Fable <span>Project</span></h1><div class="mmyou"></div><button class="gold mmplay" data-mm="play">${INTRO.first?'Start your story':'Play'}</button><nav aria-label="Go to">${[['flip','Flip houses'],['life','My life'],['books','Book nook'],['hustle','Hustles'],['social','Friends'],['shop','Shop']].map(([k,n])=>`<button data-mm="${k}">${ic(k)}<span>${n}</span></button>`).join('')}</nav><button class="ghost mmset" data-mm="set">Settings</button></div></div><div class="mmfl" aria-hidden="true">${cloud+cloud+cloud+cloud}</div><button class="ghost inskip" data-mm="skip">Skip</button>`;
+ document.body.append(el);document.body.classList.add('noscroll');for(const q of document.querySelectorAll('#hud,main,#tabs'))q.inert=true;mmFill();
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-mm]'),k=b&&b.dataset.mm;if(!INTRO.menu){introMenu(true);return}if(!k||k==='skip')return;if(k==='set'){openSettings();return}sfx('click');introEnd(k==='play'?null:k)});
+ INTRO.key=e=>{if(!INTRO.menu&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();introMenu(true)}};addEventListener('keydown',INTRO.key);
+ if(!play||RM||!D3.want()||!window.Intro3D){introMenu(true);return}
+ /* don't keep anyone waiting on a slow connection */const wait=setTimeout(()=>{INTRO.late=true;if(!INTRO.menu)introMenu()},4500);
+ needThree(()=>{const go=()=>{clearTimeout(wait);clearTimeout(INTRO.mw);if(!INTRO.on||INTRO.menu||INTRO.late||INTRO.run)return;INTRO.run=true;introPlay()};if(meMi()==null||meReady()){go();return}
+  /* you picked a 3D character: give it a moment to load */INTRO.mw=setTimeout(go,3500);if(S.set.meC){mcLoad();const w=()=>{if(!INTRO.run&&INTRO.on)meReady()?go():setTimeout(w,80)};w()}else Diner3D.loadModels(FABLE_MODELS.people,go)})}
+function introHouse(){const p=S.est.list.find(x=>x.id===S.est.live)||S.est.list[0],st=(p&&p.style)||{};return{wall:p&&PAINTS[p.paint]?PAINTS[p.paint][1]:'#ffcf8a',roof:['#a8485a','#5a5f8f','#8a5a3f','#4f7f78','#6b4a7d'][st.roof|0]||'#a8485a',door:['#2f9d94','#d9485f','#3f6fc0','#8a4f9d'][st.door|0]||'#2f9d94'}}
+function introPlay(){const el=INTRO.el,td=timeOfDay();try{const m=meReady()?meMi():null;if(typeof m==='number'&&!CHP['b'+m])CHP['b'+m]=Diner3D.lib.portrait(m,S.look,D3PAL());mmFill();Intro3D.mount(el.querySelector('.inhost'),Object.assign(introHouse(),{night:td.night,dusk:td.dusk,look:S.look,pal:D3PAL(),mi:meReady()?meMi():null}))}catch(e){console.warn('opening scene off:',e);introMenu(true);return}
+ el.classList.add('fly');const mm=el.querySelector('.mm'),fl=el.querySelector('.mmfl');let lt=performance.now(),cue=0;const Q=[[.05,'whoosh'],[1.85,'open'],[2.4,'swish'],[4.35,'win'],[4.75,'whoosh'],[5.6,'whoosh']];
+ const f=n=>{if(!INTRO.on||INTRO.menu||!Intro3D.S)return;let r;const dt=Math.min(.09,(n-lt)/1000);lt=n;try{r=Intro3D.step(dt)}catch(e){console.warn('opening scene off:',e);introMenu(true);return}while(cue<Q.length&&r.t>=Q[cue][0])sfx(Q[cue++][1]);
+  const tf=`translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px) scale(${r.s.toFixed(4)})`;mm.style.transform=fl.style.transform=tf;mm.style.opacity=fl.style.opacity=r.o;if(r.t>=Intro3D.END){introMenu();return}INTRO.raf=requestAnimationFrame(f)};INTRO.raf=requestAnimationFrame(f)}
+/* the floating menu grows until it is the screen; then the 3D picture behind it can go */
+function introMenu(now){if(!INTRO.on||INTRO.menu)return;INTRO.menu=true;INTRO.hold=false;cancelAnimationFrame(INTRO.raf);const el=INTRO.el,mm=el.querySelector('.mm'),fl=el.querySelector('.mmfl');if(!INTRO.run)now=true;const seen=+mm.style.opacity>.5;el.classList.remove('fly');el.classList.add('menu');if(!now||seen&&!RM){sfx('whoosh');el.classList.add('grow')}mm.style.transform=mm.style.opacity='';fl.style.opacity='0';
+ setTimeout(()=>{try{window.Intro3D&&Intro3D.dispose()}catch(e){}if(INTRO.on){el.classList.remove('grow');el.classList.add('full');const b=el.querySelector('.mmplay');b.focus({preventScroll:true});confettiQuiet()}},el.classList.contains('grow')?950:60)}
+const confettiQuiet=()=>{if(INTRO.run&&!RM)confetti(36)};
+function mmFill(){const y=INTRO.el&&INTRO.el.querySelector('.mmyou');if(!y)return;const m=meMi(),pic=typeof m==='number'?CHP['b'+m]:m&&CHP[S.set.meC];y.innerHTML=`<div class="mmpic">${pic?`<img alt="" src="${pic}">`:person(S.look,{pose:'wave'})}</div><div><b>${INTRO.first?'Welcome':'Welcome back'}, ${esc(S.name||'you')}</b><span>Level ${S.lv} · ${fmt(S.cash)}</span><span>${S.r.length} restaurant${S.r.length===1?'':'s'}${S.est.list.length?` · ${S.est.list.length} home${S.est.list.length===1?'':'s'}`:''}</span></div>`}
+function introEnd(t){if(!INTRO.on)return;const el=INTRO.el;INTRO.on=false;removeEventListener('keydown',INTRO.key);document.body.classList.remove('noscroll');for(const q of document.querySelectorAll('#hud,main,#tabs'))q.inert=false;el.classList.add('out');setTimeout(()=>el.remove(),RM?0:450);INTRO.el=null;show(t||tab);const q=INTRO.q.splice(0);for(const m of q)modal(...m)}
+
 /* ================= your character: built-in, made here, or brought along =================
    S.set.meC = id of an imported character in S.chars (card only: name, kind, size). The file itself stays in this
    browser's database 'fable-chars'; if it's missing on a device you simply appear as your drawn look. */
@@ -2599,9 +2630,10 @@ function show(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.cl
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
 function renderAll(){show(tab)}
 function start(d){S=fix(d&&d.v?d:loadLocal());estInit();dispCash=S.cash;if(!S.f.list.length&&!S.f.cur)fillList();
+ const op=!(d&&d.v)&&location.hash!=='#play';if(op){INTRO.on=INTRO.hold=true;INTRO.first=!S.seen}
  const away=(Date.now()-S.t)/1000;if(away>30)offline(Math.min(away,8*3600));
  if(!S.seen){S.seen=1;modal(`<div style="width:100px;margin:-4px auto 0">${person(S.look,{pose:'wave'})}</div><h2>Welcome to the Fable Project</h2><p>Run restaurants, flip houses, fill your book nook and live your best life. It never ends.</p><p style="text-align:left"><b>Diner:</b> tap customers to take orders, serve and collect.<br><b>Flip:</b> buy a fixer-upper and renovate it with Paint Match.<br><b>Life:</b> keep your needs up, since your mood multiplies earnings.<br><b>Books:</b> log books you read. Each one buffs you and fills your 3D nook.<br><b>Rewards and Shop:</b> free spins, daily bonuses and staff to collect.</p>`,[{t:"Let's go",c:'gold'}])}
- checkDaily();renderAll();setInterval(tick,100);setInterval(()=>{if(socOn()&&!document.hidden){socPublish();socPull()}},30000);
+ checkDaily();renderAll();if(op)introStart(S.set.intro!==0);setInterval(tick,100);setInterval(()=>{if(socOn()&&!document.hidden){socPublish();socPull()}},30000);
  window.claude?.hot?.snapshot?.(()=>S);
  addEventListener('visibilitychange',()=>{if(document.hidden)save(true);else{const away=(Date.now()-S.t)/1000;last=performance.now();if(away>30){offline(Math.min(away,8*3600));S.t=Date.now()}}});
  addEventListener('pagehide',()=>save(true));addEventListener('beforeunload',()=>save(true));
@@ -2612,7 +2644,7 @@ function start(d){S=fix(d&&d.v?d:loadLocal());estInit();dispCash=S.cash;if(!S.f.
 async function connectDb(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  const ref=db.doc('data/users/'+id+'/save');let snap;for(let i=0;i<4;i++){snap=await ref.get();if(!snap.metadata?.fromCache)break;await new Promise(r=>setTimeout(r,3000))}
  if(snap.metadata?.fromCache)return;
- if(snap.exists){const v=snap.data();if(v&&v.state&&v.t>S.t+5000){try{estClose();S=fix(JSON.parse(v.state));estInit();SEATS=[];board=null;NK.rebuild&&NK.rebuild();renderAll();toast('Loaded your save from another device.')}catch(e){}}}
+ if(snap.exists){const v=snap.data();if(v&&v.state&&v.t>S.t+5000){try{estClose();S=fix(JSON.parse(v.state));estInit();SEATS=[];board=null;NK.rebuild&&NK.rebuild();renderAll();if(INTRO.on)mmFill();toast('Loaded your save from another device.')}catch(e){}}}
  dbRef=ref;lastDb=0;save()}catch(e){}}
 const hot=window.claude?.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot?.data??null);

@@ -1,6 +1,6 @@
 {
- "version": 26,
- "notes": "Decorating on a phone: colors no longer cover the room, and the room is bigger.",
+ "version": 27,
+ "notes": "New opening scene: run out your front door and fly up to a main menu in the clouds. Tap to skip it, or turn it off in Settings.",
  "files": [
   "index.html",
   "game.js",
@@ -15,6 +15,10 @@
   "fonts/fonts.css"
  ],
  "history": [
+  {
+   "version": 26,
+   "notes": "Decorating on a phone: colors no longer cover the room, and the room is bigger."
+  },
   {
    "version": 25,
    "notes": "Play as anyone: add VRM avatars, GLB characters or block-game skins on the Life screen. Pick any color for skin, eyes, hair and outfit."
