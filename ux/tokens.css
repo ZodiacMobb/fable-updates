@@ -1,0 +1,322 @@
+/* Made by tools/design/build.py from index.html. Do not edit: change the stylesheet or the rules in DESIGN.md, then rebuild. */
+:where(:root[data-ux]) body{font-size:17px}
+:where(:root[data-ux]) button{font-size:17px;padding:8px 16px}
+:where(:root[data-ux]) h2{font-size:28px;margin:0 0 12px}
+:where(:root[data-ux]) h3{margin:0 0 8px}
+:where(:root[data-ux]) .rib{font-size:28px;padding:12px 32px 12px;margin:0 0 16px}
+:where(:root[data-ux]) input,:where(:root[data-ux]) select{font-size:17px;padding:12px 12px}
+:where(:root[data-ux]) .band{padding:20px max(16px,env(safe-area-inset-left)) 24px}
+:where(:root[data-ux]) .grid{gap:16px}
+:where(:root[data-ux]) #hud{gap:12px}
+:where(:root[data-ux]) #lvb{padding:4px 8px 2px}
+:where(:root[data-ux]) .pills{gap:4px}
+:where(:root[data-ux]) .pill{gap:4px;padding:2px 12px 2px 4px;font-size:20px}
+:where(:root[data-ux]) #evb{margin:8px 12px 0;padding:8px 16px;gap:12px}
+:where(:root[data-ux]) .chalk{padding:4px 8px}
+:where(:root[data-ux]) .chalk b{font-size:15px}
+@media(max-width:520px){:where(:root[data-ux]) .chalk{font-size:12px}
+}:where(:root[data-ux]) .locs{gap:12px;padding:4px 2px 12px}
+:where(:root[data-ux]) .up{padding:12px 12px}
+:where(:root[data-ux]) .up b{font-size:17px}
+:where(:root[data-ux]) .pips{gap:4px;margin-top:4px}
+:where(:root[data-ux]) .tasks{gap:12px}
+:where(:root[data-ux]) .task{gap:8px 12px;padding:12px 12px}
+:where(:root[data-ux]) .swatches{gap:8px}
+:where(:root[data-ux]) .swatches button{min-height:44px}
+:where(:root[data-ux]) .listing .info{padding:12px 16px 16px}
+:where(:root[data-ux]) .listing .info b{font-size:20px}
+:where(:root[data-ux]) .need b{gap:8px}
+:where(:root[data-ux]) .need b span{gap:8px}
+:where(:root[data-ux]) .acts{gap:12px}
+:where(:root[data-ux]) .chips{gap:8px}
+:where(:root[data-ux]) .chips button{padding:8px 12px;font-size:15px;min-height:44px}
+:where(:root[data-ux]) .hgrid{gap:8px;margin-top:12px}
+:where(:root[data-ux]) .htile{gap:4px}
+:where(:root[data-ux]) #hq{font-size:17px;padding:8px 16px}
+:where(:root[data-ux]) .htys{gap:8px}
+:where(:root[data-ux]) .stars button{font-size:22px}
+:where(:root[data-ux]) .blist{gap:12px}
+:where(:root[data-ux]) .bk{padding:8px 12px}
+:where(:root[data-ux]) .bk button{min-height:44px;padding:4px 12px}
+:where(:root[data-ux]) .unl div{padding:8px 12px}
+:where(:root[data-ux]) .st{padding:0 0 12px}
+:where(:root[data-ux]) .st .por svg{margin-top:8px}
+:where(:root[data-ux]) .st .nm{margin:8px 8px 2px}
+:where(:root[data-ux]) .st .lvl{font-size:15px;padding:4px 8px 4px}
+:where(:root[data-ux]) .boxes{gap:16px}
+:where(:root[data-ux]) #tabs button{padding:4px 0 4px}
+:where(:root[data-ux]) .mbtns{gap:12px}
+:where(:root[data-ux]) .reveal{gap:12px}
+:where(:root[data-ux]) #toast{gap:8px}
+:where(:root[data-ux]) #toast div{padding:12px 16px}
+@media(max-width:420px){:where(:root[data-ux]) #tabs button{font-size:12px}
+}:where(:root[data-ux]) .hbtns{gap:8px}
+:where(:root[data-ux]) .hbtn{min-height:44px}
+@media(max-width:420px){:where(:root[data-ux]) .hbtn{min-height:44px}
+:where(:root[data-ux]) #hud{gap:8px}
+}:where(:root[data-ux]) .gbtn{padding:4px 12px 4px 8px;min-height:44px;gap:4px}
+:where(:root[data-ux]) .gbtn b{padding:4px 8px 2px}
+:where(:root[data-ux]) .dcats{gap:8px}
+:where(:root[data-ux]) .dcats button{min-height:44px;padding:8px 12px;font-size:15px}
+:where(:root[data-ux]) .ditem{gap:8px}
+:where(:root[data-ux]) .ditem button{min-height:44px;padding:4px 8px;font-size:15px}
+:where(:root[data-ux]) .vibe-top{margin-bottom:12px}
+:where(:root[data-ux]) .vibe-chips{margin-top:12px}
+:where(:root[data-ux]) .vibe-chips button{min-height:44px;padding:4px 12px 4px 8px;gap:8px}
+:where(:root[data-ux]) .mctl{gap:8px;margin:8px 0}
+:where(:root[data-ux]) .mctl button{min-height:44px;padding:8px 12px}
+:where(:root[data-ux]) .sgs{gap:8px}
+:where(:root[data-ux]) .sg .sgn{padding:2px 8px 2px 12px}
+:where(:root[data-ux]) .sgn b{font-size:17px}
+:where(:root[data-ux]) .sgn small{font-size:13px}
+:where(:root[data-ux]) .rng{font-size:15px;margin:8px 0}
+:where(:root[data-ux]) .tl{gap:8px}
+:where(:root[data-ux]) .trk{padding:4px 8px}
+:where(:root[data-ux]) .trk span{font-size:15px}
+:where(:root[data-ux]) .trk button{min-height:44px;padding:4px 8px}
+:where(:root[data-ux]) .dropz{gap:4px;padding:16px}
+:where(:root[data-ux]) #tvbar{padding:4px 8px}
+:where(:root[data-ux]) #tvbar button{padding:2px 8px}
+:where(:root[data-ux]) .hstat{padding:4px 12px}
+:where(:root[data-ux]) .cread{gap:12px}
+:where(:root[data-ux]) .cr-emo div{font-size:15px}
+:where(:root[data-ux]) .cr-sw b{font-size:15px}
+:where(:root[data-ux]) .cr-why p{margin:8px 0;font-size:15px}
+:where(:root[data-ux]) .vibe-more{margin-top:12px}
+:where(:root[data-ux]) .adopt{gap:12px;margin:12px 0}
+:where(:root[data-ux]) .adopt-c{padding:12px 8px!important}
+:where(:root[data-ux]) .pet-top{gap:16px;margin-bottom:12px}
+:where(:root[data-ux]) .nextup{padding:12px 12px}
+:where(:root[data-ux]) .nu-h{margin-bottom:8px}
+:where(:root[data-ux]) .nu-r{gap:12px}
+:where(:root[data-ux]) .ltabs{margin:8px 0 12px}
+:where(:root[data-ux]) .lp-pic{padding:8px 16px}
+:where(:root[data-ux]) .lp-pic.sm{padding:4px 12px}
+:where(:root[data-ux]) .lpool,:where(:root[data-ux]) .lkids{gap:12px}
+:where(:root[data-ux]) .lcand,:where(:root[data-ux]) .lkid{gap:4px;padding:12px 8px}
+:where(:root[data-ux]) button.big{margin-top:12px}
+:where(:root[data-ux]) .lstory-l div{gap:12px;padding:8px 0}
+:where(:root[data-ux]) .listing{padding:12px 12px}
+:where(:root[data-ux]) .listing small{margin:2px 0 8px}
+:where(:root[data-ux]) #chap{padding:12px}
+:where(:root[data-ux]) .ch-head{gap:12px;padding:12px 16px 8px}
+:where(:root[data-ux]) .ch-head h2{font-size:22px}
+:where(:root[data-ux]) .ch-age2 small{font-size:12px}
+:where(:root[data-ux]) .ch-stats{gap:8px 16px;padding:12px 16px}
+:where(:root[data-ux]) .ch-st{gap:8px}
+:where(:root[data-ux]) .ch-cash{gap:12px;font-size:15px}
+:where(:root[data-ux]) .ch-cash b{font-size:17px}
+:where(:root[data-ux]) .ch-res{margin:0 16px 8px}
+:where(:root[data-ux]) .ch-fx{gap:8px;margin-top:8px}
+:where(:root[data-ux]) .ch-fx span{padding:4px 8px}
+:where(:root[data-ux]) .ch-tabs{gap:8px;padding:4px 16px 8px}
+:where(:root[data-ux]) .ch-body{padding:4px 16px 16px}
+:where(:root[data-ux]) .ch-foot{gap:12px;padding:12px 16px}
+:where(:root[data-ux]) .ch-next{font-size:17px}
+:where(:root[data-ux]) .ch-l{margin:16px 0 8px}
+:where(:root[data-ux]) .ch-log h4{margin:16px 0 4px;font-size:17px}
+:where(:root[data-ux]) .ch-log p{margin:0 0 8px}
+:where(:root[data-ux]) small.why{font-size:12px}
+:where(:root[data-ux]) .ch-pp .ch-acts{padding:0 12px 12px}
+:where(:root[data-ux]) .ch-pr{gap:12px}
+:where(:root[data-ux]) .ch-card{gap:4px}
+:where(:root[data-ux]) .ch-past div{padding:8px 0}
+:where(:root[data-ux]) .ch-evc{padding:20px}
+:where(:root[data-ux]) .ch-evt{font-size:17px;margin:0 0 16px}
+:where(:root[data-ux]) .ch-evage{font-size:15px;margin-bottom:8px}
+:where(:root[data-ux]) .ch-end{padding:12px 0}
+:where(:root[data-ux]) .ch-score{padding:8px 16px}
+:where(:root[data-ux]) .ch-tags{gap:8px}
+:where(:root[data-ux]) .ch-tags span{padding:4px 8px}
+:where(:root[data-ux]) .ch-log p.ai{padding:8px 12px}
+:where(:root[data-ux]) .ch-aib{padding:8px 8px;font-size:17px}
+:where(:root[data-ux]) .ch-any{padding:12px 12px;margin:8px 0 12px}
+:where(:root[data-ux]) .ch-anyf input{padding:0 12px}
+:where(:root[data-ux]) .ch-quill{gap:8px;margin:12px 0}
+:where(:root[data-ux]) .ch-talkh{gap:12px}
+:where(:root[data-ux]) .ch-msgs{gap:8px;padding:8px 2px}
+:where(:root[data-ux]) .ch-bar.big{margin:8px 0 12px}
+:where(:root[data-ux]) .ch-tog{gap:12px}
+:where(:root[data-ux]) .ch-story{padding:4px 16px 12px;margin:12px 0}
+:where(:root[data-ux]) .ch-lifestory{font-size:17px}
+:where(:root[data-ux]) .chcard{gap:16px}
+:where(:root[data-ux]) .rnm{margin:8px 0 4px}
+:where(:root[data-ux]) #social .scode{gap:12px}
+:where(:root[data-ux]) #social .code{font-size:28px}
+:where(:root[data-ux]) .sfriends{gap:12px}
+:where(:root[data-ux]) .spost{padding:12px 16px}
+:where(:root[data-ux]) .sp-re{gap:8px}
+:where(:root[data-ux]) .sp-re button{min-height:44px;font-size:17px}
+:where(:root[data-ux]) .snapcard{margin-bottom:16px}
+:where(:root[data-ux]) .snapcard .sp-re{padding:8px 12px 0}
+:where(:root[data-ux]) .snapgrid{gap:8px}
+:where(:root[data-ux]) #snapcam{padding:12px}
+:where(:root[data-ux]) .sc-top{margin-bottom:8px}
+:where(:root[data-ux]) .sc-zoom{gap:12px}
+:where(:root[data-ux]) .sc-row{margin:8px 0}
+:where(:root[data-ux]) .sc-row>span{font-size:15px}
+:where(:root[data-ux]) .sc-row .stk{padding:4px 12px}
+:where(:root[data-ux]) #sc-cap{margin:8px 0}
+:where(:root[data-ux]) .sc-act{gap:12px}
+:where(:root[data-ux]) .vav{padding:8px 16px}
+:where(:root[data-ux]) .vbooks{gap:8px}
+:where(:root[data-ux]) .vb{padding:8px 8px}
+:where(:root[data-ux]) .vms{margin:8px 0 0;padding-left:20px}
+:where(:root[data-ux]) .sboard{margin:12px 0 0}
+:where(:root[data-ux]) .sboard li{gap:12px;padding:8px 8px}
+@media (max-width:480px){:where(:root[data-ux]) #tabs button{font-size:12px}
+}:where(:root[data-ux]) .labs{padding:12px 16px}
+:where(:root[data-ux]) .labs-h{gap:12px}
+:where(:root[data-ux]) .labs-h button{font-size:17px}
+:where(:root[data-ux]) .labs p{margin:8px 0 4px;font-size:15px}
+:where(:root[data-ux]) .labs-l{gap:12px;padding:8px 12px}
+:where(:root[data-ux]) .labs-l b{font-size:17px}
+:where(:root[data-ux]) .labs-l small{font-size:13px}
+:where(:root[data-ux]) .arrbar{margin:12px 0 0;padding:12px 12px}
+:where(:root[data-ux]) .arr-p,:where(:root[data-ux]) .arr-b{gap:8px}
+@media(max-width:759px){:where(:root[data-ux]) .arrbar{margin-inline:16px}
+}:where(:root[data-ux]) .twload{gap:16px;font-size:22px}
+:where(:root[data-ux]) .twcash{padding:8px 16px}
+:where(:root[data-ux]) .twgoal{gap:12px;padding:8px 8px 8px 12px}
+:where(:root[data-ux]) .twgoal button{font-size:15px}
+:where(:root[data-ux]) .twb1{font-size:20px}
+:where(:root[data-ux]) .twb1.say{padding:8px 12px;font-size:15px}
+:where(:root[data-ux]) .twsay input{font-size:17px;padding:8px 12px}
+:where(:root[data-ux]) .twdots i{margin-right:8px}
+:where(:root[data-ux]) .twppl button,:where(:root[data-ux]) .twbs .twppl button{padding:8px}
+:where(:root[data-ux]) .twppl span{font-size:13px}
+:where(:root[data-ux]) .twact{font-size:20px}
+:where(:root[data-ux]) .twhelp{padding:8px 16px}
+:where(:root[data-ux]) .twpan{padding:16px 16px}
+:where(:root[data-ux]) .twpan header span{font-size:15px}
+:where(:root[data-ux]) .twpan:has(.twlog) .twbs{padding:4px 4px 4px}
+:where(:root[data-ux]) .twlog{gap:8px;margin:12px 0 12px}
+:where(:root[data-ux]) .twm{padding:8px 16px;font-size:17px}
+:where(:root[data-ux]) .twbs .say{gap:12px;padding:8px 12px;font-size:15px}
+:where(:root[data-ux]) .twjt{padding:1px 8px}
+:where(:root[data-ux]) .twbs .twjob{padding:8px 16px}
+:where(:root[data-ux]) .twjob span{font-size:15px}
+:where(:root[data-ux]) .towngo{margin-bottom:16px;padding:12px 20px}
+:where(:root[data-ux]) .towngo span{font-size:15px}
+:where(:root[data-ux]) #ckov{padding:16px}
+:where(:root[data-ux]) .ph-body{padding:12px}
+:where(:root[data-ux]) .ph-main{padding:8px 8px 0}
+:where(:root[data-ux]) .ph-grid button{font-size:12px}
+:where(:root[data-ux]) .ph-grid button i{font-size:22px}
+:where(:root[data-ux]) .ph-hint{padding:8px 12px 12px;font-size:12px}
+:where(:root[data-ux]) .ph-app-h{margin-bottom:12px}
+:where(:root[data-ux]) .ph-app-h b{font-size:17px}
+:where(:root[data-ux]) .ph-back{min-height:44px;padding:2px 12px}
+:where(:root[data-ux]) .ph-row{padding:12px}
+:where(:root[data-ux]) .ph-row button{min-height:44px}
+:where(:root[data-ux]) .idea{padding:8px 40px 8px 12px;margin:8px 0}
+:where(:root[data-ux]) .idea button{min-height:44px}
+:where(:root[data-ux]) .gig{gap:12px;padding:8px 12px}
+:where(:root[data-ux]) .gig .t b{font-size:17px}
+:where(:root[data-ux]) .gig .t small{font-size:13px}
+:where(:root[data-ux]) .gtick{padding:4px 16px}
+:where(:root[data-ux]) .gtick small{font-size:12px}
+:where(:root[data-ux]) .lm{gap:12px}
+:where(:root[data-ux]) .dg-hud{margin-bottom:8px}
+:where(:root[data-ux]) .dg-btns{gap:12px;margin-top:12px}
+:where(:root[data-ux]) .emode button{padding:4px 20px;font-size:17px}
+:where(:root[data-ux]) .eundo .evw{font-size:15px}
+:where(:root[data-ux]) .etools{gap:12px}
+:where(:root[data-ux]) .etools button{padding:12px 8px;font-size:15px}
+:where(:root[data-ux]) .ebrush{gap:8px}
+:where(:root[data-ux]) .ebrush button{font-size:15px}
+:where(:root[data-ux]) .erooms{margin:0 0 12px}
+@media(max-width:560px){:where(:root[data-ux]) .emode button{padding-inline:8px}
+}:where(:root[data-ux]) .epick>b{margin-bottom:8px}
+:where(:root[data-ux]) .eshop{padding:8px 8px}
+:where(:root[data-ux]) .hbl b{font-size:28px}
+:where(:root[data-ux]) .hbc{padding:4px 16px}
+:where(:root[data-ux]) .hba{padding:24px 8px 8px}
+:where(:root[data-ux]) #hbs .hba button{padding:8px 2px}
+:where(:root[data-ux]) .hbv{padding:0 16px 40px}
+:where(:root[data-ux]) .hbv h2,:where(:root[data-ux]) .hbin h2{font-size:22px;margin:16px 0 12px}
+:where(:root[data-ux]) .hbf{padding:12px 0 8px;padding-inline:16px}
+:where(:root[data-ux]) .hbq{padding:0 16px}
+:where(:root[data-ux]) #hbs .hbq input{font-size:17px}
+:where(:root[data-ux]) .hbst{gap:8px}
+:where(:root[data-ux]) #hbs .hbst button{padding:4px 16px;font-size:15px}
+:where(:root[data-ux]) .hbg{gap:20px 12px}
+:where(:root[data-ux]) #hbs .hbi{font-size:15px}
+:where(:root[data-ux]) .hbt{margin-bottom:4px}
+:where(:root[data-ux]) .hbpr s{margin-right:4px}
+:where(:root[data-ux]) .hbd{padding:4px 16px 16px}
+:where(:root[data-ux]) .hbmine{margin:16px 0 24px}
+:where(:root[data-ux]) .hbmine h2{margin:0 0 8px}
+:where(:root[data-ux]) .hbmine p{margin:0 0 8px}
+:where(:root[data-ux]) #hbs .hbdrop{padding:24px 16px}
+:where(:root[data-ux]) .hbdrop b{font-size:17px}
+:where(:root[data-ux]) #hbs.over:after{font-size:28px}
+:where(:root[data-ux]) .hbbad{padding-left:20px}
+:where(:root[data-ux]) .hbbad li{margin:8px 0}
+:where(:root[data-ux]) .hbin{padding:4px 20px 40px}
+:where(:root[data-ux]) .hbin h2{font-size:28px;margin:16px 0 2px}
+:where(:root[data-ux]) .hbin h3{font-size:17px;margin:24px 0 12px}
+:where(:root[data-ux]) .hbmeta{margin:0 0 16px}
+:where(:root[data-ux]) .hbbuy{gap:12px}
+:where(:root[data-ux]) #hbs .hbbuy button{padding:8px 24px}
+:where(:root[data-ux]) .hbmod{gap:12px}
+:where(:root[data-ux]) #hbs .hbmod select{padding:0 12px;margin-left:8px}
+@media(min-width:900px){:where(:root[data-ux]) .hba{padding:32px 12px 12px}
+:where(:root[data-ux]) .hbv{padding:16px 32px 40px}
+:where(:root[data-ux]) .hbf{padding-inline:32px}
+:where(:root[data-ux]) .hbg{gap:24px 20px}
+:where(:root[data-ux]) .hbin{padding:64px 32px}
+}:where(:root[data-ux]) .chg{gap:12px}
+:where(:root[data-ux]) .chl{padding:8px 4px 8px}
+:where(:root[data-ux]) .chopt{gap:12px 20px}
+:where(:root[data-ux]) .nwv em{font-size:13px;padding:4px 8px}
+:where(:root[data-ux]) .nw>p{margin:2px 0 16px}
+:where(:root[data-ux]) .nwv summary{gap:8px 12px}
+:where(:root[data-ux]) .nwv summary:after{margin:0 8px 0 auto}
+:where(:root[data-ux]) .nwv summary b{font-size:22px}
+:where(:root[data-ux]) .nwn{font-size:15px}
+:where(:root[data-ux]) .nwv ul{padding:2px 0 20px;gap:16px}
+:where(:root[data-ux]) .esum{gap:8px 20px;margin-bottom:16px}
+:where(:root[data-ux]) .ebadge{padding:4px 12px}
+:where(:root[data-ux]) .einfo{gap:8px}
+:where(:root[data-ux]) .nileb{gap:16px;padding:16px;margin-bottom:20px}
+:where(:root[data-ux]) .nileb b{font-size:22px}
+:where(:root[data-ux]) #est header{gap:8px 12px}
+:where(:root[data-ux]) .estat{gap:2px 16px;font-size:15px}
+:where(:root[data-ux]) .ecash{padding:4px 12px}
+:where(:root[data-ux]) .ehint{padding:8px 12px}
+:where(:root[data-ux]) .etool{padding:8px 12px max(12px,env(safe-area-inset-bottom));gap:8px}
+:where(:root[data-ux]) .etop{gap:12px}
+:where(:root[data-ux]) .etop b{font-size:20px}
+:where(:root[data-ux]) .etool .eact button{padding-inline:12px}
+:where(:root[data-ux]) .edraw nav,:where(:root[data-ux]) .ecats{gap:8px;padding:8px 12px 8px}
+:where(:root[data-ux]) .edraw nav button,:where(:root[data-ux]) .ecats button{padding:8px 12px}
+:where(:root[data-ux]) .ecats{padding:0 0 8px}
+:where(:root[data-ux]) .ecats button{font-size:15px}
+:where(:root[data-ux]) .ebody{padding:0 12px 12px}
+:where(:root[data-ux]) .eundo .eyd{font-size:15px}
+:where(:root[data-ux]) .eitems{gap:12px}
+:where(:root[data-ux]) .eit{padding:8px}
+:where(:root[data-ux]) .eit span{font-size:15px}
+@media(max-width:560px){:where(:root[data-ux]) #est header{gap:0 12px;padding-block:8px}
+:where(:root[data-ux]) #est .estat{gap:0 8px;font-size:13px}
+:where(:root[data-ux]) #est .emode{margin:8px 0 0}
+}:where(:root[data-ux]) .twpan.chat{padding:12px 16px 12px}
+:where(:root[data-ux]) .twpan.chat header b{font-size:20px}
+:where(:root[data-ux]) .twpan.chat .twlog{margin:8px 0 8px}
+:where(:root[data-ux]) .twpan.chat .twm{padding:8px 12px}
+:where(:root[data-ux]) .twpan.chat .twbs{gap:8px}
+:where(:root[data-ux]) .twchips{gap:8px}
+:where(:root[data-ux]) .twchips button{font-size:15px;padding:4px 16px}
+@media(max-width:759px){:where(:root[data-ux]) .twpan.chat{padding:8px 12px 12px}
+:where(:root[data-ux]) .twpan.chat .twlog{margin:4px 0 8px}
+:where(:root[data-ux]) .twpan.chat .say{font-size:15px;padding:4px 12px}
+:where(:root[data-ux]) .twchips{margin-top:8px}
+:where(:root[data-ux]) .twchips button{padding:4px 12px}
+}:where(:root[data-ux]) body:has(#town .chat) #toast div{font-size:15px;padding:8px 12px}
+@media(max-width:759px) and (max-height:700px){:where(:root[data-ux]) .twpan.chat{padding:8px 12px 8px}
+}:where(:root[data-ux]) #setw header button{padding:8px 20px}
+:where(:root[data-ux]) .sett button{font-size:15px}
+:where(:root[data-ux]) .swr small{font-size:15px}
+@media(min-width:680px){:where(:root[data-ux]) .sett button{padding:4px 16px;font-size:17px}
+}
