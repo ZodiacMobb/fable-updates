@@ -163,7 +163,7 @@ function build0(S,st){const{mesh,mat,rbox,canvasTex}=L;
  // crib if there's a baby
  if(st.kids.some(k=>k.stage===0)){add(cribM(),P.crib[0],P.crib[1]);G.block(P.crib[0],P.crib[1],.55,.32)}
  // people
- const mk=(id,o)=>{let v;if(o.mi!=null&&L.RIG.ready)v=L.makeRigged(o.mi,{kid:o.kid});else v=L.makePerson(o.look,S.opt.pal(),{kid:o.kid});v.root.traverse(m=>{if(m.isMesh&&!(m.material&&m.material.depthWrite===false))m.castShadow=true});
+ const mk=(id,o)=>{let v;if(L.rigOK(o.mi))v=L.makeRigged(o.mi,{kid:o.kid});else v=L.makePerson(o.look,S.opt.pal(),{kid:o.kid});v.root.traverse(m=>{if(m.isMesh&&!(m.material&&m.material.depthWrite===false))m.castShadow=true});
   if(v.rig&&o.kid&&v.rig.B.Head){v.rig.B.Head.scale.setScalar(o.headS||1.25)}
   const C=new T.Group(),Rt=new T.Group();C.add(Rt);Rt.add(v.root);C.scale.setScalar(o.scale||1);S.world.add(C);
   const p={id,v,C,Rt,pos:o.at.slice(),path:[],speed:o.speed||1.1,pose:'idle',face:o.face||0,role:o.role,plan:null,wait:Math.random()*2,t:0,kid:o.kid,stage:o.stage};C.position.set(p.pos[0],0,p.pos[1]);S.people[id]=p;return p};
@@ -666,7 +666,7 @@ const Estate3D={
  /* keep: the same home after undo or a rebuild, so people stay where they are */
  load(st,keep){const S=EST.S;S.st=st;for(const k of['wl','fc','wc'])st[k]=st[k]||{};S.world.clear();S.items.clear();S.sel=null;estMark(S,null);this.shell();for(const it of st.items)estBuildItem(S,it);
   if(keep){for(const p of S.mob)S.world.add(p.C);estGrid(S);estCam(S);return}
-  S.mob=[];const mk=(d,o)=>{L.useMats(null);const v=d.mi!=null&&L.RIG.ready?L.makeRigged(d.mi,{}):L.makePerson(d.look,S.opt.pal(),o.kid?{kid:true}:{});v.root.traverse(m=>{if(m.isMesh&&!(m.material&&m.material.depthWrite===false))m.castShadow=true});const C=new T.Group(),Rt=new T.Group();C.add(Rt);Rt.add(v.root);C.scale.setScalar(o.sc||1);S.world.add(C);S.mob.push(Object.assign({v,C,Rt,pos:[0,0],path:[],face:0,pose:'idle',wait:1,speed:1.1},o))};
+  S.mob=[];const mk=(d,o)=>{L.useMats(null);const v=L.rigOK(d.mi)?L.makeRigged(d.mi,{}):L.makePerson(d.look,S.opt.pal(),o.kid?{kid:true}:{});v.root.traverse(m=>{if(m.isMesh&&!(m.material&&m.material.depthWrite===false))m.castShadow=true});const C=new T.Group(),Rt=new T.Group();C.add(Rt);Rt.add(v.root);C.scale.setScalar(o.sc||1);S.world.add(C);S.mob.push(Object.assign({v,C,Rt,pos:[0,0],path:[],face:0,pose:'idle',wait:1,speed:1.1},o))};
   if(st.me)mk(st.me,{me:1});if(st.partner)mk(st.partner,{pos:[-.8,.6],wait:2,speed:1,adult:1});
   (st.kids||[]).forEach((k,i)=>{if(k.stage>0)mk(k,{kid:1,sc:[0,.64,.88,1.1][k.stage]||1.1,pos:[.4+i*.5,1.2],wait:1+i,speed:[0,.6,1,1.1][k.stage]||1})});
   if(st.pet){L.useMats(EMAT);let a;try{a=makePet(st.pet)}finally{L.useMats(null)}S.world.add(a.root);S.mob.push({a,C:a.root,pos:[.6,.6],path:[],face:0,pose:'idle',wait:2,speed:.95})}
