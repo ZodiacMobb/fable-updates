@@ -1,6 +1,6 @@
 {
- "version": 32,
- "notes": "New characters with 69 realistic hairstyles you can search by name or hair type, plus glasses that fit. In town: 16 shops to walk into, deliveries for every shopkeeper, and neighbors with their own lives and New York attitude.",
+ "version": 33,
+ "notes": "A new opening song, Own the Building. Pick from 18 songs in Settings under Opening music, listen before you choose, or let Surprise me play a different one each time.",
  "files": [
   "index.html",
   "game.js",
@@ -12,9 +12,30 @@
   "firebase-config.js",
   "models.js",
   "three.min.js",
-  "fonts/fonts.css"
+  "fonts/fonts.css",
+  "songs/arcade.js",
+  "songs/corner.js",
+  "songs/crown.js",
+  "songs/curtain.js",
+  "songs/finale.js",
+  "songs/garage.js",
+  "songs/golden.js",
+  "songs/icebox.js",
+  "songs/main.js",
+  "songs/mambo.js",
+  "songs/neon.js",
+  "songs/own.js",
+  "songs/porch.js",
+  "songs/rooftop.js",
+  "songs/sunday.js",
+  "songs/twist.js",
+  "songs/uptown.js"
  ],
  "history": [
+  {
+   "version": 32,
+   "notes": "New characters with 69 realistic hairstyles you can search by name or hair type, plus glasses that fit. In town: 16 shops to walk into, deliveries for every shopkeeper, and neighbors with their own lives and New York attitude."
+  },
   {
    "version": 31,
    "notes": "Walk around town! Tap Go outside on the Life tab, or Walk around town in the main menu. Go into 11 shops, make friends with the neighbors, run errands and find 5 lucky coins every day."
