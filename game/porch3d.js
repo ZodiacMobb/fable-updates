@@ -1,0 +1,28 @@
+/* Porch3D: the rock by the front steps, the little key box under it, and a key that really turns in the door.
+   It stands on the street from web/home3d.js, whichever house front that is. */
+(function(root){'use strict';
+const PI=Math.PI,e2=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},AT=[2.25,2.75],HOLE=[.55,1.24,.27];let P=null;
+function key(T){const m=new T.MeshStandardMaterial({color:new T.Color('#d8a63c').convertSRGBToLinear(),metalness:.75,roughness:.28}),g=new T.Group(),a=(q,x,y,z)=>{const o=new T.Mesh(q,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+ /* the bow at the back, the shaft along +z's opposite so it points into the door */a(new T.TorusGeometry(.036,.011,12,28),0,0,.075);a(new T.CylinderGeometry(.009,.009,.1,14),0,0,-.012).rotation.x=PI/2;a(new T.CylinderGeometry(.014,.014,.012,14),0,0,.032).rotation.x=PI/2;for(const[z,h]of[[-.055,.026],[-.04,.018],[-.027,.024]])a(new T.BoxGeometry(.007,h,.008),0,-.006-h/2,z);return g}
+const Porch={AT,
+ near(S){const q=S.P;return P&&P.S===S&&P.rock&&!S.room?Math.hypot(q.x-AT[0],q.z-AT[1])<1.25:false},
+ door(S){const q=S.P;return !S.room&&Math.abs(q.x)<1.25&&q.z<3.1},
+ build(S,o={}){Porch.clear();const T=root.THREE,g=new T.Group(),col=(c,k)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),roughness:.92},k));P={S,g,rock:null,up:0,to:0,key:null,seq:null,lid:null};S.sc.add(g);if(o.rock===false)return;
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const c=cv.getContext('2d');c.fillStyle='#a9a39a';c.fillRect(0,0,256,256);const H=i=>{const v=Math.sin(i*127.1)*43758.5453;return v-Math.floor(v)};for(let i=0;i<900;i++){c.fillStyle=['rgba(70,64,62,.16)','rgba(236,230,220,.2)','rgba(110,124,86,.13)'][i%3];c.beginPath();c.ellipse(H(i)*256,H(i+.5)*256,1+H(i+.2)*7,1+H(i+.7)*4,H(i+.1)*6,0,7);c.fill()}const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.wrapS=tx.wrapT=T.RepeatWrapping;
+  const stone=(r,s)=>{const q=new T.IcosahedronGeometry(r,4),p=q.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize(),k=1+.11*Math.sin(n.x*4.1+s)+.08*Math.sin(n.y*5.3+s*2)+.07*Math.sin(n.z*6.1+s*3)+.025*Math.sin(n.x*17+n.z*13+s);v.copy(n).multiplyScalar(r*k);v.y*=.62;if(v.y<-r*.2)v.y=-r*.2;p.setXYZ(i,v.x*1.2,v.y+r*.2,v.z)}q.computeVertexNormals();const m=new T.Mesh(q,new T.MeshStandardMaterial({map:tx,roughness:.95}));m.castShadow=m.receiveShadow=true;return m};
+  g.position.set(AT[0],.02,AT[1]);/* bare soil where the rock sits */const so=new T.Mesh(new T.CircleGeometry(.3,28),col('#5f4632'));so.rotation.x=-PI/2;so.position.y=.012;so.scale.y=.8;so.receiveShadow=true;g.add(so);
+  const pv=new T.Group();pv.position.set(.26,.01,-.02);g.add(pv);const m=stone(.245,2.1);m.position.x=-.26;m.rotation.y=.6;pv.add(m);P.rock=pv;for(const[x,z,r,s]of[[-.38,.14,.075,5],[-.3,.29,.05,8],[.42,.2,.06,11]]){const q=stone(r,s);q.position.set(x,.008,z);g.add(q)}
+  const bx=new T.Group();bx.position.set(0,.02,0);g.add(bx);const st=col('#4a5058',{metalness:.55,roughness:.42}),b=(w,h,d,k,x,y,z,p=bx)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),k);q.position.set(x,y,z);q.castShadow=true;p.add(q);return q};b(.17,.045,.12,st,0,.024,0);b(.15,.006,.1,col('#8a2f3a'),0,.048,0);const ld=new T.Group();ld.position.set(0,.05,-.06);bx.add(ld);b(.172,.014,.122,st,0,.007,.061,ld);for(let i=0;i<6;i++){const q=new T.Mesh(new T.CylinderGeometry(.011,.011,.016,14),col('#d8dde2',{metalness:.6,roughness:.3}));q.rotation.z=PI/2;q.position.set(-.052+i*.021,.016,.075);ld.add(q)}bx.visible=false;P.box=bx;P.lid=ld;
+  const k=key(T);k.position.set(0,.058,0);k.rotation.set(0,PI/2,0);k.scale.setScalar(1.05);bx.add(k);P.bk=k},
+ lift(on){if(P)P.to=on?1:0},isUp:()=>!!P&&P.up>.9,
+ /* the key goes to the door, turns, and the door swings open. from: 'rock' or 'hand' */
+ use(from,cue,done){if(!P||P.seq)return;const S=P.S,T=root.THREE,k=key(T),q=S.P;k.scale.setScalar(1.35);if(from==='rock'&&P.box){P.open=1;k.position.set(AT[0],.1,AT[1]);if(P.bk)P.bk.visible=false}else k.position.set(q.x+.2,q.y+1.05,q.z-.25);S.sc.add(k);P.key=k;P.seq={t:0,a:k.position.toArray(),r:from==='rock'?0:.3,cue:cue||(()=>{}),done,n:0}},
+ busy:()=>!!P&&!!P.seq,
+ step(S,dt){if(!P||P.S!==S)return;const rm=S.rm;P.up+=(P.to-P.up)*(rm?1:1-Math.exp(-dt*6));if(P.rock){P.rock.rotation.z=-1.9*e2(P.up);P.rock.position.y=.01+.1*Math.sin(PI*Math.min(1,P.up));P.box.visible=P.up>.02;P.lid.rotation.x+=((P.open?-1.9:0)-P.lid.rotation.x)*(rm?1:1-Math.exp(-dt*7))}
+  const s=P.seq;if(!s)return;s.t+=dt;const t=s.t-s.r,k=P.key,fly=e2((t-.35)/1.1),turn=e2((t-1.7)/.35),op=e2((t-2.25)/.9);k.position.set(s.a[0]+(HOLE[0]-s.a[0])*fly,s.a[1]+(HOLE[1]-s.a[1])*fly+.35*Math.sin(PI*fly),s.a[2]+(HOLE[2]+.1*(1-e2((t-1.35)/.3))-s.a[2])*fly);k.rotation.set(-.6*(1-fly),(1-fly)*2.4,-PI/2*turn);
+  if(s.n===0&&t>1.4){s.n=1;s.cue('in')}if(s.n===1&&t>1.75){s.n=2;s.cue('turn')}if(s.n===2&&t>2.2){s.n=3;s.cue('open')}k.visible=op<.06;if(S.door)S.door.rotation.y=-1.75*op;if(S.hl)S.hl.intensity=1.3*op;if(t>3.3){P.seq=null;S.sc.remove(k);P.key=null;if(s.done)s.done()}},
+ /* the camera leans in for the rock and the lock */
+ look(S){if(!P||P.S!==S)return null;if(P.seq)return P.seq.t<.7&&P.seq.r===0&&P.box?{p:[AT[0]+.55,1.25,AT[1]+1.5],l:[AT[0]-.1,.12,AT[1]]}:{p:S.cam.aspect<1?[1.05,1.75,4.2]:[.85,1.6,2.75],l:[.12,1.3,0]};if(P.to)return{p:S.cam.aspect<1?[AT[0]+.15,1.35,AT[1]+1.35]:[AT[0]+.3,1.05,AT[1]+1.2],l:[AT[0]+.05,S.cam.aspect<1?-.12:-.02,AT[1]]};return null},
+ has:S=>!!P&&P.S===S,clear(){if(P){P.S.sc&&P.S.sc.remove(P.g);if(P.key)P.S.sc.remove(P.key);P=null}}};
+root.Porch3D=Porch;
+})(window);

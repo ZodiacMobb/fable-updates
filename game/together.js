@@ -29,7 +29,7 @@ function feed(m,d,now,age){const fresh=age<GONE,was=m.on;m.on=fresh&&!!d.s;m.age
  return m}
 function play(m,now,dt){if(!m.set||m.off==null)return;const T=now-m.off-LAG,Q=m.Q;while(Q.length>2&&Q[1][0]<=T)Q.shift();let x=m.x,z=m.z,f=m.f;
  if(Q.length){const a=Q[0],b=Q[1];if(b&&T>a[0]){const k=Math.min(1,(T-a[0])/Math.max(1,b[0]-a[0]));if(Math.hypot(b[1]-a[1],b[2]-a[2])>7){x=k<1?a[1]:b[1];z=k<1?a[2]:b[2];f=b[3]}else{x=a[1]+(b[1]-a[1])*k;z=a[2]+(b[2]-a[2])*k;f=a[3]+Math.atan2(Math.sin(b[3]-a[3]),Math.cos(b[3]-a[3]))*k}}else{x=a[1];z=a[2];f=a[3]}}
- const far=Math.hypot(x-m.x,z-m.z)>4,e=dt>0&&!far?1-Math.exp(-dt*12):1,ox=m.x,oz=m.z;m.x+=(x-m.x)*e;m.z+=(z-m.z)*e;m.f+=Math.atan2(Math.sin(f-m.f),Math.cos(f-m.f))*(dt>0?1-Math.exp(-dt*10):1);
+ const far=Math.hypot(x-m.x,z-m.z)>4;let e=dt>0&&!far?1-Math.exp(-dt*12):1;/* after a slow note they catch up at a brisk walk (or half again their own pace), never a sprint */if(dt>0&&!far){const a=Q[0],b=Q[1],own=a&&b?Math.hypot(b[1]-a[1],b[2]-a[2])/Math.max(.05,(b[0]-a[0])/1000):0,top=Math.max(4.8,own*1.5)*dt,g=Math.hypot(x-m.x,z-m.z)*e;if(g>top)e*=top/g}const ox=m.x,oz=m.z;m.x+=(x-m.x)*e;m.z+=(z-m.z)*e;m.f+=Math.atan2(Math.sin(f-m.f),Math.cos(f-m.f))*(dt>0?1-Math.exp(-dt*10):1);
  if(dt>0){const v=far?0:Math.hypot(m.x-ox,m.z-oz)/dt;m.sp+=(v-m.sp)*(1-Math.exp(-dt*9))}}
 /* your own steps, noted down as you go: straight, steady walking needs few points */
 function Me(){return{B:[],l:null,q:0,ci:0,ei:0,c:'',e:'',to:'',k:'',dirty:true,sent:0,s:''}}

@@ -1,6 +1,6 @@
 {
- "version": 44,
- "notes": "Two phones: eleven phones modelled in 3D, a Swing that flips open to a keyboard, pick two free and buy the rest, calls on the Hustle tab, Dust Off, first person on the street, and money is now Fabs and Legends.",
+ "version": 47,
+ "notes": "Build your own house on an empty lot, a new look for every window and speech box, neighbors who commute across the city, friends you can invite over, and house keys you can lend.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -15,6 +15,7 @@
   "assets/kids/patka.glb",
   "assets/kids/puffs.glb",
   "assets/kids/sweep.glb",
+  "atlas.js",
   "chapters-ai.js",
   "closet3d.js",
   "diner3d.js",
@@ -26,13 +27,17 @@
   "hands3d.js",
   "home3d.js",
   "homes.js",
+  "keys.js",
   "lifesim.js",
+  "lot3d.js",
+  "lots.js",
   "made3d.js",
   "models.js",
   "news/block37.jpg",
   "news/boards.jpg",
   "news/boro37.jpg",
   "news/cars37.jpg",
+  "news/city47.jpg",
   "news/come43.jpg",
   "news/deliver.jpg",
   "news/drive39.jpg",
@@ -43,9 +48,12 @@
   "news/fx.jpg",
   "news/hair.jpg",
   "news/home41.jpg",
+  "news/house47.jpg",
+  "news/key47.jpg",
   "news/leap.jpg",
   "news/life37.jpg",
   "news/live43.jpg",
+  "news/look47.jpg",
   "news/looks.jpg",
   "news/made39.jpg",
   "news/mods42.jpg",
@@ -71,7 +79,9 @@
   "news/yard.jpg",
   "pets.js",
   "phones3d.js",
+  "porch3d.js",
   "pose3d.js",
+  "ride3d.js",
   "rooms3d.js",
   "scenes3d.js",
   "simlife.js",
@@ -131,6 +141,8 @@
   "ux/marc.woff2",
   "ux/misprint-tall.jpg",
   "ux/misprint-wide.jpg",
+  "ux/mix-wide.jpg",
+  "ux/mix.css",
   "ux/moon-tall.jpg",
   "ux/moon-wide.jpg",
   "ux/mysq.woff2",
@@ -163,6 +175,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 44,
+   "notes": "Two phones: eleven phones modelled in 3D, a Swing that flips open to a keyboard, pick two free and buy the rest, calls on the Hustle tab, Dust Off, first person on the street, and money is now Fabs and Legends."
+  },
   {
    "version": 43,
    "notes": "Meet friends live on your street, go to them or invite them over, and pick a FableTag only you can have."

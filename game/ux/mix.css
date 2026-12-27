@@ -1,0 +1,80 @@
+/* The house look (data-ux="mix"), made from the interface dice: tools/ui-dice/DICE.md.
+   Paper goods on a cutting mat. Windows are notes that unfold, with a different paper for each kind of message. Speech has a title card and
+   hammered corners. Answers are packets in a tray, colored by feeling, kind ones on top. Words clack in, and the box shakes when someone is upset. */
+:root[data-ux=mix]{color-scheme:light;--D:'UX Paper',serif;--bg:#d6e6dc;--dot:#a9c8b8;--paper:#fdfcf5;--ink:#1d2438;--mut:#545c70;--line:#cfd6d2;--plum:#143c3d;--gold:#cf3f27;--teal:#12655c;--red:#b3301b;--gem:#3b4db3;--sf:#fdfcf5;--sft:#1d2438;--gt:#fff;--r:4px;
+ --kind:#d6486b;--fun:#e08a00;--curi:#2f6fd0;--bold:#7a3fc4;--real:#12806e;--calm:#5b7286}
+[data-ux=mix] body{background:#d6e6dc linear-gradient(#b9d4c6 1px,#0000 1px) 0 0/24px 24px;background-image:linear-gradient(#b9d4c6 1px,#0000 1px),linear-gradient(90deg,#b9d4c6 1px,#0000 1px),linear-gradient(#9cc2b0 1px,#0000 1px),linear-gradient(90deg,#9cc2b0 1px,#0000 1px);background-size:24px 24px,24px 24px,120px 120px,120px 120px}
+[data-ux=mix] #pxbg{display:none}
+/* ----- printed labels: flat ink, a thin rule inside the edge, two small triangles pointing at the thing to do next ----- */
+:where(:root[data-ux=mix]) button{border:0;border-radius:4px;box-shadow:inset 0 0 0 3px var(--c,var(--gold)),inset 0 0 0 4px #fff7,0 2px 4px #1d243833;transition:transform .12s,box-shadow .12s,background-color .12s}
+:where(:root[data-ux=mix]) button.ghost{--c:#fdfcf5;color:#1d2438;box-shadow:inset 0 0 0 1.5px #1d2438,0 2px 3px #1d243826}
+:where(:root[data-ux=mix]) button.ghost.on{--c:#1d2438;color:#fdfcf5}
+:where(:root[data-ux=mix]) button:active:not(:disabled){transform:translateY(2px) scale(.985);box-shadow:inset 0 0 0 3px var(--c,var(--gold)),inset 0 0 0 4px #fff7}
+[data-ux=mix] :is(.mbtns,.ebtn,.lotc) button:is(.gold,:only-child):not(.ghost):not(:disabled){position:relative;padding-inline:28px}
+[data-ux=mix] :is(.mbtns,.ebtn,.lotc) button:is(.gold,:only-child):not(.ghost):not(:disabled):before,[data-ux=mix] :is(.mbtns,.ebtn,.lotc) button:is(.gold,:only-child):not(.ghost):not(:disabled):after{content:'';position:absolute;top:50%;left:12px;border:5px solid #0000;border-left:7px solid;border-right:0;transform:translateY(-50%);transition:translate .16s}
+[data-ux=mix] :is(.mbtns,.ebtn,.lotc) button:is(.gold,:only-child):not(.ghost):not(:disabled):after{left:auto;right:12px;border:5px solid #0000;border-right:7px solid;border-left:0}
+[data-ux=mix] :is(.mbtns,.ebtn,.lotc) button:is(:hover,:focus-visible):before{translate:4px 0}[data-ux=mix] :is(.mbtns,.ebtn,.lotc) button:is(:hover,:focus-visible):after{translate:-4px 0}
+/* ----- cards: paper on the mat ----- */
+[data-ux=mix] :is(.card,.listing,.eprop,.lotc){border:0;border-radius:3px;box-shadow:0 1px 0 #fff inset,0 1px 2px #1d243840,0 8px 18px -10px #1d243866}
+[data-ux=mix] :is(.up,.task){border:0;border-radius:3px;padding-left:28px;box-shadow:0 1px 2px #1d243840,0 6px 14px -9px #1d243855;background:radial-gradient(circle at 20px 6px,#d6e6dc 0 2.5px,#0000 3px) 0 0/40px 12px repeat-y,linear-gradient(90deg,var(--pk,#2f6fd0) 0 14px,#0000 14px),var(--paper)}
+[data-ux=mix] :is(.up,.task):nth-child(5n+2){--pk:#e08a00}[data-ux=mix] :is(.up,.task):nth-child(5n+3){--pk:#12806e}[data-ux=mix] :is(.up,.task):nth-child(5n+4){--pk:#d6486b}[data-ux=mix] :is(.up,.task):nth-child(5n){--pk:#7a3fc4}
+[data-ux=mix] .rib{font-size:30px!important;color:#143c3d;letter-spacing:0}[data-ux=mix] h2,[data-ux=mix] h3,[data-ux=mix] .up b{letter-spacing:0}
+[data-ux=mix] #hud{background:#143c3d linear-gradient(90deg,#ffffff12 1px,#0000 1px) 0 0/24px 100%;--ink:#f3f7ee}[data-ux=mix] #tabs{background:#143c3d;--ttx:#cfe3d8;--ton:#ffd36b}
+[data-ux=mix] #tabs button{box-shadow:none}[data-ux=mix] #tabs button.on{background:none;box-shadow:inset 0 4px 0 #ffd36b}
+[data-ux=mix] .hbtn{background:#ffffff1c;box-shadow:none;color:#fff}[data-ux=mix] #lvb{background:#cf3f27;border-color:#143c3d}
+[data-ux=mix] :is(.xpb,.meter){background:#0003}[data-ux=mix] .xpb i{background:#ffd36b}
+/* ----- windows: one sheet, folded in three, that opens as it arrives ----- */
+[data-ux=mix] #modal{background:#0f2526c7;perspective:1100px}
+[data-ux=mix] .mbox{--e:0px;border:0;border-radius:2px;box-shadow:none;color:var(--ink);padding:28px 24px 28px;transform-origin:50% 0;animation:mxOpen .42s cubic-bezier(.2,.9,.3,1.08);
+ background:linear-gradient(#0000 calc(33.3% - 9px),#1d24380f 33.3%,#fff9 33.4%,#0000 calc(33.3% + 10px)),linear-gradient(#0000 calc(66.6% - 9px),#1d24380f 66.6%,#fff9 66.7%,#0000 calc(66.6% + 10px)),var(--paper)}
+@keyframes mxOpen{0%{transform:rotateX(-78deg) scaleY(.36);opacity:0}45%{opacity:1}70%{transform:rotateX(9deg) scaleY(1.02)}100%{transform:none}}
+[data-ux=mix] .mbox h2{font-size:28px;line-height:1.12;cursor:grab;touch-action:none;margin-top:0}[data-ux=mix] .mbox.held{transition:none}[data-ux=mix] .mbox.held h2{cursor:grabbing}
+[data-ux=mix] .mbtns{margin-top:20px}[data-ux=mix] .mbtns button:first-child{animation:mxSlam .3s .26s cubic-bezier(.2,1.4,.4,1) backwards}@keyframes mxSlam{0%{transform:scale(1.7) rotate(-4deg);opacity:0}60%{opacity:1}100%{transform:none}}
+/* money: a till receipt with a torn edge */
+[data-ux=mix] .mbox.p-till{max-width:400px;font-variant-numeric:tabular-nums;padding:30px 28px 40px;background:repeating-linear-gradient(90deg,#1d243859 0 7px,#0000 7px 12px) 24px 84px/calc(100% - 48px) 0 no-repeat,linear-gradient(90deg,#1d243812,#0000 8% 92%,#1d243812),#fffef9;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/14px 51% repeat-x,linear-gradient(#000 0 0) top/100% 50% no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/14px 51% repeat-x,linear-gradient(#000 0 0) top/100% 50% no-repeat}
+[data-ux=mix] .mbox.p-till .big{border-block:2px dashed #1d243859;padding:12px 0;color:var(--ink);font-size:36px}
+/* places: a postcard with a striped edge and a stamp */
+[data-ux=mix] .mbox.p-post{padding:36px 32px 32px;border:10px solid;border-image:repeating-linear-gradient(-45deg,#cf3f27 0 12px,#fdfcf5 12px 24px,#3b4db3 24px 36px,#fdfcf5 36px 48px) 10;text-align:left;max-width:520px}
+[data-ux=mix] .mbox.p-post:before{content:'';float:right;margin:-12px -8px 10px 46px;width:58px;height:66px;background:radial-gradient(circle at 70% 24%,#ffd36b 0 7px,#0000 8px),linear-gradient(#0000 62%,#12655c 62%),linear-gradient(#8fd0e0,#fbe3c0 62%);outline:5px dotted #fdfcf5;outline-offset:-3px;box-shadow:0 1px 4px #1d243855;rotate:4deg}
+[data-ux=mix] .mbox.p-post:after{content:'';position:absolute;right:62px;top:26px;width:52px;height:52px;border-radius:50%;border:2px solid #1d243859;background:repeating-linear-gradient(-14deg,#0000 0 5px,#1d243833 5px 6.5px);pointer-events:none;rotate:-12deg}
+[data-ux=mix] .mbox.p-post .mbtns{justify-content:flex-start}
+/* good news: a ticket */
+[data-ux=mix] .mbox.p-win{--paper:#ffd97a;--line:#d9a93a;padding-inline:44px;-webkit-mask:radial-gradient(circle at 0 12px,#0000 6px,#000 6.5px) 0 0/51% 24px repeat-y,radial-gradient(circle at 100% 12px,#0000 6px,#000 6.5px) 100% 0/51% 24px repeat-y;mask:radial-gradient(circle at 0 12px,#0000 6px,#000 6.5px) 0 0/51% 24px repeat-y,radial-gradient(circle at 100% 12px,#0000 6px,#000 6.5px) 100% 0/51% 24px repeat-y}
+[data-ux=mix] .mbox.p-win .mut{color:#5d4313}[data-ux=mix] .mbox.p-win .big{color:#a32a14}
+/* questions: ruled notepaper with a margin line */
+[data-ux=mix] .mbox.p-note{background:linear-gradient(90deg,#0000 33px,#e58a9a 33px 34.5px,#0000 34.5px),repeating-linear-gradient(#0000 0 27px,#bcd0e6 27px 28px),#fdfcf5;padding:28px 28px 28px 52px;text-align:left}[data-ux=mix] .mbox.p-note .mbtns{justify-content:flex-start}
+[data-ux=mix] #toast div{border-radius:2px;box-shadow:0 1px 2px #1d243866,0 8px 18px -8px #1d2438aa;background:radial-gradient(circle at 14px 6px,#143c3d55 0 2px,#0000 2.5px) 0 0/28px 12px repeat-y,var(--paper);padding-left:32px;border-left:8px solid var(--gold);animation:mxTear .3s cubic-bezier(.2,1.2,.4,1)}@keyframes mxTear{from{translate:0 -18px;rotate:-3deg;opacity:0}}
+/* ----- speech ----- */
+[data-ux=mix] .twpan{border:0;border-radius:6px;padding-top:18px;box-shadow:0 14px 30px -14px #0d1c1ecc;background:var(--sf)}
+[data-ux=mix] .twpan:not(:has(.twppl,.twjob)){--pl:linear-gradient(135deg,#dfe3e6,#9aa3ab 60%,#7c868f);
+ background:radial-gradient(circle at 9px 9px,#3f464e 0 2px,#fff 2.4px 2.9px,#0000 3.3px) 0 0/22px 22px no-repeat,radial-gradient(circle at calc(100% - 9px) 9px,#3f464e 0 2px,#fff 2.4px 2.9px,#0000 3.3px) 100% 0/22px 22px no-repeat,linear-gradient(135deg,#c9d0d5 0 13px,#8b959d 14px 15px,#0000 15.5px) 0 0/24px 24px no-repeat,linear-gradient(225deg,#c9d0d5 0 13px,#8b959d 14px 15px,#0000 15.5px) 100% 0/24px 24px no-repeat,linear-gradient(90deg,var(--md,#ffd36b) var(--mp,50%),#1d243822 0) 0 100%/100% 6px no-repeat,var(--sf)}
+[data-ux=mix] .twpan header{justify-content:flex-start;padding-left:20px;touch-action:none;cursor:grab}[data-ux=mix] .twpan header b{background:#1d2438;color:#fdfcf5;font-size:22px;line-height:1.1;padding:6px 16px 7px;box-shadow:inset 0 0 0 2px #1d2438,inset 0 0 0 3px #fdfcf588;border-radius:2px;animation:mxCard .34s cubic-bezier(.2,1,.3,1)}@keyframes mxCard{from{clip-path:inset(0 50%);opacity:.4}to{clip-path:inset(0)}}
+[data-ux=mix] .twpan.typed header b{animation:none}[data-ux=mix] .twpan header span{color:var(--mut)}
+[data-ux=mix] .twpan .twlog .twm{background:none;border:0;border-radius:0;box-shadow:none;color:var(--sft);max-width:100%;padding:4px 4px 4px 20px;font-weight:500}[data-ux=mix] .twpan .twlog .twm.new{font-weight:600}[data-ux=mix] .twpan .twlog .twm:not(.new):not(.me){color:var(--mut)}
+[data-ux=mix] .twpan .twlog .twm.me{align-self:stretch;margin:0;text-align:left;color:#2f4fa0;font-style:italic;padding-left:20px}[data-ux=mix] .twm.me:before{content:'You: ';font-style:normal;font-weight:700}
+[data-ux=mix] .twm .rest{color:transparent}[data-ux=mix] .twm.new:not(.me):not(.busy):after{content:'';display:inline-block;margin-left:8px;border:5px solid #0000;border-top:7px solid #cf3f27;border-bottom:0;animation:mxBob .9s infinite alternate ease-in-out}@keyframes mxBob{to{translate:0 4px}}
+[data-ux=mix] .twpan.upset{animation:mxUp .42s}@keyframes mxUp{20%{translate:-7px 1px}40%{translate:6px -1px}60%{translate:-4px}80%{translate:3px}}
+/* answers: packets in a tray */
+[data-ux=mix] .twpan .say{--m:var(--calm);position:relative;display:grid!important;grid-template-columns:78px minmax(0,1fr)!important;gap:0 12px;align-items:center;text-align:left;background:#fff;color:var(--sft);border:0;border-radius:2px;box-shadow:0 0 0 1px #1d243833,0 2px 3px #1d243822;padding:0 34px 0 0!important;overflow:hidden;font-weight:600}
+[data-ux=mix] .twpan .say>i{align-self:stretch;display:grid;place-items:center;margin:0!important;padding:0 4px;background:radial-gradient(circle at 100% 5px,#fff 0 2px,#0000 2.5px) 0 0/100% 10px repeat-y,var(--m);color:#fff;font:700 13px/1.1 var(--bf);opacity:1}
+[data-ux=mix] .twpan .say span{padding:6px 0}[data-ux=mix] .twpan .say:after{content:'';position:absolute;right:9px;top:50%;width:18px;height:18px;translate:0 -50%;background:var(--m);-webkit-mask:var(--dd) 50%/contain no-repeat;mask:var(--dd) 50%/contain no-repeat;opacity:.7;transition:rotate .15s,scale .15s}
+[data-ux=mix] .twpan .say:is(:hover,:focus-visible){background:color-mix(in srgb,var(--m) 13%,#fff);box-shadow:0 0 0 2px var(--m)}[data-ux=mix] .twpan .say:is(:hover,:focus-visible):after{rotate:-14deg;scale:1.35;opacity:1}
+[data-ux=mix] .twpan .say:active{translate:6px 0;transform:none}
+[data-ux=mix] .say{--dd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M3 8q4-5 9 0t9 0M3 16q4-5 9 0t9 0'/%3E%3C/svg%3E")}
+[data-ux=mix] .say[data-m=kind]{--m:var(--kind);--dd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linejoin='round'%3E%3Cpath d='M12 20C4 14 2 10 4 6.5 6.5 3.5 11 4.5 12 9c1-4.5 6-5.5 8-2 2 4-1 8-8 13z'/%3E%3C/svg%3E")}
+[data-ux=mix] .say[data-m=fun]{--m:#a85f00;--dd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3'/%3E%3C/svg%3E")}
+[data-ux=mix] .say[data-m=curi]{--m:var(--curi);--dd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 8c0-6 10-6 10 0 0 4-5 3.5-5 8M12 21v.1'/%3E%3C/svg%3E")}
+[data-ux=mix] .say[data-m=bold]{--m:var(--bold);--dd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linejoin='round'%3E%3Cpath d='M13 2 5 13h6l-1 9 9-12h-6z'/%3E%3C/svg%3E")}
+[data-ux=mix] .say[data-m=real]{--m:var(--real);--dd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 6L20 5'/%3E%3C/svg%3E")}
+[data-ux=mix] .twsay input{border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none}
+/* bubbles over people: a torn strip with a tail */
+[data-ux=mix] .twb1.say{display:block!important;border:0;border-radius:2px;background:var(--sf);box-shadow:none;filter:drop-shadow(0 2px 2px #1d243866);padding:6px 12px 8px!important;overflow:visible;clip-path:polygon(0 3px,22% 0,55% 2px,100% 0,calc(100% - 2px) 60%,100% calc(100% - 9px),26px calc(100% - 7px),16px 100%,14px calc(100% - 8px),2px calc(100% - 7px));padding-bottom:14px!important}[data-ux=mix] .twb1.say:after{content:none}
+/* the diner and home screens */
+[data-ux=mix] .seat .lab{box-shadow:0 1px 3px #1d243866}[data-ux=mix] #est header{border:0}[data-ux=mix] #est :is(.eundo,.eview) button{box-shadow:0 1px 4px #1d243866}[data-ux=mix] :is(.etool,.edraw){border-top:0;box-shadow:0 -1px 0 #1d243833}
+[data-ux=mix] .etools button{border:0;box-shadow:0 0 0 1px #1d243833,0 2px 3px #1d243822;background:#fff}[data-ux=mix] .etools button.on{background:#1d2438;color:#fdfcf5}
+[data-ux=mix] :is(.mbox,.eprop,.card) :focus-visible,[data-ux=mix] .say:focus-visible{outline:3px solid #3b4db3;outline-offset:2px}
+@media(max-width:480px){[data-ux=mix] .mbox{padding:24px 16px}[data-ux=mix] .mbox.p-post{padding:24px 16px}[data-ux=mix] .mbox.p-win{padding-inline:28px}[data-ux=mix] .mbox.p-note{padding:24px 16px 24px 48px}[data-ux=mix] .twpan .say{grid-template-columns:68px minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){[data-ux=mix] :is(.mbox,.mbtns button,.twpan,.twpan header b,.twm:after,#toast div){animation:none!important}}
+[data-ux=mix] .mm .mmplay{font:400 30px/1 var(--D)}
+[data-ux=mix] :is(.eyd,.nookcap,.emode button.on){color:#fff}
+[data-ux=mix] :is(.nwi,.nwc,.nwf){background:#eaf2ec}

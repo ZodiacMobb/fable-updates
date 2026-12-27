@@ -870,6 +870,13 @@ body:has(#town) #toast{bottom:auto;z-index:41}
 .twar{position:absolute;left:0;top:0;z-index:3;opacity:0;color:#ffd34a;filter:drop-shadow(0 1px 3px #000a);transition:opacity .25s;pointer-events:none}.twar.on{opacity:.95}
 .twsub{position:absolute;left:0;right:0;bottom:max(9%,24px);margin:0 auto;width:fit-content;max-width:min(620px,calc(100% - 48px));text-align:center;font:800 17px/1.35 var(--bf,Nunito),system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000c,0 0 12px #0009;opacity:0;pointer-events:none}.twsub b{color:#ffe08a}@media(pointer:coarse),(max-width:640px){.twsub{bottom:27%}}.twsub.on{animation:twsb 5.2s both}@keyframes twsb{0%{opacity:0;translate:0 6px}7%,82%{opacity:1;translate:0}100%{opacity:0}}
 .twclk{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:99px;background:#1b1430b3;color:#fff;font:800 17px/1.4 var(--bf,Nunito),system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}.twclk.low{background:#b3261e}
+.cine>:is(.twbub,.hudb,.huddr,.twar,.twact,.twjoy,.twnxt,.twclk,.twvo,.twdrv){display:none!important}#town .twskip{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));z-index:5;min-height:44px;padding:8px 20px}
+.cine::before,.cine::after{content:"";position:absolute;left:0;right:0;height:clamp(28px,7vh,64px);background:#0c0710;z-index:3;pointer-events:none;animation:cineb .5s ease-out}.cine::before{top:0}.cine::after{bottom:0}@keyframes cineb{from{height:0}}.cine .twsub{z-index:4}.cine .twskip{top:calc(clamp(28px,7vh,64px) + 12px)!important}
+.twmp{font-weight:800;font-variant-numeric:tabular-nums}.twmf{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:2px 20px;margin:4px 0 8px}.twmf div{display:grid}.twmf dt{font-size:13px;opacity:.75}.twmf dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.lotg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.lotc{background:var(--paper);border:3px solid var(--o);border-radius:18px;padding:12px;display:grid;gap:8px;align-content:start}.lotc svg{width:100%;height:96px;display:block}.lotc small{color:var(--mut);font-weight:700}.estamp svg{width:74px;height:62px}#est .estamp button{width:112px}.eprop .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.fdr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.fdr select,.fdr input{min-height:44px}.fdc{font:800 20px/1 var(--bf,Nunito),system-ui,sans-serif;letter-spacing:.18em;width:9.2em;text-align:center;font-variant-numeric:tabular-nums}.fdk{display:flex;gap:8px}.fdk{width:100%}.fdk input{flex:1.5;min-width:0;min-height:48px;padding:0 6px;font:800 20px/1 var(--bf,Nunito),system-ui,sans-serif;letter-spacing:.16em;text-align:center;font-variant-numeric:tabular-nums}.fdk button{flex:1}
+.twflash{position:absolute;inset:0;background:#fff;z-index:6;pointer-events:none;animation:twfl .5s ease-out both}@keyframes twfl{from{opacity:.9}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cine::before,.cine::after{animation:none}.twflash{display:none}}
 #town:not(.on) :is(.hudb,.huddr,.twclk,.twar,.twsub),.talk>:is(.hudb,.huddr,.twar,.twsub,.twclk,.wk-min,.wk-act,.wk-tk,.wk-joy,.wk-carry){display:none}body:has(#town) #toast{top:14px}
 .wk-min{position:absolute;top:14px;right:12px;display:flex;gap:4px;pointer-events:none!important}.wk-min i{display:block;width:32px;height:32px;filter:drop-shadow(0 1px 2px #0007);opacity:.9}.wk-min i svg{width:32px;height:32px}.wk-min .wait{opacity:.65}
 #wkhud .huddr .wk-tix{position:static;max-width:none}#wkhud.open .wk-min{visibility:hidden}#wkhud:not(.open)>.huddr{pointer-events:none}.huddr .wk-t{background:#ffffff1f;border:0;color:#fff;box-shadow:none}
@@ -969,7 +976,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 @media(min-width:820px){.twmap{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}.twmap header{grid-column:1/-1}.twmc{grid-column:2;grid-row:2;max-height:none}}
 #town .hudr{grid-template-columns:1fr 1fr}#town .hudr [data-tw=map]{grid-column:1/-1;order:-1}@media(prefers-reduced-motion:reduce){.twvo.on{animation-timing-function:step-end}}
 .twpan.scnq .twbs button{text-align:left;min-height:52px}.twpan.scnq .twbs small{display:block;font-weight:600;opacity:.82}
-</style><link rel="stylesheet" href="ux/tokens.css"><link rel="stylesheet" href="ux/ux.css"><link rel="stylesheet" href="ux/phone.css"></head><body>
+</style><link rel="stylesheet" href="ux/tokens.css"><link rel="stylesheet" href="ux/ux.css"><link rel="stylesheet" href="ux/mix.css"><link rel="stylesheet" href="ux/phone.css"></head><body>
 <header id="hud">
   <div class="avf" id="hav"></div><span id="lvb">1</span>
   <div class="hmid"><div id="hname">Tiff</div><div id="hstat">Doing fine</div><div class="xpb"><i id="xpbar"></i></div></div>
@@ -1024,6 +1031,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 <script src="simlife.js"></script>
 <script src="pets.js"></script>
 <script src="homes.js"></script>
+<script src="lots.js"></script>
 <script src="pose3d.js"></script>
 <script src="closet3d.js"></script>
 <script src="hands3d.js"></script><script src="phones3d.js"></script><script src="figgy.js"></script><script src="together.js"></script>
@@ -1038,10 +1046,15 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 <script src="skate.js"></script>
 <script src="skate3d.js"></script>
 <script src="transit.js"></script>
+<script src="atlas.js"></script>
 <script src="transit3d.js"></script>
 <script src="rooms3d.js"></script>
 <script src="sites3d.js"></script>
 <script src="drive3d.js"></script>
+<script src="ride3d.js"></script>
+<script src="lot3d.js"></script>
+<script src="keys.js"></script>
+<script src="porch3d.js"></script>
 <script src="scenes3d.js"></script>
 <script src="venues3d.js"></script>
 <script src="district3d.js"></script>

@@ -76,5 +76,46 @@ function route(a,b,t,bus=true){if(a===b)return[];const D={},Q=[],K=(s,l,d)=>s+'|
   else for(const m in LN){if(!runs(m,t)||LN[m].loop&&!bus)continue;for(const e of LN[m].loop?[1]:[0,1]){const p=pat(m,e,t),i=p.s.indexOf(s);if(i>=0&&i<p.s.length-1)put(K(s,m,e),c+headOf(m,t)/2+(c?16:0),k)}}}return null}
 /* one step in plain words */
 const step=(e,i)=>`${i?'Change to':'Take'} the ${e.l} ${LN[e.l].loop?'bus':dirName(e.l,e.d).toLowerCase()+' toward '+ST[e.to].n}. Ride ${e.n} stop${e.n>1?'s':''} to ${ST[e.b].n}.`;
-root.Transit={ST,LN,BORO,GN,DWELL,now,shift(s){off+=s},hash,dayOf,change,alerts,night,runs,pat,next,calls,where,board,busBoard,groups,lines,route,step,dirName,headOf};
+/* ---------------- where your neighbors go ----------------
+   at a stop, h hours, wd 1 for weekdays only. g lines for the way there, b lines for the way home */
+const JOBS={
+ d0:{n:'teaches a dance class',at:'tl',h:[15,21],g:['My six o’clock class still counts out loud. On stage.','I’m teaching the turn today. Pray for my students.'],b:['Somebody finally hit the turn! I cried a little.','My voice is gone. My knees left first.']},
+ d1:{n:'runs costumes to the theaters',at:'mn',h:[11,17],g:['I’m delivering one giant lobster suit. No, I can’t explain.','They need forty wigs by noon. FORTY.'],b:['The lobster suit fit. Nobody clapped. Rude.','I left a wig on the train. It has its own seat now.']},
+ c0:{n:'gives tours at the Grand Library',at:'us',h:[10,16],g:['My eleven o’clock tour asks where the bathroom is. Every time.','I know which statue has a secret. That’s why they pay me.'],b:['A man asked if the books were real, sweetheart. I kept walking.','Three tours, one proposal, two lost gloves. A normal day.']},
+ c1:{n:'cooks for the ferry crew',at:'gq',h:[9,14],g:['Twenty sailors, one oven. Somebody has to feed these people.','They tried a sandwich machine out there. A MACHINE.'],b:['Every plate came back empty. That’s how you say I love you.','The captain had thirds. I’m not one to brag. He had thirds.']},
+ nb:{n:'keeps the rooftop tomatoes',at:'cd',h:[8,13],g:['The tomatoes on the roof like me to come early.','There’s frost talk. I’d better go sit with the seedlings.'],b:['First red one of the week. I said thank you to it.','I’ve got soil in my sleeves. It’s the good kind.']},
+ w0:{n:'runs the front desk at the hospital',at:'mh',h:[8,15],wd:1,g:['I’m on the desk today. I brought muffins, they forget to eat.','If you ever need a doctor, honey, ask for my desk.'],b:['Two babies today! Two! I’m wrecked.','I told a surgeon to put on a jacket. He did.']},
+ w1:{n:'hosts the open mic',at:'vs',h:[18,24],g:['I host tonight. Eleven poets. Nine about rain.','Somebody has to hold the microphone and look sad.'],b:['A stranger read something true tonight. I’m still there, a little.','They clapped with their fingers. It sounds like rain, actually.']},
+ w2:{n:'works a stall of vintage coats',at:'dj',h:[12,18],g:['I’ve got a coat rack with my name on it. The rack’s from 1961.','I’m selling jackets to people who’ll like them in two years.'],b:['I sold the green one. I’m grieving.','Someone called my stall “cute.” It’s an archive.']},
+ d2:{n:'dresses windows at a boutique',at:'vv',h:[10,17],g:['The window needs me. You should see what they did to the scarves.','Six mannequins, no taste. I’m needed.'],b:['The window is perfect. Nobody breathe near it.','They asked for “fun.” I gave them navy.']},
+ jg:{n:'crunches numbers downtown',at:'fz',h:[7,17],wd:1,g:['If I catch this train I’m four minutes up on yesterday.','Three meetings, two of them about meetings.'],b:['Inbox at nine. NINE. I might frame it.','My commute was 11% better today. I made a chart.']}};
+/* errands across the city: [who may take it (0 for anyone), stop, what for, what comes home, the way there, the way home] */
+const TRIPS=[
+ [0,'ef','the night market','paper','The dumpling cart moved to the other corner. I have to find it.','I went for one thing. The market doesn’t sell one thing.'],
+ [0,'cy','the book stalls','books','There’s a stall by the gate that sells them by weight.','Four dollars a pound. I bought nine pounds.'],
+ [0,'cb','the tiny shops','gift','I need a birthday present, and I need it yesterday.','The door came up to my shoulder. The prices didn’t.'],
+ [0,'sp','the beach','', 'I’m going to look at the water until I feel normal.','A gull took my fries. We made eye contact.'],
+ [0,'cw','noodles by the canal','paper','Noodles. Canal. Don’t try to stop me.','I brought extra. You didn’t hear it from me.'],
+ [0,'mp','the big park','', 'The squirrel and I have unfinished business.','The squirrel won.'],
+ [0,'ry','a walk by the river','', 'Slow water fixes a fast week.','I counted boats till I forgot what I was mad about.'],
+ [0,'mh','the flower carts','flowers','They’ve got peonies by the hospital. For about a minute.','Last bunch! I outran a dentist.'],
+ [0,'am','the discount shops','box','Everything’s half off and I’m weak.','It was on sale. I don’t know what it is, but it was on sale.'],
+ [0,'gl','the park with the labels','', 'I like a tree that introduces itself.','I met a very nice elm.'],
+ [0,'wf','the airport','', 'My cousin lands at four. Which means six.','They landed! They brought one bag for them and three for me.'],
+ ['nb','le','old seed catalogs','books','A man out there has seed books from before the war.','He threw in a packet nobody can name. I’m so excited.'],
+ ['d0','kq','a rehearsal on a roof','', 'Rooftop rehearsal. If I fall, I fall on beat.','We danced till somebody’s aunt yelled. Best crowd all year.'],
+ ['d1','eg','something hidden','box','I got a map in the mail. Unsigned. Obviously I’m going.','I found it. I can’t open it in front of you.'],
+ ['d2','ty','fabric','paper','The good wool goes by noon. I’ll be polite until eleven.','Charcoal wool. Look, don’t touch.'],
+ ['c1','cc','clams','paper','I know a guy with a boat. He knows a guy with clams.','Smell that! That’s the OCEAN!'],
+ ['c0','tb','lunch with old friends','', 'We’ve had the same table since forever, and the same argument.','I can’t repeat any of it. Sit down, I’ll repeat it.'],
+ ['w0','ob','the seabirds','', 'There’s a tern out by the observatory. A tern! In the city!','I saw it, honey. I dropped my sandwich, but I saw it.'],
+ ['w1','mc','a candle shop','gift','I write better by candle. Or I look better failing.','It smells like a library that forgave you.'],
+ ['w2','pn','a printer’s sale','box','They’re clearing out old type. I’ll be first in line, ironically.','I own the letter Q now. In lead.'],
+ ['jg','bi','a long run home','', 'I ride out and I run back. It’s efficient.','New personal best! I also can’t feel my face.']];
+/* what sends this neighbor out right now. work: is a shift due. r gives numbers from 0 to 1 */
+function errand(id,t,worked,r=Math.random,home='gs'){const J=JOBS[id],d=new Date(t*1000),h=d.getHours(),wk=d.getDay()%6!==0;let q=null;
+ if(J&&!worked&&h>=J.h[0]&&h<J.h[1]-1&&(wk||!J.wd))q={k:'work',at:J.at,n:J.n,bag:'',g:J.g[Math.floor(r()*J.g.length)],b:J.b[Math.floor(r()*J.b.length)]};
+ else{const L=TRIPS.filter(x=>(x[0]===0||x[0]===id)&&(!J||x[1]!==J.at)&&!(h>=22||h<6?['cb','gl','mp','cy','wf','ob'].includes(x[1]):0)),own=L.filter(x=>x[0]===id),x=own.length&&r()<.3?own[Math.floor(r()*own.length)]:L[Math.floor(r()*L.length)];q={k:'trip',at:x[1],n:x[2],bag:x[3],g:x[4],b:x[5]}}
+ const w=route(home,q.at,t)||[];q.how=w[0]&&LN[w[0].l].loop?'bus':'sub';q.l=w[0]?w[0].l:'H';q.sec=w.reduce((a,e)=>a+e.n*30+20,0);q.s=ST[q.at].n;return q}
+root.Transit={ST,LN,JOBS,TRIPS,errand,BORO,GN,DWELL,now,shift(s){off+=s},hash,dayOf,change,alerts,night,runs,pat,next,calls,where,board,busBoard,groups,lines,route,step,dirName,headOf};
 if(typeof module!=='undefined')module.exports=root.Transit})(typeof window!=='undefined'?window:globalThis);
