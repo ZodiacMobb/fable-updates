@@ -1,6 +1,6 @@
 {
- "version": 39,
- "notes": "Drive your own car on all 81 streets, and put the things you make in your home.",
+ "version": 40,
+ "notes": "Up to six pets with litters, a vet and pet shows, plus parties, jobs and classes you walk into.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -40,6 +40,8 @@
   "news/looks.jpg",
   "news/made39.jpg",
   "news/parks.jpg",
+  "news/party40.jpg",
+  "news/pets40.jpg",
   "news/pool38.jpg",
   "news/rooms37.jpg",
   "news/shops.jpg",
@@ -49,8 +51,11 @@
   "news/song.jpg",
   "news/subway37.jpg",
   "news/town.jpg",
+  "news/vet40.jpg",
   "news/yard.jpg",
+  "pets.js",
   "rooms3d.js",
+  "scenes3d.js",
   "simlife.js",
   "sites3d.js",
   "skate.js",
@@ -138,6 +143,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 39,
+   "notes": "Drive your own car on all 81 streets, and put the things you make in your home."
+  },
   {
    "version": 38,
    "notes": "Homes with up to three floors and stairs, a pool, roofs and house colors. Ground floor flooring shows again."

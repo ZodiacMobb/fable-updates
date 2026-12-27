@@ -85,6 +85,7 @@
 :where(:root[data-ux]) .vibe-more{margin-top:12px}
 :where(:root[data-ux]) .adopt{gap:12px;margin:12px 0}
 :where(:root[data-ux]) .adopt-c{padding:12px 8px!important}
+:where(:root[data-ux]) .ptnest h4,:where(:root[data-ux]) .ptribs h4{font-size:17px}
 :where(:root[data-ux]) .pet-top{gap:16px;margin-bottom:12px}
 :where(:root[data-ux]) .nextup{padding:12px 12px}
 :where(:root[data-ux]) .nu-h{margin-bottom:8px}
