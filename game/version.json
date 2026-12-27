@@ -1,6 +1,6 @@
 {
- "version": 37,
- "notes": "Take the subway through five boroughs, live a whole life with traits, skills, parties, trips and kids who take over, watch the snow pile up, and buy your own car.",
+ "version": 38,
+ "notes": "Homes with up to three floors and stairs, a pool, roofs and house colors. Ground floor flooring shows again.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -28,6 +28,7 @@
   "news/boro37.jpg",
   "news/cars37.jpg",
   "news/deliver.jpg",
+  "news/floors38.jpg",
   "news/folks.jpg",
   "news/fx.jpg",
   "news/hair.jpg",
@@ -35,6 +36,7 @@
   "news/life37.jpg",
   "news/looks.jpg",
   "news/parks.jpg",
+  "news/pool38.jpg",
   "news/rooms37.jpg",
   "news/shops.jpg",
   "news/skate.jpg",
@@ -132,6 +134,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 37,
+   "notes": "Take the subway through five boroughs, live a whole life with traits, skills, parties, trips and kids who take over, watch the snow pile up, and buy your own car."
+  },
   {
    "version": 36,
    "notes": "Curb Club, rebuilt: steering that goes the right way, controller support, 400 boards with illustrated rare ones, and an Effects page with auras, trails and landings. Plus a dev menu in Settings for fine tuning."

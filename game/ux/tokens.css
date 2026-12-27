@@ -284,6 +284,8 @@
 :where(:root[data-ux]) #est header{gap:8px 12px}
 :where(:root[data-ux]) .estat{gap:2px 16px;font-size:15px}
 :where(:root[data-ux]) .ecash{padding:4px 12px}
+:where(:root[data-ux]) .efl{gap:8px;padding:8px}
+:where(:root[data-ux]) .ebody .elb{margin:12px 0 4px}
 :where(:root[data-ux]) .ehint{padding:8px 12px}
 :where(:root[data-ux]) .etool{padding:8px 12px max(12px,env(safe-area-inset-bottom));gap:8px}
 :where(:root[data-ux]) .etop{gap:12px}
