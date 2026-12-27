@@ -17,9 +17,9 @@ function hosts(c){if(c.emulator){const e=c.emulator.replace(/\/$/,'');return{aut
 const flat=s=>s.replace(/</g,'\u2039').replace(/>/g,'\u203a').replace(/"/g,'\u201d');
 function plain(k,v){if(typeof v==='string')return flat(v);if(v&&typeof v==='object'&&!Array.isArray(v))for(const q of Object.keys(v)){const f=flat(q);if(f!==q){v[f]=v[q];delete v[q]}}return v}
 function enc(o){const f={};for(const k in o){const v=o[k];if(v==null)continue;f[k]=typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)}}return{fields:f}}
-function dec(d){if(!d||!d.fields)return null;const o={};for(const k in d.fields){const v=d.fields[k];o[k]='integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'stringValue'in v?v.stringValue:null}o._id=d.name.split('/').pop();o._path=d.name.split('/documents/')[1];return o}
+function dec(d){if(!d||!d.fields)return null;const o={};for(const k in d.fields){const v=d.fields[k];o[k]='integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'stringValue'in v?v.stringValue:null}o._id=d.name.split('/').pop();o._path=d.name.split('/documents/')[1];o._u=Date.parse(d.updateTime)||0;return o}
 
-const Soc={_uid:null,/* who you are is known from the saved sign-in before the first request goes out */
+const Soc={plain,skew:0,_uid:null,/* who you are is known from the saved sign-in before the first request goes out */
  get uid(){if(this._uid)return this._uid;const a=this._auth(),c=cfg();return a&&c&&a.pid===c.projectId?a.uid:null},set uid(v){this._uid=v},ready:false,err:'',
  configured(){return!!cfg()},
  config(){return cfg()},
@@ -56,7 +56,22 @@ const Soc={_uid:null,/* who you are is known from the saved sign-in before the f
   if(!code){for(let i=0;i<6&&!code;i++){const c=wantCode&&i===0?wantCode:this.newCode();try{await this.create('codes',c,{uid:this.uid});code=c}catch(e){if(e.message!=='exists')throw e}}
    if(!code)throw new Error('Could not make a friend code');await this.set('players/'+this.uid,{name,code,t:Date.now(),snap:'{}',lv:1})}
   this.ready=true;return{uid:this.uid,code}},
- async publish(name,code,lv,snap){const s=JSON.stringify(snap);return this.set('players/'+this.uid,{name,code,lv,t:Date.now(),snap:s})},
+ async publish(name,code,lv,snap,h){const s=JSON.stringify(snap);return this.set('players/'+this.uid,{name,code,lv,t:Date.now(),snap:s,h:h||null})},
+ /* FableTags live beside the friend codes, one note each. The rules only let a note be made once and never
+    changed, so a tag has one owner for good. A second note holds how the tag looks at a glance (t1ff, ti_ff and
+    tiff all look like tiff), so nobody can pass as somebody else with a lookalike */
+ cleanName(h){return String(h||'').trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_.]/g,'').slice(0,11)},
+ looks(h){return this.cleanName(h).replace(/[._]/g,'').replace(/0/g,'o').replace(/[1i]/g,'l').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/9/g,'g').replace(/vv/g,'w').replace(/rn/g,'m')},
+ /* names that would sound like they speak for the game */
+ staff(h){return/^(fable|admln|moderator|mod$|mods$|support|offlclal|staff|system|helpdesk|devteam)/.test(this.looks(h))},
+ _why(k){const e=new Error(k);e.taken=k;return e},
+ async tagState(h){if(this.staff(h))return'staff';const a=await this.get('codes/@'+h);if(a)return a.uid===this.uid?'mine':'taken';const l=this.looks(h);if(!l)return'taken';const b=await this.get('codes/~'+l);return b&&b.uid!==this.uid?'close':'free'},
+ async claim(h){h=this.cleanName(h);if(h.length<3)throw new Error('A FableTag needs at least 3 letters or numbers.');const st=await this.tagState(h);if(st==='mine')return h;if(st!=='free')throw this._why(st);const put=async id=>{try{await this.create('codes',id,{uid:this.uid})}catch(e){if(e.message!=='exists')throw e;const c=await this.get('codes/'+id);if(!c||c.uid!==this.uid)throw this._why(id[0]==='@'?'taken':'close')}};
+  await put('~'+this.looks(h));await put('@'+h);return h},
+ /* a tag somebody shows is only believed once the register says it's theirs */
+ async owns(h,uid){h=this.cleanName(h);if(h.length<3)return'';const k=h+'|'+uid,M=this._own||(this._own={});if(M[k]==null){const c=await this.get('codes/@'+h);M[k]=!!c&&c.uid===uid}return M[k]?h:''},
+ /* a FableTag, or one of the older six letter codes */
+ async find(q){q=String(q||'').trim();const code=/^[A-Z0-9]{6}$/.test(q),h=this.cleanName(q),name=async()=>{if(h.length<3)return null;const c=await this.get('codes/@'+h);return c?c.uid:null};if(code){const u=await this.findCode(q);if(u)return u}const u=await name();return u||(!code&&q[0]!=='@'?this.findCode(q):null)},
  async findCode(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4)return null;const c=await this.get('codes/'+code);return c?c.uid:null},
  async profile(uid){const p=await this.get('players/'+uid);if(!p)return null;try{p.snap=JSON.parse(p.snap||'{}',plain)}catch(e){p.snap={}}return p},
  async send(uid,kind,data,fromName){return this.add(`players/${uid}/inbox`,{from:this.uid,fromName,kind,data:JSON.stringify(data||{}),t:Date.now()})},
@@ -69,6 +84,11 @@ const Soc={_uid:null,/* who you are is known from the saved sign-in before the f
  async likes(uid){return this.list(`players/${uid}/likes`,'t',300)},
  async post(kind,text,data){return this.add(`players/${this.uid}/posts`,{kind,text:String(text).slice(0,200),data:JSON.stringify(data||{}),t:Date.now()})},
  async posts(uid,n){const l=await this.list(`players/${uid}/posts`,'t',n||6);return l.map(x=>{try{x.data=JSON.parse(x.data||'{}',plain)}catch(e){x.data={}}x.uid=uid;return x})},
+ /* where you are right now: a single note under your own page that only you can write, at an address only the friends
+    you accepted are told. Firebase stamps every note, so nobody's clock has to be right */
+ async liveSet(d){const t0=Date.now(),r=await this.set(`players/${this.uid}/posts/live-${this.key}/reacts/${this.uid}`,d);if(r&&r._u)this.skew=r._u-(t0+Date.now())/2;return r},
+ async liveGet(uid,key){const d=await this.get(`players/${uid}/posts/live-${key}/reacts/${uid}`);return d?{d,age:Math.max(0,Date.now()+this.skew-(d._u||0))}:{d:{},age:1e9}},
+ async liveDel(){return this.del(`players/${this.uid}/posts/live-${this.key}/reacts/${this.uid}`)},
  async react(uid,pid,emoji,fromName){return emoji?this.set(`players/${uid}/posts/${pid}/reacts/${this.uid}`,{e:emoji,name:fromName,t:Date.now()}):this.del(`players/${uid}/posts/${pid}/reacts/${this.uid}`)},
  async reacts(uid,pid){return this.list(`players/${uid}/posts/${pid}/reacts`,'t',100)}};
 root.FableSocial=Soc;if(typeof module!=='undefined')module.exports=Soc;
