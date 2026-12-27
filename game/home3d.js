@@ -252,7 +252,7 @@ Home3D.makePet=p=>{L=root.Diner3D.lib;L.setT();T=L.T;L.useMats(MCH);try{return m
 root.Home3D=Home3D;
 
 /* ================= SimsPack: read furniture out of .package files =================
-   A player can drop in custom content they already have for The Sims 4. It is read here, on their own
+   A player can drop in custom content they already have for .package. It is read here, on their own
    computer: shapes, colors and names come out as plain arrays and nothing is ever sent anywhere.
    read(buffer, inflate) -> {items:[{name,price,desc,meshes,swatches,size}], why} */
 const SimsPack=(()=>{
@@ -289,7 +289,7 @@ function geometry(R,m,uvs){const V=R.at(m.vb),I=R.at(m.ib),F=R.at(m.vf);if(!V||!
  const w=dv(I.d),fl=w.getUint32(8,true),big=fl&2,df=fl&1,n=m.pc*3,ix=new Uint32Array(n);let last=0;const tot=(I.d.length-16)/(big?4:2),end=Math.min(tot,m.si+n);let q=0;for(let i=df?0:m.si;i<end;i++){let c=big?w.getInt32(16+i*4,true):df?w.getInt16(16+i*2,true):w.getUint16(16+i*2,true);if(df){c+=last;last=c}if(i>=m.si)ix[q++]=c}
  let mx=0,mn=1e9;for(const i of ix){if(i>mx)mx=i;if(i<mn)mn=i}if(mx>=m.vc){if(mx-m.mv<m.vc&&mn>=m.mv)for(let i=0;i<n;i++)ix[i]-=m.mv;else return null}
  return{pos,nor:N?nor:null,uv:U?uv:null,ix}}
-/* DXT pictures to plain pixels. Sims 4 keeps the blocks "shuffled" (DST) */
+/* DXT pictures to plain pixels. .package keeps the blocks "shuffled" (DST) */
 function dds(d,max=512){if(tag(d)!=='DDS ')return null;const v=dv(d);let h=v.getUint32(12,true),w=v.getUint32(16,true),mips=Math.max(1,v.getUint32(28,true));const cc=tag(d.subarray(84)),bits=v.getUint32(88,true);let b=d.subarray(128);if(w>8192||h>8192||!w||!h)return null;
  const five=/^D[XS]T5$/.test(cc),one=/^D[XS]T1$/.test(cc);if(!five&&!one){if(bits!==32||b.length<w*h*4)return null;const o=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){o[i*4]=b[i*4+2];o[i*4+1]=b[i*4+1];o[i*4+2]=b[i*4];o[i*4+3]=b[i*4+3]}return{w,h,d:o}}
  const S=five?16:8;if(cc[1]==='S'){const n=b.length/S|0,o=new Uint8Array(n*S);if(one){for(let i=0;i<n;i++){o.set(b.subarray(i*4,i*4+4),i*8);o.set(b.subarray(n*4+i*4,n*4+i*4+4),i*8+4)}}else{const o2=n*2,o1=n*6,o3=n*12;for(let i=0;i<n;i++){o.set(b.subarray(i*2,i*2+2),i*16);o.set(b.subarray(o1+i*6,o1+i*6+6),i*16+2);o.set(b.subarray(o2+i*4,o2+i*4+4),i*16+8);o.set(b.subarray(o3+i*4,o3+i*4+4),i*16+12)}}b=o}

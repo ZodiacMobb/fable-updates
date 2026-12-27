@@ -21,7 +21,7 @@ function clean(d,ok,own){if(!d||typeof d!=='object'||d.v!==1&&d.v!==2||!Array.is
  /* one staircase per floor, and none at the top. A floor nobody can reach is left out */
  for(let i=0;i<p.L.length;i++){let s=0;p.L[i].f=p.L[i].f.filter(q=>q[0]!=='stairs'||i<p.L.length-1&&q[1]!=null&&!s++);if(!s&&i<p.L.length-1){p.L.length=i+1;break}}
  if(p.y)p.y.f=p.y.f.filter(q=>q[0]!=='stairs');return p}
-/* from a home in the save. own: keep handmade pieces and Sims furniture too, for the player's own copies */
+/* from a home in the save. own: keep handmade pieces and .package furniture too, for the player's own copies */
 const lev=(l,skip)=>({f:(l.furn||[]).filter(i=>skip||!/^[mh]\./.test(i.k)).map(i=>[i.k,i.x??null,i.z??null,(i.r|0)%4,i.u??null,i.c||null,i.l??null]),w:{...l.wl},fc:{...l.fc},wc:{...l.wc},a:l.wall|0,b:l.floor|0});
 function pack(p,by,own){const h=p.house||{},s=h.style||{};return{v:p.lot?2:1,...(p.lot?{lot:[p.lot.w,p.lot.d]}:{}),n:p.name||p.addr||'',by:by||'',t:p.tier|0,ex:p.ex|0,h:{paint:h.paint??-1,roof:s.roof|0,door:s.door|0,base:s.base|0,chim:s.chim?1:0},rf:{...p.rf},L:[lev(p,own),...(Array.isArray(p.up)?p.up:[]).map(u=>lev(u,own))],y:!p.lot&&p.yard&&Array.isArray(p.yard.furn)?lev(p.yard,own):null}}
 /* back to the shape the game keeps. to: size of the home it goes in; the plan keeps its near corner, and what stood on the far walls stays on them */

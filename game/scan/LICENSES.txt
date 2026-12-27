@@ -3,3 +3,8 @@ These parts read barcodes and printed words on your own device. They are used un
 reader.js   tesseract.js-core 6.1.2 (Tesseract OCR)   https://github.com/naptha/tesseract.js-core
 english.js  English language data for Tesseract        https://github.com/tesseract-ocr/tessdata_best
 barcode.js  @zxing/library 0.21.3 (ZXing)              https://github.com/zxing-js/library
+
+----
+naughty-words (List of Dirty, Naughty, Obscene and Otherwise Bad Words)
+https://github.com/LDNOOBW/naughty-words-js
+Creative Commons Attribution 4.0 International. A selection is used by the word filter in safewords.js.

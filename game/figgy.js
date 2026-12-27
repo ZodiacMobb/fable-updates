@@ -16,7 +16,7 @@ const IC={
  notes:P('M9.500 17.500c0-2.500-3-3.500-3-7.500a5.500 5.500 0 0 1 11 0c0 4-3 5-3 7.500z|M10 20.500h4'),
  dust:P('M19.500 4.500 12 12|M13.500 13.500l-3-3c-3 .5-5.500 2.500-6.500 6.500l3.500 3.500c4-1 6-3.500 6-7z|M7 16.500l2 2|M18 14v3|M16.500 15.500h3'),
  settings:P('M4 7h9|M17 7h3|M4 17h3|M11 17h9','<circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')};
-const APPS=[['diner','Restaurant','#e4572e'],['flip','Flip','#5a9a3c'],['life','Life','#d43d6b'],['hustle','Hustle','#c98a12'],['books','Books','#6b57c7'],['rewards','Rewards','#b8860b'],['social','Friends','#2b83c6'],['shop','Nile','#a8742a'],['snaps','Snaps','#c247a0'],['notes','Ideas','#8a7a1f'],['dust','Dust Off','#2f9384'],['settings','Settings','#5e6878']];
+const APPS=[['diner','Diner','#e4572e'],['flip','Flip','#5a9a3c'],['life','Life','#d43d6b'],['hustle','Hustle','#c98a12'],['books','Books','#6b57c7'],['rewards','Rewards','#b8860b'],['social','Friends','#2b83c6'],['shop','Nile','#a8742a'],['snaps','Snaps','#c247a0'],['notes','Ideas','#8a7a1f'],['dust','Dust Off','#2f9384'],['settings','Settings','#5e6878']];
 
 /* ---------- the creature, drawn on a 20 x 20 grid with its outline worked out for it ---------- */
 const FORMS=[['egg','Unread','#f3e3c0','#e2b65c'],['bit','Bitsy','#9fd8a4','#ffd166'],

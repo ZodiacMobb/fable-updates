@@ -354,3 +354,5 @@
 :where(:root[data-ux]) .twmc li{gap:12px}
 :where(:root[data-ux]) .twma{padding:8px 12px}
 :where(:root[data-ux]) .twmc .twbs{margin-top:12px}
+:where(:root[data-ux]) .hmenu{gap:8px}
+:where(:root[data-ux]) .gd input{font-size:17px}

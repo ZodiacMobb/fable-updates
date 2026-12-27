@@ -1,6 +1,6 @@
 /* Closet: clothes for your 3D character. The first part (cuts, colors, checking a saved outfit) needs no THREE.
    Tailor measures the body by casting rays out from the skeleton, drapes a garment around it and hangs it on the
-   same joints, so one shirt fits every body. Brought-in clothes (.glb or Sims .package) go through the same fitting. */
+   same joints, so one shirt fits every body. Brought-in clothes (.glb or .package .package) go through the same fitting. */
 (function(root){'use strict';
 const PI=Math.PI,TAU=PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,mixn=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* what each piece is. slot, name, cost, and how it's cut:
@@ -171,7 +171,7 @@ const MODS=new Map();
 function slotOf(parts){let lo=1e9,hi=-1e9,wx=0;for(const p of parts)for(let i=0;i<p.pos.length;i+=3){lo=Math.min(lo,p.pos[i+1]);hi=Math.max(hi,p.pos[i+1]);wx=Math.max(wx,Math.abs(p.pos[i]))}return{lo,hi,wx,slot:lo>1.42?'hat':hi<1.16?'bottom':'top'}}
 /* bring any garment to this body: match the heights, turn the sleeves to our arms, then push it clear of the skin */
 const REF={g:{an:.09,kn:.5,hip:.97,sh:1.38,nk:1.46,ax:.165,top:1.72,al:.5},a:{an:.13,kn:.53,hip:1,sh:1.495,nk:1.6,ax:.18,top:1.875,al:.57,hy:1.758,hs:.08,hz:.01},c:{an:.09,kn:.35,hip:.66,sh:1.0,nk:1.1,ax:.12,top:1.37,al:.375,hy:1.215,hs:.075,hz:.01},p:{an:.06,kn:.21,hip:.4,sh:.665,nk:.735,ax:.09,top:1,al:.235,hy:.832,hs:.064,hz:.01}};
-/* Sims clothes: how wide that body is at each height, against ours, so cloth keeps the room it was made with */
+/* .package clothes: how wide that body is at each height, against ours, so cloth keeps the room it was made with */
 const tab=(t,y,k)=>{if(y>=t[0][0])return t[0][k];for(let i=1;i<t.length;i++)if(y>=t[i][0])return mixn(t[i][k],t[i-1][k],(y-t[i][0])/(t[i-1][0]-t[i][0]));return t[t.length-1][k]};
 const STR=[[1.55,.13,.07,.09],[1.4,.15,.13,.1],[1.3,.13,.115,.075],[1.2,.125,.11,.06],[1.1,.15,.105,.09],[1,.173,.095,.12],[.9,.172,.095,.115]],SLG=[[.88,.092,.006,.086],[.75,.092,.01,.074],[.65,.09,.008,.062],[.53,.09,.005,.052],[.4,.097,-.022,.051],[.3,.098,-.03,.042],[.2,.1,-.034,.036],[.1,.1,-.034,.036]],SAR=[[.57,.028],[.45,.03],[.3,.036],[.2,.042],[.1,.05],[-1,.055]];
 function simsMap(B,kid){const R0=REF[kid],Ra=REF.a,J=B.J,h=headOf(B),wf=kid==='a'?1:.63,Ky=['top','nk','sh','hip','kn','an'],ya=y=>{if(kid==='a')return y;if(y>=R0.top)return Ra.top;let a='top';for(const b of Ky.slice(1)){if(y>=R0[b])return mixn(Ra[b],Ra[a],(y-R0[b])/(R0[a]-R0[b]));a=b}return y/R0.an*Ra.an};
