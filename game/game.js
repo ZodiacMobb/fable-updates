@@ -647,7 +647,7 @@ function vibeCard(where){const v=vibe(),sv=S.vibe,fe=sv&&sv.feel;const P=sv&&sv.
 document.addEventListener('click',e=>{if(e.target.closest('[data-vibe-again]')&&S.vibe&&S.vibe.feel)applyVibe(genVibe(S.vibe.feel))});
 function applyVibe(nv){S.vibe=nv;sfx('magic');confetti(40);toast(`Your room is now <b>${esc(vibe().name)}</b>`);
  if(tab==='life'){renderLife();const r=$('#room');if(r){r.classList.remove('morph');void r.offsetWidth;r.classList.add('morph');const[x,y]=center(r);sparks(x,y,30,[vibe().mo,vibe().cur,'#fff'])}}
- if(tab==='books'){renderBooks();NK.restyle&&NK.restyle(true)}}
+ if(tab==='books'){renderBooks();}}
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-vibe-form]');if(!f)return;e.preventDefault();const t=f.querySelector('[data-vibe-in]').value.trim();if(!t){toast('Type a feeling first, like “cozy”, “hyped” or “a little sad”.');return}const nv=genVibe(t);if(!nv.custom)toast("I couldn't read a mood from that, so here's a surprise. Try words like tired, hopeful, hyped or cozy.");applyVibe(nv)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vibe-pick]');if(!b)return;const p=b.dataset.vibePick;if(p==='r'){applyVibe(genVibe(''))}else{const k=+p;applyVibe({k,k2:k,pat:VIBES[k].pat,name:VIBES[k].n,feel:'',seed:Math.floor(Math.random()*1e6)})}});
 
@@ -713,7 +713,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mu],[data-
  else if(st==='savenow'){save(true);toast('<b>Saved!</b> Your progress is safe.');sfx('done')}
  else if(st==='exp'){const code='FABLE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const done=()=>toast('<b>Save code copied.</b> Paste it into the other version under Settings, Load a save code.');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done,()=>showCode(code));else showCode(code)}
- else if(st==='imp'){closeM();modal('<h2>Load a save code</h2><p>Paste the code from the other version. This replaces the progress here.</p><textarea id="impc" rows="5" style="width:100%;font:600 13px monospace;border:3px solid #2b1630;border-radius:12px;padding:8px"></textarea>',[{t:'Load it',c:'gold',fn:()=>{const v=($('#impc')||{}).value||'';try{const j=JSON.parse(decodeURIComponent(escape(atob(v.trim().replace(/^FABLE1:/,'')))));if(!j||typeof j!=='object'||!('cash' in j))throw 0;S=fix(j);SEATS=[];board=null;G=null;NK.rebuild&&NK.rebuild();NK.restyle&&NK.restyle();save();renderAll();toast('<b>Save loaded!</b>');confetti()}catch(_){toast("That code didn't work. Copy the whole thing and try again.")}}},{t:'Cancel',c:'ghost'}])}});
+ else if(st==='imp'){closeM();modal('<h2>Load a save code</h2><p>Paste the code from the other version. This replaces the progress here.</p><textarea id="impc" rows="5" style="width:100%;font:600 13px monospace;border:3px solid #2b1630;border-radius:12px;padding:8px"></textarea>',[{t:'Load it',c:'gold',fn:()=>{const v=($('#impc')||{}).value||'';try{const j=JSON.parse(decodeURIComponent(escape(atob(v.trim().replace(/^FABLE1:/,'')))));if(!j||typeof j!=='object'||!('cash' in j))throw 0;S=fix(j);SEATS=[];board=null;G=null;save();renderAll();toast('<b>Save loaded!</b>');confetti()}catch(_){toast("That code didn't work. Copy the whole thing and try again.")}}},{t:'Cancel',c:'ghost'}])}});
 function showCode(code){closeM();modal(`<h2>Your save code</h2><p>Select all of it and copy it.</p><textarea rows="6" readonly style="width:100%;font:600 12px monospace;border:3px solid #2b1630;border-radius:12px;padding:8px">${esc(code)}</textarea>`,[{t:'Done',c:'gold'}])}
 document.addEventListener('input',e=>{if(e.target.matches('[data-mu-vol]')){S.set.vol=+e.target.value;MU.a.volume=S.set.vol}if(e.target.matches('[data-sfx-vol]')){S.set.svol=+e.target.value;sfx('coin')}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-mu-file]')){muAdd([...e.target.files]);e.target.value=''}});
@@ -1062,7 +1062,7 @@ function lvDo(a,el){const[k,x,y]=a.split(':'),s=slS(),n=Date.now(),c=LV.sc;
  if(k==='next'){if(c.at<c.m.length-1){c.at++;c.say='';lvDraw(1)}else lvFinish();return}
  if(k==='trait'){const i=s.tr.indexOf(x);if(i>=0)s.tr.splice(i,1);else{const op=SL.TRAITS[x][3];if(op&&s.tr.includes(op)){toast(`That’s the opposite of ${SL.TRAITS[op][0].toLowerCase()}. Take one off first.`);return}if(s.tr.length>=3){toast('Three is the most. Take one off first.');return}s.tr.push(x)}sfx('click');lvDraw();return}
  if(k==='keep'){const o={};for(const q of['hair','hs','hd','hx','shirt','ss','acc','fh'])if(S.look[q]!=null)o[q]=S.look[q];s.fits[x]=o;sfx('pop');lvDraw();return}
- if(k==='wear'){Object.assign(S.look,s.fits[x]);sfx('magic');hud(1);NK.relook&&NK.relook();lvDraw();return}
+ if(k==='wear'){Object.assign(S.look,s.fits[x]);sfx('magic');hud(1);lvDraw();return}
  if(k==='rum'){const r=s.ru[+x];if(!r||r.a)return;r.a=+y?'You laughed. So did they.':'“I did. And?” People respect that.';s.rep=Math.min(100,s.rep+(+y?1:2));slFeel(+y?'playful':'confident','What people say',8,2);sfx('pop');lvDraw();return}
  if(k==='sk'){LV.sk=x;sfx('click');lvDraw(1);return}
  if(k==='prac'){if(slWait('prac')||S.needs.energy<8)return;slHold('prac',12);S.needs.energy-=3;lvUp(x,3);sfx('tick');lvDraw();return}
@@ -1085,7 +1085,7 @@ function lvDo(a,el){const[k,x,y]=a.split(':'),s=slS(),n=Date.now(),c=LV.sc;
  if(k==='class'){if(!S.life.edu.on||slWait('class'))return;lvScMk('class','Class',SL.quiz(3),{},x==='q');return}
  if(k==='jobs'||k==='school'){LTAB=k==='jobs'?'work':'school';closeM();if(tab!=='life')show('life');else renderLife();setTimeout(()=>{const e=document.getElementById('lcard');e&&e.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})},60);return}
  if(k==='bday'){if(s.age>=2)return;s.age++;lms(`${S.name} became ${s.age===2?'an elder':'an adult'}`);addGems(5);slFeel('happy','Birthday',120);confetti(90);sfx('level');toast(`<b>Happy birthday, ${esc(S.name)}!</b> ${gem(5)}`);lvDraw();hud(1);return}
- if(k==='heir'){const l=S.life,h=l.kids[+x];if(!h||kidStage(h)<4)return;LV.sc={t:'heir'};const nm=S.name;closeM();modal(`<h2>Let ${esc(h.n)} take over?</h2><p>You’ll play as ${esc(h.n)} from now on. ${esc(nm)} moves to the family tree and keeps a seat at every restaurant. Money, homes, restaurants, skills and pets all stay.</p>`,[{t:'Hand over the keys',c:'gold',fn:()=>{LV.sc=null;const G=s.gen,sm=o=>JSON.parse(JSON.stringify(o));s.tree.push({n:S.name,g:G,r:'Ran the place',l:sm(S.look)});if(l.p)s.tree.push({n:l.p.n,g:G,r:STAGES[l.p.stage],l:sm(l.p.l)});for(const q of l.kids)if(q!==h)s.tree.push({n:q.n,g:G+1,r:'Sibling',l:sm(q.l)});s.tree=s.tree.slice(-60);s.gen++;s.age=0;s.fits={};S.name=h.n;S.look=Object.assign({acc:0,fh:0,bt:1},sm(h.l));l.p=null;l.kids=[];l.kgift=0;POOL=null;SL.talk(s,'gen',h.n,5,Date.now());lms(`${h.n} took over from ${nm}`);slFeel('confident','Holding the keys',240);confetti(140);sfx('level');NK.relook&&NK.relook();save(true);renderAll();toast(`<b>Generation ${s.gen}.</b> Make it yours, ${esc(h.n)}.`)}},{t:'Not yet',c:'ghost',fn:()=>{LV.sc=null}}]);return}}
+ if(k==='heir'){const l=S.life,h=l.kids[+x];if(!h||kidStage(h)<4)return;LV.sc={t:'heir'};const nm=S.name;closeM();modal(`<h2>Let ${esc(h.n)} take over?</h2><p>You’ll play as ${esc(h.n)} from now on. ${esc(nm)} moves to the family tree and keeps a seat at every restaurant. Money, homes, restaurants, skills and pets all stay.</p>`,[{t:'Hand over the keys',c:'gold',fn:()=>{LV.sc=null;const G=s.gen,sm=o=>JSON.parse(JSON.stringify(o));s.tree.push({n:S.name,g:G,r:'Ran the place',l:sm(S.look)});if(l.p)s.tree.push({n:l.p.n,g:G,r:STAGES[l.p.stage],l:sm(l.p.l)});for(const q of l.kids)if(q!==h)s.tree.push({n:q.n,g:G+1,r:'Sibling',l:sm(q.l)});s.tree=s.tree.slice(-60);s.gen++;s.age=0;s.fits={};S.name=h.n;S.look=Object.assign({acc:0,fh:0,bt:1},sm(h.l));l.p=null;l.kids=[];l.kgift=0;POOL=null;SL.talk(s,'gen',h.n,5,Date.now());lms(`${h.n} took over from ${nm}`);slFeel('confident','Holding the keys',240);confetti(140);sfx('level');save(true);renderAll();toast(`<b>Generation ${s.gen}.</b> Make it yours, ${esc(h.n)}.`)}},{t:'Not yet',c:'ghost',fn:()=>{LV.sc=null}}]);return}}
 function lvCard(){const s=slS(),f=slTop(),w=slSky(),h=SL.holiday(Date.now());return`<h2>Your whole life</h2><p>${esc(S.name)} feels <b>${SL.FEEL[f.k][0].toLowerCase()}</b>. ${w.n} outside${h.on?`, and it’s <b>${h.n}</b>`:''}.</p><p class="mut">Pick who you are, get good at something, throw parties, travel, drive, and one day hand it all to your kids.</p><div class="acts"><button class="gold" data-lvo="${s.tr.length?'make':'me'}">${s.tr.length?'Make something':'Pick your traits'}</button><button class="ghost" data-lvo="people">Host a party</button><button class="ghost" data-lvo="out">Get out</button><button class="ghost" data-lvo="fam">Family tree</button></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lvo]');if(t&&!t.disabled){sfx('open');LV.sk='';LV.sc=null;lvOpen(t.dataset.lvo)}});
 /* the car at the curb: pick a borough, then a street */
@@ -1280,7 +1280,7 @@ const moodFace=()=>moodVal()>=45?'h':moodVal()>=20?'n':'s';
 const boostOn=()=>S.boost>Date.now();
 const gcount=k=>S.books.filter(b=>GENRES[b.g]&&GENRES[b.g][2]===k).length;
 const gb=k=>gcount(k)*.04;
-const bookMult=()=>1+.03*S.books.length+gb('all')*.5;
+const bookMult=()=>{const n=S.books.length;return 1+.03*Math.min(50,n)+.005*Math.max(0,n-50)+gb('all')*.5};
 const incM=()=>moodMult()*(boostOn()?2:1)*bookMult()*decoMult()*(1+petBonus())*lifeMult()*SimLife.mult(S.sim);
 const bon=role=>STAFF.reduce((a,s)=>{const o=S.staff[s.id];return a+(o&&s.role===role?RBON[s.r]*o.l:0)},0);
 const R=()=>S.r[S.ri];
@@ -2861,11 +2861,11 @@ $('#life').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  else if(d.pacc!=null){const i=+d.pacc,c=+(d.gcost||0);if(c){if(S.gems<c){toast(`You need ${gem(c)}.`);return}S.gems-=c;S.own['pa'+i]=1}S.pet.acc=i;S.pet.bond+=.5;sfx('magic');renderLife();hud(1)}
  else if(d.pfurn){const f=PFURN.find(x=>x[0]===d.pfurn);if(!f||S.own['pf_'+f[0]])return;if(S.cash<f[2]){toast(`You need ${fmt(f[2])}.`);return}S.cash-=f[2];S.own['pf_'+f[0]]=1;S.pet.bond+=2;sfx('cash');confetti(30);renderLife();hud(1)}
  else if(d.prename){modal('<h2>Rename your pet</h2><label for="pname">Name</label><input id="pname" maxlength="16">',[{t:'Save',c:'gold'},{t:'Cancel',c:'ghost'}]);const nm=$('#pname');nm.value=S.pet.name;const ok=$('#mbox [data-mb="0"]');ok.onclick=ev=>{ev.stopPropagation();const n=nm.value.trim().slice(0,16);if(n)S.pet.name=n;closeM();renderLife();save()}}
- else if(d.gender!=null){const g=+d.gender,L=S.look;if((L.g|0)!==g){L.g=g;if(g===1){if([1,5,7].includes(L.hs))L.hs=9;if(L.bt==null)L.bt=1;HTAB=HGR.findIndex(x=>x[0]==='Barbershop');HQ=HTY=''}else if(g===0){L.fh=0;HTAB=-1}}renderLife();hud(1);NK.relook&&NK.relook()}
+ else if(d.gender!=null){const g=+d.gender,L=S.look;if((L.g|0)!==g){L.g=g;if(g===1){if([1,5,7].includes(L.hs))L.hs=9;if(L.bt==null)L.bt=1;HTAB=HGR.findIndex(x=>x[0]==='Barbershop');HQ=HTY=''}else if(g===0){L.fh=0;HTAB=-1}}renderLife();hud(1);}
  else if(d.look){const v=+d.v,pre={hs:'h',ss:'o',acc:'a'}[d.look];if(d.gcost){const c=+d.gcost;if(S.gems<c){toast(`You need ${gem(c)}. Earn them from goals, spins, books and daily rewards.`);return}
   modal(`<h2>Unlock this look?</h2><p>Costs ${gem(c)}. You have ${gem(Math.floor(S.gems))}.</p>`,[{t:'Unlock',c:'gem',fn:()=>{S.gems-=c;S.own[pre+v]=1;S.look[d.look]=v;renderLife();hud(1);confetti(40)}},{t:'Cancel',c:'ghost'}]);return}
-  S.look[d.look]=v;renderLife();hud(1);NK.relook&&NK.relook()}
- else if(d.reset)modal('<h2>Start over?</h2><p>This wipes your money, houses, restaurants, books and everything else.</p>',[{t:'Wipe it',fn:()=>{S=fresh();fillList();board=null;SEATS=[];save();NK.rebuild&&NK.rebuild();renderAll()}},{t:'Keep playing',c:'ghost'}])});
+  S.look[d.look]=v;renderLife();hud(1);}
+ else if(d.reset)modal('<h2>Start over?</h2><p>This wipes your money, houses, restaurants, books and everything else.</p>',[{t:'Wipe it',fn:()=>{S=fresh();fillList();board=null;SEATS=[];save();renderAll()}},{t:'Keep playing',c:'ghost'}])});
 $('#life').addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.trim()||'Me';hud(1)}});
 function lifeTick(dt,off){petTick(dt);lifeTick2(dt);if(Math.random()<dt/20)kidGifts();const f=homeF();for(const[k,,secs]of NEEDS){const rf=(k==='social'?Math.max(.4,1-gb('social')):1)*SimLife.drain(S.sim,k);S.needs[k]=Math.max(off?25:0,S.needs[k]-dt*100/secs*f*rf*dvN('need'))}
  if(S.act){const a=ACTS.find(x=>x.k===S.act.k);const step=Math.min(dt,S.act.d-S.act.t);S.act.t+=step;S.needs[a.need]=Math.min(100,S.needs[a.need]+a.amt*step/S.act.d);
@@ -2875,174 +2875,27 @@ function lifeTick(dt,off){petTick(dt);lifeTick2(dt);if(Math.random()<dt/20)kidGi
 function lifeEvent(){const E=[['A neighbor dropped off cookies.','hunger',25],['Your friend stopped by to gossip.','social',25],['You found a great new show.','fun',20],['Stubbed your toe on the couch. Ouch.','fun',-12],['Power nap on the couch.','energy',20],['Bad dream last night.','energy',-12],['Found Fabs in an old jacket!','cash'],['A fan recognized you from the restaurant!','gem']];const e=pick(E);
  if(e[1]==='cash'){const c=Math.round(scale()*3);earn(c);toast(e[0]+' <b>+'+fmt(c)+'</b>')}else if(e[1]==='gem'){addGems(2);toast(e[0]+' <b>+'+gem(2)+'</b>')}else{S.needs[e[1]]=Math.max(0,Math.min(100,S.needs[e[1]]+e[2]));toast(e[0])}}
 
-/* ================= BOOKS + 3D NOOK ================= */
-const NK={ready:false,loading:false};
+/* ================= books: the walk-in library =================
+   Rules: library.js. Room: library3d.js. Screens: libui.js. Scanning: bookscan.js. This part hands over the save, sounds and rewards. */
+const NK={};
 function bookColor(b){const g=GENRES[b.g]||GENRES[10];const v=hash(b.t+b.a);const c=g[1];return v<.33?`color-mix(in srgb,${c} 75%,#fff)`:v>.66?`color-mix(in srgb,${c} 75%,#000)`:c}
 function bookBuffHTML(){const n=S.books.length;const per=GENRES.map((g,i)=>[g,S.books.filter(b=>b.g===i).length]).filter(x=>x[1]);
- return `<div class="quest"><div class="qi">${IC.book}</div><div class="t"><b class="disp" style="font-size:22px;font-weight:400">+${Math.round((bookMult()-1)*100)}% all earnings</b><br><small>${n} book${n===1?'':'s'} on your shelves. Each one adds 3%.</small></div></div>${per.length?`<div style="display:grid;gap:6px;margin-top:10px">${per.map(([g,c])=>`<div><span class="gchip" style="background:${g[1]}">${g[0]} × ${c}</span> <small>${g[3]}${g[2]!=='all'?' +'+c*4+'%':''}</small></div>`).join('')}</div>`:'<p class="mut">Each genre also gives its own perk. Try a mix.</p>'}`}
-function renderBooks(){const d=S.draft;const n=S.books.length;const nextU=NOOK_UNL.find(u=>u[0]>n);
- $('#books').innerHTML=`${vibeCard('books')}<div style="height:14px"></div><div class="grid"><div class="card"><div class="rib" style="font-size:22px">Add a book you read</div>
- <form id="bform" style="display:grid;gap:10px"><div><label for="bt">Title</label><input id="bt" maxlength="80" value="${esc(d.t)}" placeholder="What did you finish?"></div>
- <div><label for="ba">Author</label><input id="ba" maxlength="60" value="${esc(d.a)}"></div>
- <div><label for="bg">Genre</label><select id="bg">${GENRES.map((g,i)=>`<option value="${i}" ${d.g===i?'selected':''}>${g[0]} · ${g[3]}</option>`).join('')}</select></div>
- <div><label>Your rating</label><div class="stars" id="bstars">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${i<=d.r?'on':''}" aria-label="${i} stars">★</button>`).join('')}</div></div>
- <button class="teal" type="submit" style="font-size:18px">Put it on the shelf</button><small>Your character carries it to the shelf. The first 3 books each day also give ${gem(10)}.</small></form></div>
- <div class="card"><h3>Reading buffs</h3>${bookBuffHTML()}<h3 style="margin-top:16px">Nook unlocks</h3><div class="unl">${NOOK_UNL.map(u=>`<div class="${n>=u[0]?'got':''}">${u[1]}<br><small>${n>=u[0]?'Unlocked':u[0]+' books'}</small></div>`).join('')}</div>${nextU?`<p class="mut">${nextU[0]-n} more book${nextU[0]-n===1?'':'s'} until: ${nextU[1]}.</p>`:''}</div></div>
- <div class="card" style="margin-top:14px"><h3>Your shelf · ${n}</h3>${n?`<div class="blist">${S.books.slice().reverse().map(b=>`<div class="bk"><div class="spine" style="background:${bookColor(b)}"></div><div><b>${esc(b.t)}</b><small>${b.a?esc(b.a)+' · ':''}<span class="gchip" style="background:${GENRES[b.g][1]}">${GENRES[b.g][0]}</span>${'★'.repeat(b.r||0)} · ${esc(b.d||'')}</small></div><button class="ghost" data-delbook="${esc(b.id)}">Remove</button></div>`).join('')}</div>`:'<p class="mut">Nothing yet. Add the last book you finished and watch it go on the shelf.</p>'}</div>`;
- $('#bform').onsubmit=e=>{e.preventDefault();addBook()}}
-$('#books').addEventListener('input',e=>{const id=e.target.id;if(id==='bt')S.draft.t=e.target.value;if(id==='ba')S.draft.a=e.target.value});
-$('#books').addEventListener('change',e=>{if(e.target.id==='bg')S.draft.g=+e.target.value});
-$('#books').addEventListener('click',e=>{const s=e.target.closest('[data-star]');if(s){S.draft.r=+s.dataset.star;document.querySelectorAll('#bstars button').forEach((b,i)=>b.classList.toggle('on',i<S.draft.r));return}
- const del=e.target.closest('[data-delbook]');if(del){const b=S.books.find(x=>x.id===del.dataset.delbook);if(!b)return;modal(`<h2>Remove this book?</h2><p>${esc(b.t)} comes off the shelf and its buff goes away.</p>`,[{t:'Remove',fn:()=>{S.books=S.books.filter(x=>x!==b);renderBooks();NK.rebuild&&NK.rebuild()}},{t:'Keep it',c:'ghost'}])}});
-function addBook(){const t=S.draft.t.trim();if(!t){toast('Give the book a title first.');$('#bt')&&$('#bt').focus();return}
- const b={id:Date.now().toString(36)+ri(1e4),t:t.slice(0,80),a:S.draft.a.trim().slice(0,60),g:S.draft.g|0,r:S.draft.r|0,d:new Date().toLocaleDateString()};S.books.push(b);inc('booksN');
- if(S.bookGemDay!==today()){S.bookGemDay=today();S.bookGemN=0}let gm=0;if(S.bookGemN<3){S.bookGemN++;gm=10;addGems(gm)}
- sfx('page');addXP(25);S.needs.fun=Math.min(100,S.needs.fun+15);S.draft={t:'',a:'',g:S.draft.g,r:5};
- const unl=NOOK_UNL.find(u=>u[0]===S.books.length);
- renderBooks();scrollTo({top:0,behavior:RM?'auto':'smooth'});
- if(NK.ready)NK.add(b);
- socMoment('book',`Finished reading ${b.t}${b.a?' by '+b.a:''}${b.r?' · '+'★'.repeat(b.r):''}`,{});
- toast(`<b>${esc(b.t)}</b> is going on the shelf! +3% earnings${gm?' · +'+gem(gm):''}`);
- if(unl)setTimeout(()=>{confetti();toast(`<b>Nook unlock:</b> ${unl[1]}!`)},NK.ready?5200:300)}
-function loadThree(cb){if(window.THREE)return cb();if(NK.loading){NK.cb=cb;return}NK.loading=true;NK.cb=cb;const s=document.createElement('script');s.src='three.min.js';s.onload=()=>NK.cb&&NK.cb();s.onerror=()=>{const m=$('#nookmsg');if(m)m.textContent='Could not load the 3D nook. Check your connection and reopen this tab.';NK.loading=false};document.head.append(s)}
-function nookInit(){if(NK.ready)return;const T=THREE,host=$('#nook');
- let W=host.clientWidth,H=host.clientHeight;
- const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
- const msg=$('#nookmsg');if(msg)msg.remove();host.append(r.domElement);host.insertAdjacentHTML('beforeend','<div class="nookhint">Drag to look around · pinch or scroll to zoom · tap a book</div><div class="nookcap" id="nookcap"></div>');
- const sc=new T.Scene();window.UXL&&UXL.reg(sc);sc.background=new T.Color(vibe().bg);sc.fog=new T.Fog(vibe().bg,22,40);
- const cam=new T.PerspectiveCamera(38,W/H,.1,100);
- const orb={th:.5,ph:1.13,rad:W<500?17.5:14.5,gt:null};
- const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o));
- const add=(geo,mat,x,y,z,p=sc,sh=true)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;p.add(m);return m};
- const box=(w,h,d,mat,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),mat,x,y,z,p);
- const ctex=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
- sc.add(new T.HemisphereLight('#ffe9d6','#3a2440',.6));
- const lamp=new T.PointLight(vibe().li,2.1,14,1.6);lamp.position.set(3.55,2.85,.35);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.003;sc.add(lamp);
- const moon=new T.DirectionalLight('#9fb8ff',.45);moon.position.set(-9,7,3);sc.add(moon);
- const fill=new T.PointLight(vibe().mc,.6,16,2);fill.position.set(1,5,5);sc.add(fill);
- const wood=ctex(512,512,(g,w)=>{for(let i=0;i<8;i++){const y=i*64;g.fillStyle=['#8a5a34','#94633a','#7f5230','#9a6a40'][i%4];g.fillRect(0,y,w,64);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(0,y,w,3);g.fillRect((i*137)%512,y,3,64);for(let k=0;k<30;k++){g.fillStyle='rgba(60,30,10,.12)';g.fillRect(Math.random()*w,y+Math.random()*64,40+Math.random()*60,1.5)}}},[2,2]);
- box(10,.3,8,M('#fff',{map:wood,roughness:.7}),0,-.15,0);
- const mkPaper=()=>ctex(256,256,(g,w,h)=>drawPat(g,w,h,vibe(),.7),[3,2]);const paper=mkPaper();
- const wallM=M('#fff',{map:paper});
- box(10,7,.25,wallM,0,3.5,-4.1);box(.25,7,8,wallM,-5.1,3.5,0);
- const trimM=M('#f3e6d8');box(10,.35,.12,trimM,0,.18,-3.93);box(.12,.35,8,trimM,-4.93,.18,0);box(10,.16,.14,trimM,0,5.3,-3.93);box(.14,.16,8,trimM,-4.93,5.3,0);
- const mkRug=()=>ctex(256,256,g=>{const c=vibe().rug;for(let i=0;i<6;i++){g.fillStyle=c[i%c.length];g.beginPath();g.arc(128,128,128-i*20,0,7);g.fill()}});const rugT=mkRug();
- const rugM=M('#fff',{map:rugT});add(new T.CylinderGeometry(2.4,2.4,.05,48),rugM,.6,.03,1.1,sc,false);
- const night=timeOfDay().night;
- const skyT=ctex(128,160,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,night?'#151a48':'#5ab8ec');gr.addColorStop(1,night?'#4a3a7a':'#d8f1ff');g.fillStyle=gr;g.fillRect(0,0,w,h);if(night){g.fillStyle='#fff';for(let i=0;i<40;i++)g.fillRect(Math.random()*w,Math.random()*h*.8,1.5,1.5);g.fillStyle='#fff6d0';g.beginPath();g.arc(90,40,14,0,7);g.fill()}else{g.fillStyle='#fff';g.beginPath();g.arc(40,50,14,0,7);g.arc(56,46,18,0,7);g.arc(72,52,12,0,7);g.fill()}g.fillStyle=night?'#2a2550':'#7cc456';g.fillRect(0,h-24,w,24)});
- const win=add(new T.PlaneGeometry(1.9,2.3),new T.MeshBasicMaterial({map:skyT}),-4.96,3.1,.7,sc,false);win.rotation.y=Math.PI/2;
- const frM=M('#fff6ee');for(const[w,h,d,y,z]of[[.14,2.5,.14,3.1,-.32],[.14,2.5,.14,3.1,1.72],[.14,.14,2.2,4.3,.7],[.14,.14,2.2,1.92,.7],[.1,2.3,.08,3.1,.7],[.1,.08,2,3.1,.7]])box(w,h,d,frM,-4.92,y,z);
- box(.4,.12,2.4,frM,-4.8,1.84,.7);
- const curM=M(vibe().cur,{roughness:.95});for(let i=0;i<4;i++){box(.12,2.9,.18,curM,-4.82,2.95,-.55+i*.12);box(.12,2.9,.18,curM,-4.82,2.95,1.95-i*.12)}box(.1,.08,3,M('#8a5a34'),-4.85,4.5,.7);
- const woodM=M('#7a4a2a',{roughness:.7}),woodD=M('#5a321c');
- const CASES=[{x:-2.75},{x:.15},{x:3.05}],CW=2.6,SH=[.38,1.3,2.22,3.14],CAP=11;
- NK.cases=[];
- function makeCase(i){const g=new T.Group();g.position.set(CASES[i].x,0,-3.55);sc.add(g);
-  box(.14,4.1,.8,woodM,-CW/2,2.05,0,g);box(.14,4.1,.8,woodM,CW/2,2.05,0,g);box(CW+.3,.16,.9,woodM,0,4.15,0,g);box(CW,4,.06,woodD,0,2,-.37,g);
-  for(const y of SH)box(CW,.1,.78,woodM,0,y-.05,0,g);box(CW+.1,.28,.82,woodM,0,.14,0,g);NK.cases[i]=g;return g}
- makeCase(0);
- const chair=new T.Group();chair.position.set(2.55,0,1.55);chair.rotation.y=-.75;sc.add(chair);
- const vel=M('#c2456a',{roughness:.95}),velD=M('#a83558',{roughness:.95});
- box(1.7,.55,1.5,vel,0,.42,0,chair);box(1.7,1.35,.35,vel,0,1.15,-.6,chair);box(.32,.8,1.5,velD,-.85,.72,0,chair);box(.32,.8,1.5,velD,.85,.72,0,chair);box(1.25,.22,1.1,M('#e86b8f',{roughness:.95}),0,.8,.12,chair);
- for(const[x,z]of[[-.7,-.6],[.7,-.6],[-.7,.6],[.7,.6]])add(new T.CylinderGeometry(.06,.04,.18,8),woodD,x,.09,z,chair);
- add(new T.CylinderGeometry(.5,.5,.06,24),woodM,3.6,1.15,.3);add(new T.CylinderGeometry(.06,.06,1.15,10),woodD,3.6,.58,.3);add(new T.CylinderGeometry(.35,.4,.05,20),woodD,3.6,.03,.3);
- add(new T.CylinderGeometry(.05,.05,1.3,8),M('#c9a14a',{metalness:.5,roughness:.4}),3.55,1.8,.35);
- add(new T.CylinderGeometry(.28,.5,.55,24,1,true),M('#ffe7c2',{emissive:'#ffb35c',emissiveIntensity:.6,side:T.DoubleSide}),3.55,2.75,.35,sc,false);
- add(new T.SphereGeometry(.12,12,8),new T.MeshBasicMaterial({color:'#fff1c2'}),3.55,2.6,.35,sc,false);
- const mug=new T.Group();mug.position.set(3.45,1.18,.05);sc.add(mug);add(new T.CylinderGeometry(.11,.1,.22,16),M('#fff'),0,.11,0,mug);add(new T.TorusGeometry(.07,.02,6,12),M('#fff'),.12,.11,0,mug);add(new T.CylinderGeometry(.1,.1,.01,16),M('#8a4a2a'),0,.21,0,mug,false);
- const stM=new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.4,depthWrite:false});NK.steam=[0,1,2].map(i=>add(new T.SphereGeometry(.05,8,6),stM.clone(),3.45,1.45+i*.18,.05,sc,false));
- chair.updateMatrixWorld(true);const seat=new T.Vector3(0,.02,.05),front=new T.Vector3(0,0,1.35);chair.localToWorld(seat);chair.localToWorld(front);const chairRY=chair.rotation.y;
- function buildChar(){if(NK.ch)sc.remove(NK.ch.g);const L=S.look;const skinC=SKIN[L.skin],hairC=HAIR[L.hair],shirtC=SHIRT[L.shirt];
-  const ch=new T.Group();sc.add(ch);const pantsC=L.ss===2?'#3f63b8':'#45507a';
-  const skM=M(skinC),haM=M(hairC,{roughness:.6}),shM=M(shirtC),paM=M(pantsC),boM=M('#3a2430');
-  const hipL=new T.Group(),hipR=new T.Group();hipL.position.set(-.17,.95,0);hipR.position.set(.17,.95,0);ch.add(hipL,hipR);
-  for(const hp of[hipL,hipR]){add(new T.CylinderGeometry(.13,.12,.85,10),paM,0,-.42,0,hp);add(new T.BoxGeometry(.26,.16,.4),boM,0,-.88,.06,hp)}
-  if(L.ss===3)add(new T.CylinderGeometry(.32,.62,1.05,16),shM,0,1.35,0,ch);else add(new T.CylinderGeometry(.33,.42,.9,16),shM,0,1.38,0,ch);
-  const shL=new T.Group(),shR=new T.Group();shL.position.set(-.45,1.72,0);shR.position.set(.45,1.72,0);ch.add(shL,shR);
-  for(const s of[shL,shR]){add(new T.CylinderGeometry(.1,.09,.72,8),shM,0,-.35,0,s);add(new T.SphereGeometry(.11,10,8),skM,0,-.74,0,s)}
-  const hand=new T.Group();hand.position.set(0,-.8,.05);shR.add(hand);
-  const head=new T.Group();head.position.y=2.32;ch.add(head);add(new T.CylinderGeometry(.11,.12,.2,8),skM,0,-.55,0,head);
-  add(new T.SphereGeometry(.52,24,18),skM,0,0,0,head);
-  const hairCap=add(new T.SphereGeometry(.56,24,16,0,Math.PI*2,0,Math.PI*.55),haM,0,.04,-.03,head);hairCap.rotation.x=-.25;
-  if([1,7].includes(L.hs))box(.95,.8,.35,haM,0,-.25,-.32,head);if(L.hs===2)add(new T.SphereGeometry(.22,12,10),haM,0,.55,-.2,head);if(L.hs===4)add(new T.SphereGeometry(.68,18,14),haM,0,.1,-.12,head);if(L.hs===5){add(new T.SphereGeometry(.18,10,8),haM,-.55,-.1,-.1,head);add(new T.SphereGeometry(.18,10,8),haM,.55,-.1,-.1,head)}if(L.hs===3)for(let i=0;i<7;i++)add(new T.SphereGeometry(.17,8,6),haM,Math.cos(i*.52+.4)*.45,.3+Math.sin(i*.52+.4)*.2,-.05,head);
-  const eyeM=M('#2b1630',{roughness:.3});for(const x of[-.18,.18]){add(new T.SphereGeometry(.07,10,8),eyeM,x,.02,.48,head,false);add(new T.SphereGeometry(.025,6,6),new T.MeshBasicMaterial({color:'#fff'}),x+.025,.05,.545,head,false);add(new T.CircleGeometry(.08,12),new T.MeshBasicMaterial({color:'#ff8fa8',transparent:true,opacity:.6}),x*1.45,-.12,.47,head,false)}
-  const smile=add(new T.TorusGeometry(.09,.018,6,12,Math.PI),eyeM,0,-.13,.49,head,false);smile.rotation.z=Math.PI;
-  const readBook=new T.Group();const pm=M('#55285c'),pg=M('#fff7e8');box(.34,.42,.04,pm,-.17,0,0,readBook).rotation.y=.35;box(.34,.42,.04,pm,.17,0,0,readBook).rotation.y=-.35;box(.3,.38,.03,pg,-.16,0,.03,readBook).rotation.y=.35;box(.3,.38,.03,pg,.16,0,.03,readBook).rotation.y=-.35;
-  readBook.position.set(0,1.42,.62);readBook.rotation.x=-.45;ch.add(readBook);
-  ch.scale.setScalar(.95);NK.ch={g:ch,hipL,hipR,shL,shR,hand,head,readBook};pose('sit')}
- function pose(p){const c=NK.ch;if(p==='sit'){c.g.position.copy(seat);c.g.rotation.y=chairRY;c.hipL.rotation.x=c.hipR.rotation.x=-1.45;c.shL.rotation.set(-.95,0,.25);c.shR.rotation.set(-.95,0,-.25);c.readBook.visible=true}
-  else{c.hipL.rotation.x=c.hipR.rotation.x=0;c.shL.rotation.set(0,0,0);c.shR.rotation.set(0,0,0);c.readBook.visible=false}}
- buildChar();
- NK.relook=()=>{if(!NK.cur)buildChar()};
- NK.books=[];const pageM=M('#f4ead6');
- function spineTex(b,col){return ctex(64,256,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(w-10,0,10,h);g.fillStyle='#ffd86e';g.fillRect(0,18,w,6);g.fillRect(0,h-26,w,6);g.save();g.translate(w/2+2,h/2);g.rotate(-Math.PI/2);g.fillStyle='#fff';g.font='900 26px Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';let t=b.t;while(g.measureText(t).width>196&&t.length>3)t=t.slice(0,-2);if(t!==b.t)t=t.trim()+'…';g.fillText(t,0,0);g.restore()})}
- function colOf(b){const base=new T.Color(GENRES[b.g]?GENRES[b.g][1]:'#1bb5a5');const v=hash(b.t+b.a);if(v<.33)base.lerp(new T.Color('#fff'),.25);else if(v>.66)base.lerp(new T.Color('#000'),.25);return '#'+base.getHexString()}
- function bookMesh(b){const th=.15+hash(b.id+'w')*.1,h=.66+hash(b.id+'h')*.2,col=colOf(b),cm=M(col,{roughness:.6});const mats=[cm,cm,pageM,pageM,M('#fff',{map:spineTex(b,col),roughness:.6}),pageM];const m=new T.Mesh(new T.BoxGeometry(th,h,.6),mats);m.castShadow=true;m.receiveShadow=true;m.userData={b,th,h};return m}
- function slot(i,th,h){const per=CAP*4,ci=Math.floor(i/per);
-  if(ci>=CASES.length){const j=i-CASES.length*per;return{pos:new T.Vector3(-4.2+(j%3)*.75,.1+Math.floor(j/9)*.17,-2.3+(Math.floor(j/3)%3)*.7),rot:new T.Euler(0,(j%5)*.3,Math.PI/2),ci:-1}}
-  const within=i%per,sh=Math.floor(within/CAP),k=within%CAP,step=(CW-.24)/CAP;
-  return{pos:new T.Vector3(CASES[ci].x-CW/2+.12+k*step+step/2,SH[3-sh]+h/2,-3.5),rot:new T.Euler(0,0,(hash(i+'l')-.5)*.06),ci}}
- function needCase(i){return i===0||S.books.length>=i*CAP*4-6}
- function ensureCases(anim){CASES.forEach((c,i)=>{if(needCase(i)&&!NK.cases[i]){const g=makeCase(i);if(anim){g.scale.setScalar(.01);NK.pops.push({o:g,t:0})}}})}
- function cap(){const e=$('#nookcap');if(e)e.textContent=S.books.length+' book'+(S.books.length===1?'':'s')}
- NK.pops=[];NK.dec={};NK.anim=[];NK.parts=[];NK.q=[];NK.cur=null;
- function layout(){for(const m of NK.books)sc.remove(m);NK.books=[];NK.q=[];if(NK.cur){NK.cur.m.parent&&NK.cur.m.parent.remove(NK.cur.m);NK.cur=null;pose('sit')}
-  NK.cases.forEach((g,i)=>{if(g&&!needCase(i)){sc.remove(g);NK.cases[i]=null}});ensureCases(false);
-  S.books.forEach((b,i)=>{const m=bookMesh(b);const s=slot(i,m.userData.th,m.userData.h);m.position.copy(s.pos);m.rotation.copy(s.rot);sc.add(m);NK.books.push(m)});
-  for(const k in NK.dec){sc.remove(NK.dec[k]);delete NK.dec[k]}NK.anim=[];decor(S.books.length,true);cap()}
- function decor(n,instant){const D=(k,need,fn)=>{if(n>=need&&!NK.dec[k]){const g=new T.Group();fn(g);sc.add(g);NK.dec[k]=g;if(!instant){g.scale.setScalar(.01);NK.pops.push({o:g,t:0})}}};
-  D('plant',3,g=>{g.position.set(-4.3,0,-3.2);add(new T.CylinderGeometry(.32,.25,.6,14),M('#d27a36'),0,.3,0,g);for(let i=0;i<7;i++){const l=add(new T.SphereGeometry(.38,10,8),M('#3f9a48'),Math.cos(i)*.3,1+i*.12,Math.sin(i*1.7)*.3,g);l.scale.set(1,.3,.6);l.rotation.set(rnd(-.6,.6),i,rnd(-.6,.6))}NK.anim.push(t=>{g.rotation.y=Math.sin(t*.6)*.05})});
-  D('lights',5,g=>{const pts=[];for(let i=0;i<=40;i++){const x=-4.8+i*.24;pts.push([x,4.9-Math.abs(Math.sin(i/40*Math.PI*3))*.35])}const cols=['#ffd86e','#ff8fb0','#8fd3ff','#b5f08a'];const bulbs=pts.filter((p,i)=>i%2===0).map(([x,y],i)=>add(new T.SphereGeometry(.055,8,6),new T.MeshBasicMaterial({color:cols[i%4]}),x,y,-3.9,g,false));NK.anim.push(t=>bulbs.forEach((b,i)=>b.material.color.setStyle(cols[i%4]).multiplyScalar(.55+.45*Math.max(0,Math.sin(t*2+i)))));g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts.map(([x,y])=>new T.Vector3(x,y+.04,-3.92))),new T.LineBasicMaterial({color:'#2b1630'})))});
-  D('cat',8,g=>{g.position.set(.9,0,1.9);g.rotation.y=.6;const fur=M('#e8964a'),furD=M('#c9762e');const body=add(new T.SphereGeometry(.42,16,12),fur,0,.28,0,g);body.scale.set(1.2,.62,.82);add(new T.SphereGeometry(.24,14,10),fur,.42,.3,.12,g);for(const z of[.04,.22]){const e=add(new T.ConeGeometry(.08,.16,4),furD,.46,.52,z,g);e.rotation.z=-.2}const tail=add(new T.TorusGeometry(.32,.06,6,16,Math.PI*1.2),furD,-.2,.12,.22,g);tail.rotation.x=Math.PI/2;NK.anim.push(t=>{body.scale.y=.62+Math.sin(t*1.6)*.025})});
-  D('candles',12,g=>{g.position.set(-4.55,1.92,1.5);[0,.18,.34].forEach((x,i)=>{const h=.22+i*.08;add(new T.CylinderGeometry(.05,.05,h,10),M('#fff6ee'),x*.3,h/2,x,g);const f=add(new T.ConeGeometry(.03,.09,8),new T.MeshBasicMaterial({color:'#ffb33a'}),x*.3,h+.05,x,g,false);NK.anim.push(t=>{f.scale.y=1+Math.sin(t*14+i*3)*.2})})});
-  D('globe',16,g=>{g.position.set(-4.2,0,-1.7);add(new T.CylinderGeometry(.04,.2,1.1,8),woodD,0,.55,0,g);const gt=ctex(128,64,(c,w,h)=>{c.fillStyle='#3d8bd8';c.fillRect(0,0,w,h);c.fillStyle='#7cc456';for(let i=0;i<9;i++){c.beginPath();c.ellipse(Math.random()*w,Math.random()*h,8+Math.random()*14,5+Math.random()*9,Math.random(),0,7);c.fill()}});const s=add(new T.SphereGeometry(.34,20,14),M('#fff',{map:gt}),0,1.4,0,g);NK.anim.push(t=>{s.rotation.y=t*.4})});
-  D('record',20,g=>{g.position.set(-3.9,0,2.6);box(.9,.7,.7,woodM,0,.35,0,g);box(.8,.1,.6,M('#2b2b38'),0,.75,0,g);const d=add(new T.CylinderGeometry(.24,.24,.02,24),M('#111',{roughness:.3}),0,.82,0,g);add(new T.CylinderGeometry(.07,.07,.025,12),M('#ff4d63'),0,.83,0,g);NK.anim.push(t=>{d.rotation.y=t*3})});
-  D('hang',30,g=>{for(const[x,z]of[[-4.5,-.9],[-1.3,-3.6]]){add(new T.CylinderGeometry(.008,.008,1,4),M('#2b1630'),x,4.9,z,g);add(new T.CylinderGeometry(.2,.15,.3,12),M('#fff6ee'),x,4.3,z,g);for(let i=0;i<5;i++){const v=add(new T.CylinderGeometry(.02,.02,.6+i*.1,5),M('#3f9a48'),x+Math.cos(i*1.3)*.16,3.9-i*.04,z+Math.sin(i*1.3)*.16,g);v.rotation.z=(i-2)*.1}}});
-  D('scope',50,g=>{g.position.set(-3.9,0,-.2);for(let i=0;i<3;i++){const l=add(new T.CylinderGeometry(.03,.03,1.3,6),woodD,Math.cos(i*2.1)*.22,.6,Math.sin(i*2.1)*.22,g);l.rotation.set(Math.sin(i*2.1)*.3,0,-Math.cos(i*2.1)*.3)}const tb=add(new T.CylinderGeometry(.09,.13,1.1,14),M('#c9a14a',{metalness:.6,roughness:.35}),0,1.35,0,g);tb.rotation.set(0,0,1.1)});
- }
- function burst(p){const n=40,geo=new T.BufferGeometry(),pos=new Float32Array(n*3),vel=[];for(let i=0;i<n;i++){pos.set([p.x,p.y,p.z],i*3);vel.push(new T.Vector3(rnd(-1.5,1.5),rnd(.5,3),rnd(-.5,1.8)))}geo.setAttribute('position',new T.BufferAttribute(pos,3));const pts=new T.Points(geo,new T.PointsMaterial({color:'#ffd86e',size:.12,transparent:true,depthWrite:false}));sc.add(pts);NK.parts.push({pts,vel,t:0})}
- NK.add=b=>{NK.q.push(b)};
- function startPlace(b){const c=NK.ch;const i=S.books.indexOf(b);if(i<0)return;const m=bookMesh(b);const s=slot(i,m.userData.th,m.userData.h);ensureCases(true);
-  const standAt=new T.Vector3(s.ci===-1?s.pos.x+.9:s.pos.x,0,s.ci===-1?s.pos.z+.9:-2.25);
-  m.scale.setScalar(.8);m.position.set(0,-.05,.15);c.hand.add(m);
-  NK.cur={b,m,target:s.pos.clone(),rot:s.rot,standAt,ph:0,t:0,from:new T.Vector3(),r0:0};pose('stand');c.g.position.copy(seat);c.g.rotation.y=chairRY;c.shR.rotation.x=-.9;orb.gt=true}
- const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
- const P=['stand','walk','turn','reach','put','cheer','walkback','turnback','sit'];
- function stepPlace(dt,T0){const A=NK.cur,c=NK.ch;A.t+=dt;const ph=P[A.ph];const next=()=>{A.ph++;A.t=0;A.from.copy(c.g.position);A.from.y=0;A.r0=c.g.rotation.y};
-  if(ph==='stand'){const k=Math.min(1,A.t/.6);c.g.position.lerpVectors(seat,front,ease(k));c.hipL.rotation.x=c.hipR.rotation.x=lerp(-1.45,0,k);if(k>=1)next()}
-  else if(ph==='walk'||ph==='walkback'){const to=ph==='walk'?A.standAt:front;const d=A.from.distanceTo(to),du=Math.max(.3,d/2.4),k=Math.min(1,A.t/du);const dir=to.clone().sub(A.from);if(dir.lengthSq()>1e-4)c.g.rotation.y=Math.atan2(dir.x,dir.z);c.g.position.lerpVectors(A.from,to,k);const s=Math.sin(T0*10);c.hipL.rotation.x=s*.6;c.hipR.rotation.x=-s*.6;c.shL.rotation.x=-s*.5;if(ph==='walkback')c.shR.rotation.x=s*.5;c.g.position.y=Math.abs(s)*.06;if(k>=1){c.hipL.rotation.x=c.hipR.rotation.x=0;c.shL.rotation.x=0;c.g.position.y=0;next()}}
-  else if(ph==='turn'||ph==='turnback'){const to=ph==='turn'?Math.PI:chairRY;const d=((to-A.r0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const k=Math.min(1,A.t/.35);c.g.rotation.y=A.r0+d*ease(k);if(k>=1)next()}
-  else if(ph==='reach'){const k=Math.min(1,A.t/.6);const up=A.target.y>2.6?2.9:A.target.y>1.6?2.2:1.5;c.shR.rotation.x=lerp(-.9,-up,ease(k));c.head.rotation.x=-.25*k;if(k>=1){const wp=new T.Vector3(),wq=new T.Quaternion();A.m.getWorldPosition(wp);A.m.getWorldQuaternion(wq);c.hand.remove(A.m);sc.add(A.m);A.m.position.copy(wp);A.m.quaternion.copy(wq);A.p0=wp;A.q0=wq;A.q1=new T.Quaternion().setFromEuler(A.rot);next()}}
-  else if(ph==='put'){const k=Math.min(1,A.t/.6),e=ease(k);A.m.position.lerpVectors(A.p0,A.target,e);A.m.position.z+=Math.sin(k*Math.PI)*.4;A.m.quaternion.copy(A.q0).slerp(A.q1,e);A.m.scale.setScalar(lerp(.8,1,e));
-   if(k>=1){A.m.position.copy(A.target);NK.books.push(A.m);burst(A.target);sfx('thud');setTimeout(()=>sfx('gem'),120);cap();decor(S.books.length,false);next()}}
-  else if(ph==='cheer'){const k=Math.min(1,A.t/.8);c.shR.rotation.set(-2.9,0,-.4);c.shL.rotation.set(-2.9,0,.4);c.g.position.y=Math.abs(Math.sin(k*Math.PI*2))*.35;c.head.rotation.x=0;if(k>=1){c.shL.rotation.set(0,0,0);c.shR.rotation.set(0,0,0);c.g.position.y=0;next()}}
-  else if(ph==='sit'){const k=Math.min(1,A.t/.6);c.g.position.lerpVectors(front,seat,ease(k));c.hipL.rotation.x=c.hipR.rotation.x=lerp(0,-1.45,k);if(k>=1){pose('sit');NK.cur=null;orb.gt=null}}}
- let drag=null,pinch=null;const el=r.domElement;
- el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,th:orb.th,ph:orb.ph,moved:0};try{el.setPointerCapture(e.pointerId)}catch(_){}});
- el.addEventListener('pointermove',e=>{if(!drag||pinch)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));orb.th=Math.max(-.35,Math.min(1.35,drag.th-dx*.006));orb.ph=Math.max(.75,Math.min(1.42,drag.ph-dy*.005))});
- el.addEventListener('pointerup',e=>{if(drag&&drag.moved<6)pickBook(e);drag=null});
- el.addEventListener('wheel',e=>{e.preventDefault();orb.rad=Math.max(8,Math.min(22,orb.rad+e.deltaY*.01))},{passive:false});
- el.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),r:orb.rad};drag=null}},{passive:true});
- el.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);orb.rad=Math.max(8,Math.min(22,pinch.r*pinch.d/d))}},{passive:true});
- el.addEventListener('touchend',()=>{pinch=null},{passive:true});
- const ray=new T.Raycaster();
- function pickBook(e){const rc=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height)*2+1),cam);const hit=ray.intersectObjects(NK.books)[0];if(hit){const b=hit.object.userData.b;modal(`<div style="display:flex;justify-content:center"><div class="spine" style="width:46px;height:120px;background:${bookColor(b)}"></div></div><h2 style="margin-top:12px">${esc(b.t)}</h2><p>${b.a?esc(b.a)+'<br>':''}<span class="gchip" style="background:${GENRES[b.g][1]}">${GENRES[b.g][0]}</span> ${'★'.repeat(b.r||0)}<br><small>Shelved ${esc(b.d||'')}</small></p><p class="mut">${GENRES[b.g][3]}.</p>`,[{t:'Close'}])}}
- const nro=new ResizeObserver(()=>{W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;r.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()});nro.observe(host);
- let lt=performance.now(),T0=0;const tgt=new T.Vector3(-.6,2,-.8),dflt=tgt.clone(),want=new T.Vector3();
- function frame(now){NK.raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-lt)/1000);lt=now;if(tab!=='books')return;T0+=dt;
-  if(!NK.cur&&NK.q.length)startPlace(NK.q.shift());if(NK.cur)stepPlace(dt,T0);else{NK.ch.head.rotation.x=Math.sin(T0*.7)*.06+.12;NK.ch.readBook.rotation.z=Math.sin(T0*.5)*.05}
-  if(orb.gt)want.set(NK.ch.g.position.x*.6,1.9,NK.ch.g.position.z*.5-.3);else want.copy(dflt);tgt.lerp(want,.04);
-  cam.position.set(tgt.x+orb.rad*Math.sin(orb.ph)*Math.sin(orb.th),tgt.y+orb.rad*Math.cos(orb.ph),tgt.z+orb.rad*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(tgt);
-  lamp.intensity=2.1+Math.sin(T0*3)*.05+Math.sin(T0*7.3)*.04;
-  NK.steam.forEach((s,i)=>{const k=(T0*.5+i/3)%1;s.position.y=1.42+k*.6;s.position.x=3.45+Math.sin(T0*2+i)*.05;s.material.opacity=.4*(1-k);s.scale.setScalar(1+k*1.5)});
-  for(const f of NK.anim)f(T0);
-  NK.pops=NK.pops.filter(p=>{p.t+=dt;const k=Math.min(1,p.t/.6);p.o.scale.setScalar(Math.max(.01,ease(k)+Math.sin(k*Math.PI)*.12));if(k>=1)p.o.scale.setScalar(1);return k<1});
-  NK.parts=NK.parts.filter(p=>{p.t+=dt;const a=p.pts.geometry.attributes.position;for(let i=0;i<p.vel.length;i++){p.vel[i].y-=4*dt;a.array[i*3]+=p.vel[i].x*dt;a.array[i*3+1]+=p.vel[i].y*dt;a.array[i*3+2]+=p.vel[i].z*dt}a.needsUpdate=true;p.pts.material.opacity=Math.max(0,1-p.t/1.2);if(p.t>1.2){sc.remove(p.pts);return false}return true});
-  r.render(sc,cam)}
- NK.rebuild=layout;
- NK.restyle=anim=>{const v=vibe();const op=wallM.map;wallM.map=mkPaper();wallM.needsUpdate=true;op&&op.dispose();const orr=rugM.map;rugM.map=mkRug();rugM.needsUpdate=true;orr&&orr.dispose();curM.color.set(v.cur);lamp.color.set(v.li);fill.color.set(v.mc);sc.background.set(v.bg);sc.fog.color.set(v.bg);
-  if(anim){for(let k=0;k<4;k++)burst(new T.Vector3(rnd(-3,3),rnd(1,4),rnd(-3,2)));const t0=performance.now();const fl=()=>{const k=(performance.now()-t0)/900;r.toneMappingExposure=1.15+Math.max(0,1-k)*1.4;if(k<1)requestAnimationFrame(fl)};fl()}};
- layout();NK.ready=true;NK.raf=requestAnimationFrame(frame)}
+ return `<div class="quest"><div class="qi">${IC.book}</div><div class="t"><b class="disp" style="font-size:22px;font-weight:400">+${Math.round((bookMult()-1)*100)}% all earnings</b><br><small>${n} book${n===1?'':'s'} on your shelves. The first 50 add 3% each, and every one after adds half a percent.</small></div></div>${per.length?`<div style="display:grid;gap:6px;margin-top:10px">${per.map(([g,c])=>`<div><span class="gchip" style="background:${g[1]}">${g[0]} × ${c}</span> <small>${g[3]}${g[2]!=='all'?' +'+c*4+'%':''}</small></div>`).join('')}</div>`:'<p class="mut">Each genre also gives its own perk. Try a mix.</p>'}`}
+function loadThree(cb){if(window.THREE)return cb();if(NK.loading){NK.cb=cb;return}NK.loading=true;NK.cb=cb;const s=document.createElement('script');s.src='three.min.js';s.onload=()=>NK.cb&&NK.cb();s.onerror=()=>{const m=$('#nookmsg');if(m)m.textContent='Could not load 3D. Check your connection.';NK.loading=false};document.head.append(s)}
+/* what finishing books is worth. A long list brought in at once counts, but it doesn't skip the game */
+function bookReward(L){inc('booksN',L.length);const d=today();if(S.bookGemDay!==d){S.bookGemDay=d;S.bookGemN=0;S.bookXpN=0}let gm=0;while(S.bookGemN<3&&gm<10*L.length){S.bookGemN++;gm+=10}if(gm)addGems(gm);const full=Math.max(0,Math.min(L.length,8-(S.bookXpN|0)));S.bookXpN=(S.bookXpN|0)+L.length;addXP(25*full+Math.min(400,2*(L.length-full)));S.needs.fun=Math.min(100,S.needs.fun+15);
+ const n=S.books.length,b=L[L.length-1],m=LibUI.BADGE.filter(x=>x[0]>n-L.length&&x[0]<=n).pop();socMoment('book',L.length>1?`Shelved ${L.length} books`:`Finished reading ${b.t}${b.a?' by '+b.a:''}${b.r?' · '+'★'.repeat(b.r):''}`,{});
+ toast(`${L.length>1?`<b>${L.length} books</b> are`:`<b>${esc(b.t)}</b> is`} going on the shelf!${gm?` +${gem(gm)}`:''}`);if(m)setTimeout(()=>{confetti();toast(`<b>${esc(m[1])}</b>: ${m[0]} book${m[0]===1?'':'s'} on your shelves`)},LibUI.on()?5200:400)}
+/* who the room is for, out of this save */
+function bookSoul(){const l=LF(),f=[];if(l&&l.sp&&l.sp.n)f.push(l.sp.n);for(const k of l&&l.kids||[])if(k.n)f.push(k.n);const h=S.est&&(S.est.homes||[]).find(x=>x&&x.id===S.est.live)||null;return{name:S.name,pet:S.pet&&S.pet.name?{n:S.pet.name}:null,board:!!(S.sk&&(S.sk.rep||S.sk.own&&Object.keys(S.sk.own).length>1)),diner:S.r[0]&&(S.r[0].n||S.r[0].name)||'',served:S.cnt&&S.cnt.served||0,house:h&&(h.n||h.name)||'',family:f}}
+const LIBBG=['uptown','golden','rooftop','porch','sunday','corner','own','curtain'];
+function libSongs(){const T=SONGS.map(x=>({id:'s:'+x[0],name:x[1],sub:x[2],def:LIBBG.includes(x[0]),url:()=>new Promise((ok,no)=>IM.data(x[0],d=>ok('data:audio/mpeg;base64,'+d),no))}));return MU.list.map(t=>({id:t.id,name:t.name,sub:t.own?'Yours':'From your music folder',def:!!t.own,url:async()=>t.src||(MU.urls[t.id]||(MU.urls[t.id]=URL.createObjectURL(t.blob)))})).concat(T)}
+LibUI.init({S:()=>S,save,toast,modal,closeM,modalOpen:()=>!$('#modal').hidden,sfx,esc,GENRES,RM,el:()=>$('#books'),reward:bookReward,buffs:bookBuffHTML,soul:bookSoul,songs:libSongs,addSongs:async f=>{const was=MU.a.paused;await muAdd(f);if(was)MU.a.pause()},
+ can3D:()=>D3.want(),need3D:cb=>needThree(cb),ai:()=>{const a=window.fableDesktop&&window.fableDesktop.ai,s=a&&window.ChaptersAI&&ChaptersAI.ready;return a&&(typeof s==='function'?s.call(ChaptersAI):s)?a:null},
+ quiet:on=>{if(on){bookSoul.was=!MU.a.paused;MU.a.pause()}else if(bookSoul.was){bookSoul.was=0;MU.a.play().catch(()=>{})}},
+ person:cb=>{muLoad();const peo=window.FABLE_MODELS&&FABLE_MODELS.people&&FABLE_MODELS.people.length;let d=0;const go=()=>{if(!d++)cb()},me=()=>{if(!S.set.meC||!S.chars[S.set.meC]||meReady()){go();return}mcLoad();const t0=Date.now(),w=()=>meReady()||Date.now()-t0>4000?go():setTimeout(w,90);w()};if(peo&&!Diner3D.lib.RIG.ready){Diner3D.loadModels(FABLE_MODELS.people,me);setTimeout(go,20000)}else me()},
+ me:()=>({look:S.look,pal:D3PAL(),mi:meReady()?meMi():null,pet:h3State().pet,diner:bookSoul().diner,family:bookSoul().family,deck:null})});
+function renderBooks(){LibUI.page()}
 
 /* ================= goals / rewards ================= */
 function genGoal(){const L=S.lv,have=new Set(S.goals.map(g=>g.k));const T=[
@@ -3142,7 +2995,7 @@ function renderShop(){const gr=giftReady();
  <div class="up"><div class="ic">${IC.bolt}</div><div class="t"><b>Double income</b><small>${boostOn()?'Active · '+dur((S.boost-Date.now())/1000)+' left':'Everything earns 2x for 15 minutes'}</small></div><button class="gem" data-boost="1" data-gcost="25">${gem(25)}</button></div>
  <div class="up"><div class="ic">${IC.glass}</div><div class="t"><b>Time warp</b><small>Get 1 hour of idle earnings now (${fmt(idleRate()*3600)})</small></div><button class="gem" data-warp="1" data-gcost="40">${gem(40)}</button></div>
  <div class="up"><div class="ic">${IC.gemb}</div><div class="t"><b>Legends for Fabs</b><small>Trade ${fmt(scale()*60)} for 10 Legends</small></div><button data-buygems="1" data-cost="${Math.round(scale()*60)}">${fmt(scale()*60)}</button></div></div>
- <p class="mut" style="margin-top:18px">Everything here is bought with Legends and Fabs you earn by playing. No real money, ever.</p>`}
+ <p class="mut" style="margin-top:18px">Everything here is bought with Legends and Fabs you earn by playing.</p>`}
 $('#shop').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
  if(d.gift){if(!giftReady())return;S.gift=Date.now()+4*3600e3;openBox(0)}
  else if(d.box!==undefined){const b=BOX[+d.box];if(S.gems<b.g){toast('Not enough Legends yet. Spin, log in daily, finish goals and shelve books to earn more.');return}S.gems-=b.g;openBox(+d.box)}
@@ -3197,6 +3050,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ================= What's new: the patch notes on the main menu. Add the newest version on top with every release (tools/release.py checks).
    Each thing: [title, one plain sentence, picture in news/ or '', where "Show me" goes: a tab, 'town', 'songs' or 'look'] ================= */
 const NEWS=[
+{v:48,n:'A library that knows you',k:[['Walk into your library','The Books tab is a 3D room now, built from your books and your life. Tap anything to read why it’s there, or pick every wood, stain and fabric yourself.','library48','books'],['Add books by photo or barcode','Take a picture of a shelf, scan a barcode, say it, search or paste a list. Photos stay on your device.','shelf48','books'],['Shelves you arrange','Your character puts each new book away. Split the cubbies, set out covers and add little things. Play music on a record player, jukebox or boombox.','music48','books'],['Your house is on your street','The one you built stands outside now, and at your friends’ addresses too.','lot48','town']]},
 {v:47,n:'Build it from the ground up',k:[['Build your own house','Buy an empty lot on the Flip tab. Draw walls or set down whole rooms, then add doors, fences, a yard and up to three floors. The roof follows your shape.','house47','flip'],['A new look','Windows are notes, receipts, tickets and postcards. Answers are colored by feeling, and you can drag a window by its title. The old look is in Settings as Toy Box.','look47','town'],['Neighbors with places to be','They take the bus and subway to jobs and errands all over the city. Go find them, or invite one over from your phone.','city47','town'],['Lend a friend your key','Let friends in while you’re away, or leave a key under the rock by your door with a code only they know.','key47','social']]},
 {v:44,n:'Two phones',k:[['Eleven phones, all in 3D','Press P. The Swing flips open to a real keyboard you can type on. On the street, V switches to seeing through your own eyes.','swing44','town'],['Pick two for free','Buy the rest with Fabs. Every phone brings its own calls on the Hustle tab, and each one after two adds 10% to hustle pay. Tidy rooms in Dust Off, too.','pair44','hustle'],['Fabs and Legends','The city has its own money now. Cash is Fabs and gems are Legends. You have exactly as much as before.','fabs44','shop']]},
 {v:43,n:'Meet me outside',k:[['Friends on your street, live','See each other walk around, talk, high five and dance. Deliveries pay 25% more with a friend nearby.','live43','social'],['Go to them, or invite them over','From the Friends tab, the street menu or your phone in walk mode.','come43','social'],['Pick your FableTag','A name like @tiff that only you can have. It’s how friends add you now. Your display name can still be anything.','tag43','social']]},
@@ -3238,7 +3092,7 @@ function introStart(play){const el=document.createElement('div');el.id='intro';c
   /* the drawn you still wants a street full of people */if(meMi()==null){INTRO.mw=setTimeout(go,2600);Diner3D.loadModels(FABLE_MODELS.people,go);return}
   /* you picked a 3D character: give it a moment to load */INTRO.mw=setTimeout(go,3500);if(S.set.meC){mcLoad();const w=()=>{if(!INTRO.run&&INTRO.on)meReady()?go():setTimeout(w,80)};w()}else Diner3D.loadModels(FABLE_MODELS.people,go)})}
 function introYard(){const p=S.est.list.find(x=>x.id===S.est.live);if(!p||!p.yard||!Array.isArray(p.yard.furn))return null;const y=p.yard,td=timeOfDay();return{w:YW,d:YD,items:y.furn.filter(i=>FURN[i.k]).map(edItem),wl:y.wl||{},fc:y.fc||{},fI:y.floor|0,night:td.night,dusk:td.dusk,skin:i=>edSkin(EGROUND,i),crop:vegV}}
-function introHouse(o){const o1=o||S.est.list.find(x=>x.id===S.est.live)||S.est.list[0]||{},p=o1.house,st=(p&&p.style)||{},R=o1.rf||{};return{rk:R.k|0,m:R.m|0,wall:R.w||(p&&PAINTS[p.paint]?PAINTS[p.paint][1]:'')||'#ffcf8a',roof:R.c||RFC[st.roof|0]||RFC[0],door:['#2f9d94','#d9485f','#3f6fc0','#8a4f9d'][st.door|0]||'#2f9d94'}}
+function introHouse(o){const o1=o||S.est.list.find(x=>x.id===S.est.live)||S.est.list[0]||{},p=o1.house,st=(p&&p.style)||{},R=o1.rf||{};return{rk:R.k|0,m:R.m|0,wall:R.w||(p&&PAINTS[p.paint]?PAINTS[p.paint][1]:'')||'#ffcf8a',roof:R.c||RFC[st.roof|0]||RFC[0],door:['#2f9d94','#d9485f','#3f6fc0','#8a4f9d'][st.door|0]||'#2f9d94',lot:o1.lot?{w:o1.lot.w,d:o1.lot.d,floors:[o1,...upL(o1)].map(l=>({wl:l.wl||{},fc:l.fc||{},wc:l.wc||{},wallI:l.wall|0,floorI:l.floor|0})),skin:(k,i)=>edSkin(k==='floor'?EFLOOR:k==='ground'?EGROUND:EWALL,i)}:null}}
 function introPlay(){const el=INTRO.el,td=timeOfDay();try{const m=meReady()?meMi():null;if(typeof m==='number'&&!CHP['b'+m])CHP['b'+m]=Diner3D.lib.portrait(m,S.look,D3PAL());mmFill();Intro3D.mount(el.querySelector('.inhost'),Object.assign(introHouse(),{yard:introYard(),night:td.night,dusk:td.dusk,look:S.look,pal:D3PAL(),mi:meReady()?meMi():null}))}catch(e){console.warn('opening scene off:',e);introMenu(true);return}
  IM.sync();carLoad();el.classList.add('fly');const mm=el.querySelector('.mm'),fl=el.querySelector('.mmfl');let lt=performance.now(),cue=0,fr=0,sl=0;const Q=[[2.05,'open'],[3.5,'rollup'],[5.35,'honk'],[6.5,'swish'],[7.2,'carshut'],[8.4,'vroom'],[9.7,'whoosh']];
  const f=n=>{if(!INTRO.on||INTRO.menu||!Intro3D.S)return;let r;const dt=Math.min(.09,(n-lt)/1000);lt=n;/* with music on, its clock leads *//* a slow computer gets a softer picture instead of a choppy one */sl+=dt;if(++fr===20){if(sl/fr>.036&&Intro3D.S.R.getPixelRatio()>.8){Intro3D.S.R.setPixelRatio(sl/fr>.06?.7:1);Intro3D.S.w=0}fr=sl=0}const mp=IM.pos(),go=mp==null||mp<0?dt:Math.max(0,Math.min(.25,mp-Intro3D.S.t));try{r=Intro3D.step(go)}catch(e){console.warn('opening scene off:',e);introMenu(true);return}while(cue<Q.length&&r.t>=Q[cue][0]){const c=Q[cue++][1];if(c!=='vroom'||!carOnce('rev',.42))sfx(c)};
@@ -4794,7 +4648,7 @@ function dvOpen(on){if(!on){if(DV.el){DV.el.remove();DV.el=null}cancelAnimationF
   else if(d.dvs){if(DV.mix[d.dvs]){DV.v=dvClean(DV.mix[d.dvs]);DV.cmp=0;dvApply()}else DV.mix[d.dvs]=Object.fromEntries(dvDiff().map(q=>[q[0],DV.v[q[0]]]));dvKeep();dvDraw(1);sfx('done')}
   else if(d.dvc!=null){DV.mix={};dvKeep();dvDraw(1)}
   else if(d.dvg){if(!dvUndo())try{localStorage.setItem('fable-dev-undo',JSON.stringify({t:Date.now(),s:S}))}catch(x){toast('Your save could not be copied first, so nothing was added.');return}DVG.find(q=>q[0]===d.dvg)[3]();save();hud(1);if(CC.el&&!CC.g)skHub();else if(!CC.el&&!$('#est')&&!$('#town'))show(tab);dvDraw(1);sfx('cash')}
-  else if(d.dvu!=null){if(!DV.sure||Date.now()-DV.sure>5000){DV.sure=Date.now();b.textContent='Tap again to put it back';return}DV.sure=0;const u=dvUndo();if(!u)return;if(CC.el)skClose();S=fix(u.s);S.set.dev=1;SEATS=[];board=null;G=null;localStorage.removeItem('fable-dev-undo');NK.rebuild&&NK.rebuild();NK.restyle&&NK.restyle();save(true);renderAll();dvDraw(1);toast('<b>Your save is back.</b>')}
+  else if(d.dvu!=null){if(!DV.sure||Date.now()-DV.sure>5000){DV.sure=Date.now();b.textContent='Tap again to put it back';return}DV.sure=0;const u=dvUndo();if(!u)return;if(CC.el)skClose();S=fix(u.s);S.set.dev=1;SEATS=[];board=null;G=null;localStorage.removeItem('fable-dev-undo');save(true);renderAll();dvDraw(1);toast('<b>Your save is back.</b>')}
   else if(d.dvadd!=null){const t=(DV.dr||'').trim();if(!t)return;DV.notes.push({t,w:dvWhere(),d:dvDiff().map(q=>q[1]+' '+dvFmt(q,DV.v[q[0]])).join(', ')});DV.notes=DV.notes.slice(-40);DV.dr='';dvKeep();dvDraw(1);sfx('done')}
   else if(d.dvx){DV.notes.splice(+d.dvx,1);dvKeep();dvDraw(1)}
   else if(d.dvcopy!=null){const t=dvReport(),h=()=>{const a=$('#dvt');if(!a)return;a.hidden=false;a.value=t;a.focus();a.select();toast('Copy the text in the box, then paste it in chat.')};const ok=()=>{b.textContent='Copied. Paste it in our chat';sfx('done')};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,h):h()}
@@ -4813,7 +4667,7 @@ function offline(sec){const r=idleRate()*sec;const sum=()=>S.f.cur?S.f.cur.tk.re
  if(sec>60&&(r>0||after>before))modal(`<h2>Welcome back!</h2><p>You were away ${dur(sec)}.</p>${r?`<div class="big">+${fmt(r)}</div><p>earned by your waiters and hustlers</p>`:''}${after>before?`<p>Your crew did ${Math.round(after-before)} work on ${esc(S.f.cur.addr)}.</p>`:''}`,r?[{t:'Collect',c:'gold',fn:()=>coinsTo(innerWidth/2,innerHeight/2,10)},{t:`Double it · ${gem(5)}`,c:'gem',dis:S.gems<5,fn:()=>{if(S.gems>=5){S.gems-=5;earn(r);confetti();toast('<b>Doubled!</b> +'+fmt(r))}}}]:[{t:'Collect',c:'gold'}])}
 function show(t){arrStop();tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);
  if(t==='diner')renderDiner();if(t==='flip')renderFlip();if(t==='life')renderLife();if(t==='rew')renderRew();if(t==='shop')renderShop();if(t==='social'){renderSocial();socPull(true);if(SV.view==='feed')socFeed();if(SV.view==='board')socBoard()}if(t==='hustle')renderHustle();
- if(t==='books'){renderBooks();loadThree(()=>{try{nookInit()}catch(err){console.error(err);const m=$('#nookmsg');if(m)m.textContent='3D is turned off on this device. Your books still count.'}})}
+ if(t==='books')renderBooks()
  hud(1);scrollTo(0,0);if(t==='life'&&!S.ph.ask&&!phReady())setTimeout(()=>{if(tab==='life'&&!S.ph.ask&&!INTRO.on&&$('#modal').hidden&&!document.body.classList.contains('noscroll')&&!PH.el)phStart()},900)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
 function renderAll(){if((document.documentElement.dataset.ux||'toy')!==(S.set.ux||'mix'))uxApply();show(tab)}
@@ -4832,7 +4686,7 @@ function start(d){S=fix(d&&d.v?d:loadLocal());dvLoad();dvApply();estInit();dispC
 async function connectDb(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  const ref=db.doc('data/users/'+id+'/save');let snap;for(let i=0;i<4;i++){snap=await ref.get();if(!snap.metadata?.fromCache)break;await new Promise(r=>setTimeout(r,3000))}
  if(snap.metadata?.fromCache)return;
- if(snap.exists){const v=snap.data();if(v&&v.state&&v.t>S.t+5000){try{estClose();S=fix(JSON.parse(v.state));estInit();SEATS=[];board=null;NK.rebuild&&NK.rebuild();renderAll();if(INTRO.on)mmFill();toast('Loaded your save from another device.')}catch(e){}}}
+ if(snap.exists){const v=snap.data();if(v&&v.state&&v.t>S.t+5000){try{estClose();S=fix(JSON.parse(v.state));estInit();SEATS=[];board=null;renderAll();if(INTRO.on)mmFill();toast('Loaded your save from another device.')}catch(e){}}}
  dbRef=ref;lastDb=0;save()}catch(e){}}
 const hot=window.claude?.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot?.data??null);

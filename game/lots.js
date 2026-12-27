@@ -37,5 +37,13 @@ const ROOMS=[
 /* the room as edges, turned r quarter turns. {w,d,e,f} */
 function room(R,r){let{w,d}=R,e={},f=R.f.map(q=>q.slice());for(let i=0;i<w;i++){e['h'+i+',0']=1;e['h'+i+','+d]=1}for(let j=0;j<d;j++){e['v0,'+j]=1;e['v'+w+','+j]=1}Object.assign(e,R.e);
  for(let n=0;n<((r%4)+4)%4;n++){/* a quarter turn: x' = z, z' = w - x */const o={};for(const k in e){const q=edge(k);o[q.v?'h'+q.j+','+(w-q.i):'v'+q.j+','+(w-q.i-1)]=e[k]}e=o;f=f.map(([k,x,z,t])=>[k,z,-x,(t+1)%4]);[w,d]=[d,w]}return{w,d,e,f}}
-const api={SOLID,LOTS,ROOMS,PRICE,edge,inside,cells,has,outer,above,units,hip,gables,room};
+/* how a home built on a lot stands on the street. Everyone's front door there is in the same spot, so the house is slid until its own
+   front door meets it, and drawn a little narrower when it would not fit between the neighbors.
+   {s: scale, x: where the door is along the front, line: which row of edges it is in, col: rectangles in street units, L, R} or null */
+function street(w,d,fl,room=8.2,deep=13){const F=inside(w,d,fl[0]||{});if(!F.some(v=>v))return null;let i0=w,i1=0,j0=d,j1=0;for(const wl of fl){const G=inside(w,d,wl);for(let j=0;j<d;j++)for(let i=0;i<w;i++)if(G[j*w+i]){i0=Math.min(i0,i);i1=Math.max(i1,i+1);j0=Math.min(j0,j);j1=Math.max(j1,j+1)}}
+ let best=null;for(let l=1;l<=d;l++)for(let a=0;a<w;a++){const on=i=>has(F,w,d,i,l-1)&&!has(F,w,d,i,l);if(!on(a)||on(a-1))continue;let b=a;while(on(b))b++;
+  for(let x=a+.5;x<b;x+=.5){const s=Math.min(1,room/Math.max(x-i0,i1-x),deep/Math.max(1,l-j0));if(s<.42||x-a<.95/s||b-x<.95/s||(j1-l)*s>2.4)continue;let own=null,od=1.3;/* a door in a corner has no room for the porch: the porch goes beside it and that door is the one it stands for */for(let i=a;i<b;i++)if(fl[0]['h'+i+','+l]===2&&Math.abs(i+.5-x)<od){od=Math.abs(i+.5-x);own='h'+i+','+l}let clear=1;for(let j=l;j<d;j++)for(let i=Math.floor(x-2.1/s);i<x+2.1/s;i++)if(has(F,w,d,i,j))clear=0;if(!clear)continue;
+   const v=Math.min(s,.8)*4+(own?1-od*.3:0)-(j1-l)*s*.15-Math.abs(x-(i0+i1)/2)*.01;if(!best||v>best.v)best={v,s,x,line:l,a,b,own}}}
+ if(!best)return null;const{s,x,line}=best,X=i=>(i-x)*s,Z=j=>(j-line)*s;return{s,x,line,own:best.own,a:best.a,b:best.b,L:X(i0),R:X(i1),front:Z(j1),back:Z(j0),F,col:gables(w,d,F).map(([a,b,c,e])=>[X(a),Z(b),X(c),Z(e)])}}
+const api={street,SOLID,LOTS,ROOMS,PRICE,edge,inside,cells,has,outer,above,units,hip,gables,room};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.LotPlan=api})(typeof window!=='undefined'?window:globalThis);

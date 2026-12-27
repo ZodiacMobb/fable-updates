@@ -1,0 +1,5 @@
+These parts read barcodes and printed words on your own device. They are used unchanged under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+reader.js   tesseract.js-core 6.1.2 (Tesseract OCR)   https://github.com/naptha/tesseract.js-core
+english.js  English language data for Tesseract        https://github.com/tesseract-ocr/tessdata_best
+barcode.js  @zxing/library 0.21.3 (ZXing)              https://github.com/zxing-js/library

@@ -200,11 +200,6 @@ main{max-width:1100px;margin:0 auto}
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .tvf{animation:tvf .3s steps(2) infinite}
 @keyframes tvf{50%{opacity:.75}}
-#nook{position:relative;height:min(62vh,540px);min-height:330px;background:#2a1830;border-bottom:4px solid var(--o);touch-action:none;overflow:hidden}
-#nook canvas{display:block;width:100%!important;height:100%!important}
-#nookmsg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:22px var(--D);text-align:center;padding:20px}
-.nookhint{position:absolute;left:12px;bottom:12px;background:#0007;color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:10px;pointer-events:none}
-.nookcap{position:absolute;right:12px;top:12px;background:var(--gold);color:#4a2a00;border:3px solid var(--o);border-radius:14px;padding:4px 12px;font:20px/1.2 var(--D);box-shadow:0 3px 0 var(--o)}
 .stars{display:flex;gap:4px}.stars button{width:44px;min-height:44px;padding:0;--c:var(--paper);color:#d9c2cc;font-size:24px;text-shadow:none}.stars button.on{--c:var(--gold);color:#4a2a00}
 .blist{display:grid;gap:10px}
 .bk{display:flex;gap:12px;align-items:center;background:var(--paper);border:3px solid var(--o);border-radius:16px 13px 17px 13px;padding:8px 10px;box-shadow:0 3px 0 var(--o)}
@@ -976,7 +971,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 @media(min-width:820px){.twmap{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}.twmap header{grid-column:1/-1}.twmc{grid-column:2;grid-row:2;max-height:none}}
 #town .hudr{grid-template-columns:1fr 1fr}#town .hudr [data-tw=map]{grid-column:1/-1;order:-1}@media(prefers-reduced-motion:reduce){.twvo.on{animation-timing-function:step-end}}
 .twpan.scnq .twbs button{text-align:left;min-height:52px}.twpan.scnq .twbs small{display:block;font-weight:600;opacity:.82}
-</style><link rel="stylesheet" href="ux/tokens.css"><link rel="stylesheet" href="ux/ux.css"><link rel="stylesheet" href="ux/mix.css"><link rel="stylesheet" href="ux/phone.css"></head><body>
+</style><link rel="stylesheet" href="ux/tokens.css"><link rel="stylesheet" href="ux/ux.css"><link rel="stylesheet" href="ux/mix.css"><link rel="stylesheet" href="ux/phone.css"><link rel="stylesheet" href="ux/library.css"></head><body>
 <header id="hud">
   <div class="avf" id="hav"></div><span id="lvb">1</span>
   <div class="hmid"><div id="hname">Tiff</div><div id="hstat">Doing fine</div><div class="xpb"><i id="xpbar"></i></div></div>
@@ -1008,7 +1003,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
   <section id="p-flip" class="panel" hidden><div id="flip"></div></section>
   <section id="p-life" class="panel" hidden><div id="life"></div></section>
   <section id="p-hustle" class="panel" hidden><div id="hustle"></div></section>
-  <section id="p-books" class="panel" hidden><div id="nook"><div id="nookmsg">Building your book nook…</div></div><div id="books" class="band"></div></section>
+  <section id="p-books" class="panel" hidden><div id="books" class="band"></div></section>
   <section id="p-rew" class="panel" hidden><div id="rew" class="band"></div></section>
   <section id="p-social" class="panel" hidden><div id="social" class="band"></div></section>
 <section id="p-shop" class="panel" hidden><div id="shop" class="band"></div></section>
@@ -1033,6 +1028,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 <script src="homes.js"></script>
 <script src="lots.js"></script>
 <script src="pose3d.js"></script>
+<script src="library.js"></script><script src="assets/library/props.js"></script><script src="library3d.js"></script><script src="bookscan.js"></script><script src="libui.js"></script>
 <script src="closet3d.js"></script>
 <script src="hands3d.js"></script><script src="phones3d.js"></script><script src="figgy.js"></script><script src="together.js"></script>
 <script src="sky3d.js"></script>

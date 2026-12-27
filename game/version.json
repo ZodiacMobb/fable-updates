@@ -1,6 +1,6 @@
 {
- "version": 47,
- "notes": "Build your own house on an empty lot, a new look for every window and speech box, neighbors who commute across the city, friends you can invite over, and house keys you can lend.",
+ "version": 48,
+ "notes": "A 3D library built from who you are, books added by photo, barcode, voice or list, shelves you arrange, and the house you built standing on your street.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -15,7 +15,10 @@
   "assets/kids/patka.glb",
   "assets/kids/puffs.glb",
   "assets/kids/sweep.glb",
+  "assets/library/hero.jpg",
+  "assets/library/props.js",
   "atlas.js",
+  "bookscan.js",
   "chapters-ai.js",
   "closet3d.js",
   "diner3d.js",
@@ -28,6 +31,9 @@
   "home3d.js",
   "homes.js",
   "keys.js",
+  "library.js",
+  "library3d.js",
+  "libui.js",
   "lifesim.js",
   "lot3d.js",
   "lots.js",
@@ -51,12 +57,15 @@
   "news/house47.jpg",
   "news/key47.jpg",
   "news/leap.jpg",
+  "news/library48.jpg",
   "news/life37.jpg",
   "news/live43.jpg",
   "news/look47.jpg",
   "news/looks.jpg",
+  "news/lot48.jpg",
   "news/made39.jpg",
   "news/mods42.jpg",
+  "news/music48.jpg",
   "news/pair44.jpg",
   "news/parks.jpg",
   "news/party40.jpg",
@@ -64,6 +73,7 @@
   "news/pool38.jpg",
   "news/pose41.jpg",
   "news/rooms37.jpg",
+  "news/shelf48.jpg",
   "news/shops.jpg",
   "news/skate.jpg",
   "news/skate2.jpg",
@@ -83,6 +93,10 @@
   "pose3d.js",
   "ride3d.js",
   "rooms3d.js",
+  "scan/LICENSES.txt",
+  "scan/barcode.js",
+  "scan/english.js",
+  "scan/reader.js",
   "scenes3d.js",
   "simlife.js",
   "sites3d.js",
@@ -137,6 +151,7 @@
   "ux/kitchen-tall.jpg",
   "ux/kitchen-wide.jpg",
   "ux/knewave.woff2",
+  "ux/library.css",
   "ux/lime.woff2",
   "ux/marc.woff2",
   "ux/misprint-tall.jpg",
@@ -175,6 +190,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 47,
+   "notes": "Build your own house on an empty lot, a new look for every window and speech box, neighbors who commute across the city, friends you can invite over, and house keys you can lend."
+  },
   {
    "version": 44,
    "notes": "Two phones: eleven phones modelled in 3D, a Swing that flips open to a keyboard, pick two free and buy the rest, calls on the Hustle tab, Dust Off, first person on the street, and money is now Fabs and Legends."
