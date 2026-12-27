@@ -17,6 +17,22 @@ window.FABLE_MODELS={
   {file:'assets/people/queens-foodie.glb',name:'Queens Foodie'},
   {file:'assets/people/uptown-designer.glb',name:'Uptown Designer'}
  ],
+ /* children, made by tools/kids/sculpt.py. g: 0 girl, 1 boy; tone: skin, so a family's child can take after them.
+    A rigged child from Meshy works here too: same bones as the people above. */
+ kids:[
+  {file:'assets/kids/puffs.glb',g:0,tone:'#7a4a2e'},
+  {file:'assets/kids/fade.glb',g:1,tone:'#5b3522'},
+  {file:'assets/kids/bob.glb',g:0,tone:'#eac09a'},
+  {file:'assets/kids/sweep.glb',g:1,tone:'#a86d44'},
+  {file:'assets/kids/braids.glb',g:0,tone:'#c98b5e'},
+  {file:'assets/kids/hijab.glb',g:0,tone:'#b57f56'},
+  {file:'assets/kids/curls.glb',g:1,tone:'#f2c9ab'},
+  {file:'assets/kids/cloud.glb',g:0,tone:'#b67a50'},
+  {file:'assets/kids/locs.glb',g:1,tone:'#6b4027'},
+  {file:'assets/kids/beads.glb',g:0,tone:'#8a5636'},
+  {file:'assets/kids/longhair.glb',g:0,tone:'#b8794e'},
+  {file:'assets/kids/patka.glb',g:1,tone:'#b27a4d'}
+ ],
  /* props: key -> GLB that replaces a built-in placeholder shape, e.g. booth:'assets/props/booth.glb'.
     Keys: table chair stool booth counter pass plant palm shelf oven display lantern fan register coffee crate surf */
  props:{}

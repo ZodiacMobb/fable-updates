@@ -301,7 +301,8 @@
 @media(max-width:560px){:where(:root[data-ux]) #est header{gap:0 12px;padding-block:8px}
 :where(:root[data-ux]) #est .estat{gap:0 8px;font-size:13px}
 :where(:root[data-ux]) #est .emode{margin:8px 0 0}
-}:where(:root[data-ux]) .twpan.chat{padding:12px 16px 12px}
+}:where(:root[data-ux]) .twclk{padding:4px 16px}
+:where(:root[data-ux]) .twpan.chat{padding:12px 16px 12px}
 :where(:root[data-ux]) .twpan.chat header b{font-size:20px}
 :where(:root[data-ux]) .twpan.chat .twlog{margin:8px 0 8px}
 :where(:root[data-ux]) .twpan.chat .twm{padding:8px 12px}
@@ -313,10 +314,32 @@
 :where(:root[data-ux]) .twpan.chat .say{font-size:15px;padding:4px 12px}
 :where(:root[data-ux]) .twchips{margin-top:8px}
 :where(:root[data-ux]) .twchips button{padding:4px 12px}
-}:where(:root[data-ux]) body:has(#town .chat) #toast div{font-size:15px;padding:8px 12px}
+}:where(:root[data-ux]) body:has(#wkhud .chat) #toast div{font-size:15px;padding:8px 12px}
+:where(:root[data-ux]) body:has(#town .chat) #toast div{font-size:15px;padding:8px 12px}
 @media(max-width:759px) and (max-height:700px){:where(:root[data-ux]) .twpan.chat{padding:8px 12px 8px}
 }:where(:root[data-ux]) #setw header button{padding:8px 20px}
 :where(:root[data-ux]) .sett button{font-size:15px}
 :where(:root[data-ux]) .swr small{font-size:15px}
+:where(:root[data-ux]) .lvr small{font-size:15px}
+:where(:root[data-ux]) .lvr button{padding:8px 16px}
+:where(:root[data-ux]) .lvfit svg{margin-top:24px}
+:where(:root[data-ux]) .lvw .lvt{padding:12px 12px}
+:where(:root[data-ux]) .lvt b{font-size:17px}
+:where(:root[data-ux]) .lvsc h3{font-size:22px}
+:where(:root[data-ux]) .lvch button{padding:12px 16px}
+:where(:root[data-ux]) .lvw .lvnow{font-size:28px}
+:where(:root[data-ux]) .lvsay{font-size:17px}
 @media(min-width:680px){:where(:root[data-ux]) .sett button{padding:4px 16px;font-size:17px}
 }:where(:root[data-ux]) #skate .skfl button{padding:8px 16px}
+:where(:root[data-ux]) .cb{font-size:15px}
+:where(:root[data-ux]) .cb.b{padding:0 4px}
+:where(:root[data-ux]) .twvo{font-size:17px}
+:where(:root[data-ux]) .twmap header{padding:12px 16px}
+:where(:root[data-ux]) .twmap header b{font-size:17px}
+:where(:root[data-ux]) .twmap select{font-size:17px}
+:where(:root[data-ux]) .twmap header button{font-size:17px}
+:where(:root[data-ux]) .twmc{font-size:17px}
+:where(:root[data-ux]) .twmh b{font-size:22px}
+:where(:root[data-ux]) .twmc li{gap:12px}
+:where(:root[data-ux]) .twma{padding:8px 12px}
+:where(:root[data-ux]) .twmc .twbs{margin-top:12px}
