@@ -1,6 +1,6 @@
 {
- "version": 41,
- "notes": "Make your own poses and use them in selfies or out on the street. Walk through friends' homes, share yours with a code, and build any design you like.",
+ "version": 42,
+ "notes": "Wardrobe: dress your 3D character in 29 pieces with colors, patterns and prints, save outfits, and wear Sims 4 clothing mods straight from their .package files.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -16,6 +16,7 @@
   "assets/kids/puffs.glb",
   "assets/kids/sweep.glb",
   "chapters-ai.js",
+  "closet3d.js",
   "diner3d.js",
   "district3d.js",
   "drive3d.js",
@@ -32,6 +33,7 @@
   "news/cars37.jpg",
   "news/deliver.jpg",
   "news/drive39.jpg",
+  "news/fits42.jpg",
   "news/floors38.jpg",
   "news/folks.jpg",
   "news/fx.jpg",
@@ -41,6 +43,7 @@
   "news/life37.jpg",
   "news/looks.jpg",
   "news/made39.jpg",
+  "news/mods42.jpg",
   "news/parks.jpg",
   "news/party40.jpg",
   "news/pets40.jpg",
@@ -56,6 +59,7 @@
   "news/subway37.jpg",
   "news/town.jpg",
   "news/vet40.jpg",
+  "news/wear42.jpg",
   "news/yard.jpg",
   "pets.js",
   "pose3d.js",
@@ -148,6 +152,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 41,
+   "notes": "Make your own poses and use them in selfies or out on the street. Walk through friends' homes, share yours with a code, and build any design you like."
+  },
   {
    "version": 40,
    "notes": "Up to six pets with litters, a vet and pet shows, plus parties, jobs and classes you walk into."
