@@ -852,6 +852,9 @@ body:has(#town) #toast{bottom:auto;z-index:41}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /*<hud>*/
+.twdrv{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:flex-end;gap:8px;color:#fff;text-shadow:0 1px 3px #000c}.twdrv[hidden]{display:none}.twdrv b{font:400 44px/1 var(--D);font-variant-numeric:tabular-nums;min-width:56px;text-align:right}.twdrv small{color:#fff;font:800 13px/1.4 var(--bf,Nunito),system-ui,sans-serif;padding-bottom:4px}.twdrv button{width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#1b1430a6;color:#fff;box-shadow:none;text-shadow:none}.twdrv button:hover,.twdrv button:focus-visible{background:#1b1430f0}
+.twnxt{position:absolute;top:16px;left:50%;translate:-50% 0;z-index:3;max-width:calc(100% - 136px);display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:12px;background:#17603f;color:#fff;border:2px solid #fff;font:800 16px/1.2 var(--bf,Nunito),system-ui,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none}.twnxt.on{opacity:1}.twnxt.l{flex-direction:row-reverse}
+@media(pointer:coarse),(max-width:640px){#town.driving .twact{bottom:80px}}
 .hudb{position:absolute;top:10px;left:10px;z-index:6;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#1b143066;color:#fff;box-shadow:none;text-shadow:none;opacity:.72;transition:opacity .2s,background .2s}.hudb:hover,.hudb:focus-visible,.open>.hudb{opacity:1;background:#1b1430d9}.hudb svg{filter:drop-shadow(0 1px 2px #0008)}
 .huddr{position:absolute;z-index:5;top:62px;left:10px;width:min(300px,calc(100% - 20px));display:grid;gap:12px;padding:16px;border-radius:16px;background:#1b1430e6;color:#fff;visibility:hidden;opacity:0;transform:translateX(-24px);transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s,visibility 0s .26s;pointer-events:none}.open>.huddr{visibility:visible;opacity:1;transform:none;transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s;pointer-events:auto}
 #town .huddr :is(.twcash,.twgoal,.twx,.twpeo){position:static;transform:none;margin:0;max-width:none;width:auto}#town .huddr :is(.twcash,.twgoal){background:none;border:0;padding:0;min-height:0;color:#fff;box-shadow:none}#town .huddr .twcash{font-size:20px;justify-content:space-between}#town .huddr .twgoal{align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #ffffff2e;padding-top:12px}.huddr .twgoal p{font-size:15px;color:#fff}
@@ -1016,6 +1019,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 <script src="social.js"></script>
 <script src="models.js"></script>
 <script src="diner3d.js"></script>
+<script src="made3d.js"></script>
 <script src="home3d.js"></script>
 <script src="skate.js"></script>
 <script src="skate3d.js"></script>
@@ -1023,6 +1027,7 @@ body:has(#town .chat) #toast{top:12px;left:12px;transform:none;width:min(300px,c
 <script src="transit3d.js"></script>
 <script src="rooms3d.js"></script>
 <script src="sites3d.js"></script>
+<script src="drive3d.js"></script>
 <script src="venues3d.js"></script>
 <script src="district3d.js"></script>
 <script src="game.js"></script>

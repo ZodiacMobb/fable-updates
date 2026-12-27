@@ -1,6 +1,6 @@
 {
- "version": 38,
- "notes": "Homes with up to three floors and stairs, a pool, roofs and house colors. Ground floor flooring shows again.",
+ "version": 39,
+ "notes": "Drive your own car on all 81 streets, and put the things you make in your home.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -18,16 +18,19 @@
   "chapters-ai.js",
   "diner3d.js",
   "district3d.js",
+  "drive3d.js",
   "firebase-config.js",
   "game.js",
   "home3d.js",
   "lifesim.js",
+  "made3d.js",
   "models.js",
   "news/block37.jpg",
   "news/boards.jpg",
   "news/boro37.jpg",
   "news/cars37.jpg",
   "news/deliver.jpg",
+  "news/drive39.jpg",
   "news/floors38.jpg",
   "news/folks.jpg",
   "news/fx.jpg",
@@ -35,6 +38,7 @@
   "news/leap.jpg",
   "news/life37.jpg",
   "news/looks.jpg",
+  "news/made39.jpg",
   "news/parks.jpg",
   "news/pool38.jpg",
   "news/rooms37.jpg",
@@ -134,6 +138,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 38,
+   "notes": "Homes with up to three floors and stairs, a pool, roofs and house colors. Ground floor flooring shows again."
+  },
   {
    "version": 37,
    "notes": "Take the subway through five boroughs, live a whole life with traits, skills, parties, trips and kids who take over, watch the snow pile up, and buy your own car."
