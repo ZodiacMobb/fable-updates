@@ -1,6 +1,6 @@
 {
- "version": 40,
- "notes": "Up to six pets with litters, a vet and pet shows, plus parties, jobs and classes you walk into.",
+ "version": 41,
+ "notes": "Make your own poses and use them in selfies or out on the street. Walk through friends' homes, share yours with a code, and build any design you like.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -22,6 +22,7 @@
   "firebase-config.js",
   "game.js",
   "home3d.js",
+  "homes.js",
   "lifesim.js",
   "made3d.js",
   "models.js",
@@ -35,6 +36,7 @@
   "news/folks.jpg",
   "news/fx.jpg",
   "news/hair.jpg",
+  "news/home41.jpg",
   "news/leap.jpg",
   "news/life37.jpg",
   "news/looks.jpg",
@@ -43,17 +45,20 @@
   "news/party40.jpg",
   "news/pets40.jpg",
   "news/pool38.jpg",
+  "news/pose41.jpg",
   "news/rooms37.jpg",
   "news/shops.jpg",
   "news/skate.jpg",
   "news/skate2.jpg",
   "news/sky37.jpg",
   "news/song.jpg",
+  "news/street41.jpg",
   "news/subway37.jpg",
   "news/town.jpg",
   "news/vet40.jpg",
   "news/yard.jpg",
   "pets.js",
+  "pose3d.js",
   "rooms3d.js",
   "scenes3d.js",
   "simlife.js",
@@ -143,6 +148,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 40,
+   "notes": "Up to six pets with litters, a vet and pet shows, plus parties, jobs and classes you walk into."
+  },
   {
    "version": 39,
    "notes": "Drive your own car on all 81 streets, and put the things you make in your home."

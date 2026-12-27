@@ -399,7 +399,7 @@ Grid.prototype.path=function(a,b){const[si,sj]=this.idx(a[0],a[1]),[ei,ej]=this.
    z = swing out/in), applied on top of the rest pose, so any Meshy humanoid works. */
 /* where to look when a copy of the game is missing its people (an early install, for one) */
 const HOME='https://raw.githubusercontent.com/ZodiacMobb/fable-updates/main/game/';
-const RIG={models:[],ready:false,loading:false,cbs:[]};
+const RIG={poses:{},models:[],ready:false,loading:false,cbs:[]};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadModels(list,done){if(RIG.ready){done&&done(true);return}RIG.cbs.push(done);if(RIG.loading)return;RIG.loading=true;T=T||root.THREE;
  const fin=ok=>{RIG.ready=ok;const c=RIG.cbs;RIG.cbs=[];c.forEach(f=>f&&f(ok))};
@@ -600,7 +600,7 @@ function rigArm(g,root,s,to,w,eo=.5){const B=g.B,U=B[s+'Arm'],K=B[s+'ForeArm'],F
 const RUNV=4.4;/* metres a second the running clip covers at normal speed */
 const RQ={a:null,b:null,e:null};
 function animateRig(p,pose,dt,t,speed){UXL.twos(p.v,dt,d=>animateRig0(p,pose,d,t,speed))}
-function animateRig0(p,pose,dt,t,speed){const g=p.v.rig,B=g.B;if(!RQ.a){RQ.a=new T.Quaternion();RQ.b=new T.Quaternion();RQ.e=new T.Euler()}
+function animateRig0(p,pose,dt,t,speed){const mine=pose[0]==='~'&&RIG.poses[pose];/* a pose the player made (pose3d.js) */if(mine&&root.PoseLab){PoseLab.Studio.pose(p,mine,1-Math.exp(-dt*9),t,1);return}const g=p.v.rig,B=g.B;if(!RQ.a){RQ.a=new T.Quaternion();RQ.b=new T.Quaternion();RQ.e=new T.Euler()}
  const running=pose==='run',walking=pose==='walk'||pose==='carry'||running;g.rk=running||(walking&&p.mod)?Math.min(1,(g.rk||0)+dt/.22):0;/* a run is too quick to smooth: ease in, then follow the clip exactly *//* every change of pose starts soft, then catches up */if(g.lp!==pose){g.lp=pose;g.pt=0}g.pt=Math.min(1,(g.pt||0)+dt/.2);const soft=p.mod?1:g.pt*g.pt*(3-2*g.pt),kk=Math.max((1-Math.pow(walking?.00002:.002,dt))*soft,g.rk*g.rk);
  if(walking&&g.walk){if(g.run&&(running||g.rw>0)){if(!g.rs){g.rs=1;gaitSync(g);g.rw=running&&!p.mod?1:0}g.rw=clamp(g.rw+(running?dt:-dt)/.3,0,1);const dw=g.walk.getClip().duration,dr=g.run.getClip().duration,hz=lerp(clamp(speed/1.35,.6,1.9)/dw,clamp(speed/RUNV,.6,1.7)/dr,g.rw);g.walk.timeScale=hz*dw;g.run.timeScale=hz*dr;g.walk.setEffectiveWeight(1-g.rw);g.run.setEffectiveWeight(g.rw)}else g.walk.timeScale=clamp(speed/1.15,.6,1.8);g.mixer.update(dt)}
  const d=poseDeltas(pose,t,p.v.phase);
@@ -1001,6 +1001,6 @@ const Diner3D={
  cook(si,f){const S=Diner3D.S;if(!S||!S.W)return;const st=S.W.st[si];if(!st||!st.food)return;const fd=st.food,gl=st.glow;fd.visible=f!=null;if(gl)gl.material.emissiveIntensity=f!=null?.8+.25*Math.sin(S.t*9):(st.key==='oven'?.15:.25);if(f!=null){const c=f<1?new T.Color(st.raw).lerp(new T.Color(st.done),f):new T.Color(st.done).lerp(new T.Color(st.burnt),Math.min(1,(f-1)/.5));fd.material.color.copy(c);if(st.key==='grill')fd.rotation.y+=.002}},cheer(){const S=Diner3D.S;if(S&&S.me){S.me.pose='place';S.me.cheerT=.6}}},
  snap(){const S=this.S;if(!S||!S.venue)return null;S.R.render(S.scene,S.W?S.W.cam:S.cam);return S.R.domElement.toDataURL('image/png')},
  dispose(){const S=this.S;if(!S)return;S.R.dispose();S.R.domElement.remove();this.S=null}};
-Diner3D.lib={finish,finVals,inFin,roomEnv,FINS,UXL,setT(){T=root.THREE},useMats(c){MC=c||MC0},get T(){return T},geo,mat,mesh,rbox,sph,cyl,box,canvasTex,blob,shade,makePerson,animate,makeRigged,animateRig,RIG,rigOK,prepModel,charGLTF,loadKids,charBlock,portrait,figure,Grid,PROPS,planks,hashStr,clamp,lerp,angLerp,foodMesh,noteMesh,menuMesh,loadModels};
+Diner3D.lib={finish,finVals,inFin,roomEnv,FINS,UXL,setT(){T=root.THREE},useMats(c){MC=c||MC0},get T(){return T},geo,mat,mesh,rbox,sph,cyl,box,canvasTex,blob,shade,makePerson,animate,makeRigged,animateRig,liveHands,RIG,rigOK,prepModel,charGLTF,loadKids,charBlock,portrait,figure,Grid,PROPS,planks,hashStr,clamp,lerp,angLerp,foodMesh,noteMesh,menuMesh,loadModels};
 root.Diner3D=Diner3D;
 })(typeof window!=='undefined'?window:globalThis);

@@ -13,6 +13,9 @@ function hosts(c){if(c.emulator){const e=c.emulator.replace(/\/$/,'');return{aut
  return{auth:'https://identitytoolkit.googleapis.com',token:'https://securetoken.googleapis.com',fs:'https://firestore.googleapis.com'}}
 
 /* Firestore value encoding: strings, numbers, booleans only (complex data is stored as JSON strings) */
+/* text written by other players never carries markup into the page: neither values nor names of fields */
+const flat=s=>s.replace(/</g,'\u2039').replace(/>/g,'\u203a').replace(/"/g,'\u201d');
+function plain(k,v){if(typeof v==='string')return flat(v);if(v&&typeof v==='object'&&!Array.isArray(v))for(const q of Object.keys(v)){const f=flat(q);if(f!==q){v[f]=v[q];delete v[q]}}return v}
 function enc(o){const f={};for(const k in o){const v=o[k];if(v==null)continue;f[k]=typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)}}return{fields:f}}
 function dec(d){if(!d||!d.fields)return null;const o={};for(const k in d.fields){const v=d.fields[k];o[k]='integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'stringValue'in v?v.stringValue:null}o._id=d.name.split('/').pop();o._path=d.name.split('/documents/')[1];return o}
 
@@ -55,9 +58,9 @@ const Soc={_uid:null,/* who you are is known from the saved sign-in before the f
   this.ready=true;return{uid:this.uid,code}},
  async publish(name,code,lv,snap){const s=JSON.stringify(snap);return this.set('players/'+this.uid,{name,code,lv,t:Date.now(),snap:s})},
  async findCode(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4)return null;const c=await this.get('codes/'+code);return c?c.uid:null},
- async profile(uid){const p=await this.get('players/'+uid);if(!p)return null;try{p.snap=JSON.parse(p.snap||'{}')}catch(e){p.snap={}}return p},
+ async profile(uid){const p=await this.get('players/'+uid);if(!p)return null;try{p.snap=JSON.parse(p.snap||'{}',plain)}catch(e){p.snap={}}return p},
  async send(uid,kind,data,fromName){return this.add(`players/${uid}/inbox`,{from:this.uid,fromName,kind,data:JSON.stringify(data||{}),t:Date.now()})},
- async inbox(){const l=await this.list(`players/${this.uid}/inbox`,'t',50);return l.map(x=>{try{x.data=JSON.parse(x.data||'{}')}catch(e){x.data={}}return x})},
+ async inbox(){const l=await this.list(`players/${this.uid}/inbox`,'t',50);return l.map(x=>{try{x.data=JSON.parse(x.data||'{}',plain)}catch(e){x.data={}}return x})},
  async clear(id){return this.del(`players/${this.uid}/inbox/${id}`)},
  async note(uid,text,fromName){return this.add(`players/${uid}/notes`,{from:this.uid,fromName,text:String(text).slice(0,200),t:Date.now()})},
  async notes(uid){return this.list(`players/${uid}/notes`,'t',30)},
@@ -65,7 +68,7 @@ const Soc={_uid:null,/* who you are is known from the saved sign-in before the f
  async like(uid,fromName,on){return on?this.set(`players/${uid}/likes/${this.uid}`,{name:fromName,t:Date.now()}):this.del(`players/${uid}/likes/${this.uid}`)},
  async likes(uid){return this.list(`players/${uid}/likes`,'t',300)},
  async post(kind,text,data){return this.add(`players/${this.uid}/posts`,{kind,text:String(text).slice(0,200),data:JSON.stringify(data||{}),t:Date.now()})},
- async posts(uid,n){const l=await this.list(`players/${uid}/posts`,'t',n||6);return l.map(x=>{try{x.data=JSON.parse(x.data||'{}')}catch(e){x.data={}}x.uid=uid;return x})},
+ async posts(uid,n){const l=await this.list(`players/${uid}/posts`,'t',n||6);return l.map(x=>{try{x.data=JSON.parse(x.data||'{}',plain)}catch(e){x.data={}}x.uid=uid;return x})},
  async react(uid,pid,emoji,fromName){return emoji?this.set(`players/${uid}/posts/${pid}/reacts/${this.uid}`,{e:emoji,name:fromName,t:Date.now()}):this.del(`players/${uid}/posts/${pid}/reacts/${this.uid}`)},
  async reacts(uid,pid){return this.list(`players/${uid}/posts/${pid}/reacts`,'t',100)}};
 root.FableSocial=Soc;if(typeof module!=='undefined')module.exports=Soc;
