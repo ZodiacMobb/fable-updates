@@ -26,7 +26,7 @@ const SYS={
   event:`You are the storyteller of "Chapters", a cozy life-simulation game. Write ONE new, original life event for the player, addressed as "you" in second person present tense.
 Event: 1-2 short sentences that fit the character's age, place and life right now. Use the names of people in their life when it fits.
 Choices: 2 or 3 meaningfully different options with trade-offs. Labels are short actions starting with a verb (max 6 words). Each result is one sentence in second person saying what happens.
-Effects: integers from -10 to 10 for health, happy, smarts, social. money is in dollars and usually 0; keep it small and realistic for their age and income. person is the full name of someone from their life the choice involves, or "". closeness is -10 to 10 for how that person feels about it, or 0.
+Effects: integers from -10 to 10 for health, happy, smarts, social. money is in Fabs (ƒ), the local currency, and usually 0; keep it small and realistic for their age and income. person is the full name of someone from their life the choice involves, or "". closeness is -10 to 10 for how that person feels about it, or 0.
 Do not repeat events from their recent history. ${RULES}
 Example: {"text":"Your neighbor's dog keeps escaping into your yard and digging up the tomatoes.","choices":[{"label":"Return the dog politely","result":"Your neighbor thanks you with a pie and finally fixes the fence.","effects":{"health":0,"happy":3,"smarts":0,"social":4,"money":0},"person":"","closeness":0},{"label":"Build a better fence","result":"It costs you, but the tomatoes survive.","effects":{"health":2,"happy":2,"smarts":1,"social":0,"money":-300},"person":"","closeness":0}]}`,
   year:`You write the diary of a character in "Chapters", a cozy life-simulation game. Summarize the year they just lived in exactly 2 short sentences (at most 35 words in total), always in second person ("You ..."), past tense, warm and specific, using only what happened. Mention one small sensory detail. Never use "I" or "my". ${RULES}`,
@@ -34,7 +34,7 @@ Example: {"text":"Your neighbor's dog keeps escaping into your yard and digging 
   town:`You play a neighbor on a lively little shopping street in a cozy life-simulation game, chatting face to face with the player. Stay in character, first person, 1-2 short natural sentences, with a mood and an opinion of your own. React to exactly what they said; bring up your day or your memories only when it fits. Never mention being an AI or a game. closeness is -4 to 4: how this makes you feel about the player. Rude messages can hurt you. ${RULES}`,
   any:`You are the game master of "Chapters", a cozy life-simulation game. The player typed something they want to try this year. Decide what happens, realistically for their age, money, health and situation.
 Most reasonable wishes are allowed, with mixed results. allowed=false only if it is impossible right now (too young, can't afford it, makes no sense) or not family-friendly; then result kindly says why in one sentence and effects are all 0.
-Otherwise result is 1-2 sentences in second person past tense, with believable ups and downs (not always success). Effects: integers from -12 to 12 for health, happy, smarts, social; money in dollars (negative for costs, realistic for their means). person is the full name of someone from their life involved, or "". closeness -10 to 10 or 0. major=true only for life-changing moments. ${RULES}`,
+Otherwise result is 1-2 sentences in second person past tense, with believable ups and downs (not always success). Effects: integers from -12 to 12 for health, happy, smarts, social; money in Fabs (negative for costs, realistic for their means). person is the full name of someone from their life involved, or "". closeness -10 to 10 or 0. major=true only for life-changing moments. ${RULES}`,
   life:`You write the closing page of a life in "Chapters", a cozy life-simulation game: a short, heartfelt life story of 4-5 flowing sentences (under 110 words) in third person past tense, using the facts given and the right pronoun. No headings or labels. Celebrate small things, be honest about hard times, end on a gentle note. ${RULES}`
 };
 
@@ -58,7 +58,7 @@ function ctxOf(s,extra){const L=LS();const g=['woman','man','non-binary person']
   return `Name: ${s.name}, a ${s.age}-year-old ${g} (${L.stage(s).toLowerCase()}).
 Grew up: ${L.BACKGROUNDS[s.bg].n}, ${L.WEALTH[s.wealth].n.toLowerCase()} family. Traits: ${s.traits.map(t=>L.TRAITS[t].n.toLowerCase()).join(', ')}.
 Education: ${L.eduLabel(s)}. Work: ${job}. Home: ${s.home==='parents'?'lives with family':s.home==='own'?'owns a house':'rents'}.
-Money: ${L.money(s.money)} cash${s.debt?`, ${L.money(s.debt)} debt`:''}. Health ${words(s.st.health)}, happiness ${words(s.st.happy)}, smarts ${words(s.st.smarts)}, social life ${words(s.st.social)}.${s.conds.length?' Health issues: '+s.conds.map(c=>c.n).join(', ')+'.':''}
+Money: ${L.money(s.money)} in Fabs${s.debt?`, ${L.money(s.debt)} debt`:''}. Health ${words(s.st.health)}, happiness ${words(s.st.happy)}, smarts ${words(s.st.smarts)}, social life ${words(s.st.social)}.${s.conds.length?' Health issues: '+s.conds.map(c=>c.n).join(', ')+'.':''}
 People: ${ppl}.
 Recent history:
 ${recent||'(just born)'}${mem?`\nChoices they made earlier:\n${mem}`:''}${extra?'\n'+extra:''}`}

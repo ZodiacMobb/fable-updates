@@ -1,6 +1,6 @@
 {
- "version": 43,
- "notes": "Meet friends live on your street, go to them or invite them over, and pick a FableTag only you can have.",
+ "version": 44,
+ "notes": "Two phones: eleven phones modelled in 3D, a Swing that flips open to a keyboard, pick two free and buy the rest, calls on the Hustle tab, Dust Off, first person on the street, and money is now Fabs and Legends.",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -20,8 +20,10 @@
   "diner3d.js",
   "district3d.js",
   "drive3d.js",
+  "figgy.js",
   "firebase-config.js",
   "game.js",
+  "hands3d.js",
   "home3d.js",
   "homes.js",
   "lifesim.js",
@@ -34,6 +36,7 @@
   "news/come43.jpg",
   "news/deliver.jpg",
   "news/drive39.jpg",
+  "news/fabs44.jpg",
   "news/fits42.jpg",
   "news/floors38.jpg",
   "news/folks.jpg",
@@ -46,6 +49,7 @@
   "news/looks.jpg",
   "news/made39.jpg",
   "news/mods42.jpg",
+  "news/pair44.jpg",
   "news/parks.jpg",
   "news/party40.jpg",
   "news/pets40.jpg",
@@ -59,12 +63,14 @@
   "news/song.jpg",
   "news/street41.jpg",
   "news/subway37.jpg",
+  "news/swing44.jpg",
   "news/tag43.jpg",
   "news/town.jpg",
   "news/vet40.jpg",
   "news/wear42.jpg",
   "news/yard.jpg",
   "pets.js",
+  "phones3d.js",
   "pose3d.js",
   "rooms3d.js",
   "scenes3d.js",
@@ -137,6 +143,7 @@
   "ux/paper-wide.jpg",
   "ux/petal-tall.jpg",
   "ux/petal-wide.jpg",
+  "ux/phone.css",
   "ux/quic.woff2",
   "ux/ribbon-tall.jpg",
   "ux/ribbon-wide.jpg",
@@ -156,6 +163,10 @@
   "venues3d.js"
  ],
  "history": [
+  {
+   "version": 43,
+   "notes": "Meet friends live on your street, go to them or invite them over, and pick a FableTag only you can have."
+  },
   {
    "version": 42,
    "notes": "Wardrobe: dress your 3D character in 29 pieces with colors, patterns and prints, save outfits, and wear Sims 4 clothing mods straight from their .package files."
