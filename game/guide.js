@@ -67,7 +67,7 @@ const P=[
  ['Subway and bus','Find an entrance or a stop, read the map for your line, tap in and ride. Every stop has its own street across five boroughs.','town'],
  ['Cars','Buy one and it waits at the curb. Walk up to it to drive.','town'],
  ['Curb Club skating','Three skate parks with tricks, jobs and hundreds of boards. Good runs pay the restaurant.','skate'],
- ['Your phone','Press P or tap the phone. It has shortcuts to every tab, messages and invites. Buy more phones at Nile.','phone'],
+ ['Your phone','Press P or tap the phone. It has shortcuts to every tab, messages and invites. Buy more in Settings, Phone, or under Your lines on the Hustle tab.','phone'],
  ['See through your own eyes','On a keyboard, V switches between seeing yourself and seeing what your character sees.','town']]},
 {k:'more',n:'Settings and help',s:'Looks, sound, safety and saving.',how:['Open Menu, then Settings.','Pick a section at the top.','Tap Save and close.'],f:[
  ['Look','Change the style of the whole game. Your progress stays the same.','set:look'],['Sound and my music','Volumes, and your own songs to play while you’re in the game.','set:sound'],['Motion','Turn off drifting backgrounds or the hand-drawn movement style.','set:motion'],

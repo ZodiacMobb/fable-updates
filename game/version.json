@@ -1,6 +1,6 @@
 {
- "version": 49,
- "notes": "One Menu, a Guide to everything, a small bar when an update is ready, and safer play with friends",
+ "version": 50,
+ "notes": "Fixes the freeze when trying on auras at Curb Club",
  "files": [
   "index.html",
   "assets/kids/beads.glb",
@@ -197,6 +197,10 @@
  ],
  "history": [
   {
+   "version": 49,
+   "notes": "One Menu, a Guide to everything, a small bar when an update is ready, and safer play with friends"
+  },
+  {
    "version": 48,
    "notes": "A 3D library built from who you are, books added by photo, barcode, voice or list, shelves you arrange, and the house you built standing on your street."
   },
@@ -342,8 +346,8 @@
   "drive3d.js": "0ea21c54fe3c5345d610e62b975ccfbd34e6a7aac4d0d40591d4a682715c851e",
   "figgy.js": "a8aad614124352bd42d70121efb0ada941ab381854d52be9ec66a1cfbad3b20f",
   "firebase-config.js": "eb51154063b9a80befe3de5e11d0143bdcd8359190113fb85afd4c724a2eb0ed",
-  "game.js": "542f20b0a7b4249d8f27e36ad8eca09df733ef9b47bf2dd29ceb944e696cc61b",
-  "guide.js": "136d221e8cea5e491defcf630661261ed78d5ef4e3af93a6d520f319e5224d88",
+  "game.js": "00b3ac9b2ede6d63018b4128ae40351163c4935bff120d93c812331d70137308",
+  "guide.js": "3321559b4397dfd5375ea0958f9359dd78899cc628dd0957cd66194e9860c67e",
   "hands3d.js": "7f079d27751f8c4e7063b2abcbad14bf1d3cb50ca34304a822426f7471f0714d",
   "home3d.js": "8bd24cde273d42a4b92bd22c293407485af149bbc782e9dc983225e4b7b02717",
   "homes.js": "40bf954b06eefa9898aff9b0f9acdb03875839ecc0e85e43651d407939a1b299",
@@ -423,7 +427,7 @@
   "simlife.js": "8d2b0426c52687a12f6875df0004f8544b386a9908f9cb28343256764ea0045b",
   "sites3d.js": "7a0d4e8a15200ea9072795988a1974d83fc7488a215ee2f7b2c528e70906335e",
   "skate.js": "bdccb7e6c245f391dbfb69ec30fdcc2aa89e3ac5255e55cb586edeeb6fe960a7",
-  "skate3d.js": "a5b41f6faa64fa0ec41adc9b5e9fd17ee5c403b257c695c6ed05a8871ac9c5df",
+  "skate3d.js": "021b539f38ea6eb6b60f0ffe510bb08dca2e55b407bcc3db32d42c041fa9c4cb",
   "sky3d.js": "42009a4d1c7546bd1a3681762df27f6ea8cf08e7971c390faaf6b8a5df341e53",
   "social.js": "24788870061d3e114a8a6bea81c246e8590db0fae8986df6f167e0ad1f387536",
   "songs/arcade.js": "5db1ab03458b6458437e310177b11f6f137a2c1818817279e5dff80f1c08237c",
